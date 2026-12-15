@@ -213,6 +213,8 @@ _WLC_ANOMALY_KEYS = (
     "lemma.nfc_collision", "lemma.cgj_rows", "token.lemma_absent", "token.elided_article",
     "strong.suffixed", "strong.suffix_only_lemmas", "token.aramaic", "token.after_empty",
     "token.after_absent", "token.key_collision", "wg.compound_c",
+    "frame_arg.dangling_dst_dropped", "has_subject.dangling_dst_dropped",
+    "refers_to.dangling_dst_dropped", "verse.word_gaps",
 )
 
 
@@ -380,15 +382,32 @@ def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
            FROM token GROUP BY book_id) a ON a.book_id = '{edition.name}:' || b.code""",
         edition)
 
-    for name in ("refers_to", "has_subject", "frame_arg"):
-        cols = [c.name for c in graphdef.by_name(edition)[name].columns]
-        insert(con, name, {c: c for c in cols}, f'FROM "_{name}"', edition)
+    if edition.name == "wlc":
+        wlc_counts = Counter()
+        for name in ("refers_to", "has_subject", "frame_arg"):
+            (n,) = con.execute(
+                f'SELECT count(*) FROM "_{name}" WHERE dst IS NOT NULL '
+                "AND dst NOT IN (SELECT id FROM token)").fetchone()
+            wlc_counts[f"{name}.dangling_dst_dropped"] = n
+            cols = [c.name for c in graphdef.by_name(edition)[name].columns]
+            insert(con, name, {c: c for c in cols},
+                   f'FROM "_{name}" WHERE dst IS NULL OR dst IN (SELECT id FROM token)',
+                   edition)
+        (n,) = con.execute("""SELECT count(*) FROM (SELECT verse_id FROM token GROUP BY verse_id
+            HAVING min(word) <> 1 OR max(word) <> count(DISTINCT word))""").fetchone()
+        wlc_counts["verse.word_gaps"] = n
+    else:
+        for name in ("refers_to", "has_subject", "frame_arg"):
+            cols = [c.name for c in graphdef.by_name(edition)[name].columns]
+            insert(con, name, {c: c for c in cols}, f'FROM "_{name}"', edition)
 
     out = load_proximity(con, proximity, edition)
     if edition.name == "wlc":
         (n,) = con.execute("""SELECT count(*) FROM (SELECT key FROM lemma GROUP BY key
             HAVING count(*) > 1) k""").fetchone()
         out["token.key_collision"] = n
+        # update(), not +=: a Counter sum drops zero counts, and a pinned zero is a finding
+        out.update(wlc_counts)
     return out
 
 

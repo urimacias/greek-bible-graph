@@ -157,6 +157,18 @@ def test_unplaceable_spans_are_counted_not_loaded(tmp_path):
                        "'topic:naves:onesimus/1'").fetchone()[0] == ["sblgnt:PHM.1.10"]
 
 
+def test_hebrew_fixture_topics_resolve_to_rut_1(hebrew_fixture_db):
+    con = duckdb.connect(str(hebrew_fixture_db), read_only=True)
+    try:
+        for table in ("naves_topic_verse", "openbible_topic_verse"):
+            dsts = [r[0] for r in
+                    con.execute(f'SELECT dst FROM "{table}"').fetchall()]
+            assert dsts, table
+            assert all(dst.startswith("wlc:RUT.1.") for dst in dsts), table
+    finally:
+        con.close()
+
+
 @pytest.mark.parametrize("name", ["naves", "openbible-topics"])
 def test_topical_sources_are_open_and_attributed(name):
     from gbg import licenses, sources

@@ -107,13 +107,22 @@ def token_order(con, edition: Edition = SBLGNT):
                         FROM token)
         WHERE ord <> expect OR next_id IS DISTINCT FROM nxt ORDER BY id"""),
         "tokens out of surface order or with a broken next_id chain")
-    # WLC word numbers repeat: one word can have several morphs.
-    having = ("min(word) <> 1 OR max(word) <> count(DISTINCT word)" if edition.name == "wlc"
-              else "min(word) <> 1 OR max(word) <> count(*) OR count(DISTINCT word) <> count(*)")
-    out += _v("verse", "token-order", _rows(con, f"""
-        SELECT verse_id FROM token GROUP BY verse_id
-        HAVING {having}
-        ORDER BY verse_id"""), "verses whose word numbers are not 1..n")
+    if edition.name == "wlc":
+        # Word numbers repeat across morphs and may skip; they must stay positive
+        # and non-decreasing in surface order.
+        out += _v("verse", "token-order", _rows(con, """
+            SELECT DISTINCT verse_id FROM (
+                SELECT verse_id, word,
+                       lag(word) OVER (PARTITION BY verse_id ORDER BY ord) AS prev_word
+                FROM token)
+            WHERE word < 1 OR (prev_word IS NOT NULL AND word < prev_word)
+            ORDER BY verse_id"""),
+            "verses whose word numbers are non-positive or decrease")
+    else:
+        out += _v("verse", "token-order", _rows(con, """
+            SELECT verse_id FROM token GROUP BY verse_id
+            HAVING min(word) <> 1 OR max(word) <> count(*) OR count(DISTINCT word) <> count(*)
+            ORDER BY verse_id"""), "verses whose word numbers are not 1..n")
     return out
 
 

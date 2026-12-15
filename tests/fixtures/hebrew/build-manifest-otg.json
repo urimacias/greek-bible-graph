@@ -1,0 +1,154 @@
+{
+  "anomalies": {
+    "frame_arg.dangling_dst_dropped": 3,
+    "frame_arg.empty_targets_dropped": 111,
+    "frame_arg.self_reference": 1,
+    "has_subject.dangling_dst_dropped": 1,
+    "has_subject.first_target_cycles": 0,
+    "input_not_nfc.lemma": 132,
+    "input_not_nfc.text": 171,
+    "lemma.cgj_rows": 0,
+    "lemma.nfc_collision": 0,
+    "lemma_proximity.edges_beyond_rows": 105,
+    "lemma_proximity.rows_not_ot": 7025,
+    "lemma_proximity.rows_ot_unmapped": 6113,
+    "lemma_proximity.self_pairs": 42,
+    "lemma_proximity.suffixed_unmapped_morphs": 0,
+    "naves.indent_skips": 3,
+    "naves.refs_malformed": 1,
+    "naves.see_lines": 382,
+    "naves.spans_book_not_in_edition": 10679,
+    "naves.spans_verse_not_in_edition": 114,
+    "openbible.spans_book_not_in_edition": 681,
+    "openbible.spans_verse_not_in_edition": 45,
+    "refers_to.dangling_dst_dropped": 0,
+    "refers_to.first_target_cycles": 1,
+    "refers_to.self_reference": 1,
+    "strong.suffix_only_lemmas": 10,
+    "strong.suffixed": 199,
+    "token.after_absent": 188,
+    "token.after_empty": 1,
+    "token.aramaic": 0,
+    "token.elided_article": 2,
+    "token.key_collision": 7,
+    "token.lemma_absent": 0,
+    "tsv_lowfat_mismatch.greek": 8,
+    "tsv_lowfat_mismatch.greekstrong": 8,
+    "tsv_lowfat_mismatch.strongnumberx": 10,
+    "verse.word_gaps": 1,
+    "wg.compound_c": 5
+  },
+  "edition": "wlc",
+  "excluded_fields": [
+    "contextualdomain",
+    "coredomain",
+    "lexdomain",
+    "sdbh"
+  ],
+  "generated_by": "otg build",
+  "ignored_fields": [
+    "extends",
+    "sensenumber",
+    "stronglemma",
+    "transliteration"
+  ],
+  "sources": {
+    "macula-hebrew": {
+      "commit": "47db250bd55d0d8577f2a94fba114ef16c35b23c",
+      "files": {
+        "WLC/lowfat/08-Rut-001-lowfat.xml": "690cc9034b3161132a45009e59d0cee8bd6ac7804550dcacb9151c7c746f4970",
+        "WLC/tsv/macula-hebrew.tsv": "1941d0f31e6a0f17dd47e49c68b84b7dc789637f30d133e4edfc7512d27bd969",
+        "sources/Clear/synonyms/Proximity.tsv": "90da93ef16ec4d845834c594bde86ee6e055eac225280d49b537663cfc349cf6"
+      }
+    },
+    "naves": {
+      "commit": "8799b409c82a5d4acebba3be5107d6eff7c85d78",
+      "files": {
+        "NavesTopicalDictionary.csv": "fa735e18a6e76ca6a7293c5ed0639e40dd499fb0147fd59f4c01b765bac0e014"
+      }
+    },
+    "openbible-topics": {
+      "commit": "2026-09-21",
+      "files": {
+        "topic-scores.zip": "e4ba265678f1b2e0d70f66603328838653b8e3a9c489436b96e7337d755595b0"
+      }
+    }
+  },
+  "tables": {
+    "book": {
+      "content_sha256": "27eb8e011c087405e70f46f8d62ed2bb31d997fbcd98350235d2afbfcdee54d0",
+      "rows": 1,
+      "schema_sha256": "77addf77feed67235f5143b87dd90e7472e5f868226c8ee35da25a1649d03410"
+    },
+    "dominance": {
+      "content_sha256": "164e58043e5b51497abd66e6a2ca170c0ce0bfbf50bf09ac27740f4fed01c1e7",
+      "rows": 1734,
+      "schema_sha256": "029160afed0668eab68b10d76782fd3892345659c5df7db73cf2399154f22459"
+    },
+    "frame_arg": {
+      "content_sha256": "bfd2c6ebf824fa8e3a683db3773e236371625af79245e947e357ebe4b3b3debf",
+      "rows": 118,
+      "schema_sha256": "8b3950a7233dc9a52172df8deace6fbe9b4b717478399866241593541db2eaa8"
+    },
+    "has_subject": {
+      "content_sha256": "357998ab051e77f8857017dbdc6861ac2c4f1ee60e6fcc2748299d03fab1ade2",
+      "rows": 68,
+      "schema_sha256": "50b3999c588cf5f8e302666a79bf591ddc9b9c24d05cce90e262ac320503279d"
+    },
+    "lemma": {
+      "content_sha256": "5f7f1c84e9cbeeea2f0c50e2613cb9df9d10603455dfad24462212f095d05657",
+      "rows": 131,
+      "schema_sha256": "992ea53594f62ffbf0ac2a4867d580f57d13db151fbfa193a755fba8fb2959ca"
+    },
+    "lemma_proximity": {
+      "content_sha256": "671359299a8d7fa3e556d58c9aff23a35495bbad570bfb69988c9d999753445e",
+      "rows": 919,
+      "schema_sha256": "657e7ba03a70ba61ad40cb11222e990e78482992e714325445ae259e047086a5"
+    },
+    "naves_topic": {
+      "content_sha256": "181153ba4e48a18fa7c0880663d513c4b5e18a09bda1c9cecf65d55cb943060c",
+      "rows": 2336,
+      "schema_sha256": "2b6d40e8bf6cad77d3226ec237bce480c4a979c580660c2be880993e28d07f57"
+    },
+    "naves_topic_verse": {
+      "content_sha256": "4c15660bf6288e31f39ce131568ae71e650fdb8fab0198328fe07486c41679b5",
+      "rows": 191,
+      "schema_sha256": "aa33d28a03898b8262d9122197ffb136ed71498d66ae88d4cb0aaf1f7a43522b"
+    },
+    "openbible_topic": {
+      "content_sha256": "f30766bbc5a7c7e31379955e7255273e2973b2fd8e4949a3c5b1d46fda8131b2",
+      "rows": 52,
+      "schema_sha256": "7d0c89c4f426aab90787a64b488ad4bf10be9cf3ec3a760d73df43e854b11cdc"
+    },
+    "openbible_topic_verse": {
+      "content_sha256": "dcee9ce51562a81e009a3dcb94d4cd07085fcae8c1732f986df8f63579bb22bd",
+      "rows": 299,
+      "schema_sha256": "dd7a7fe8fb57a023ded61f655ad9723f1bc9ef6cc65667716e43cfe2f23b0045"
+    },
+    "refers_to": {
+      "content_sha256": "1110480402e5437e0094cf8355c0eb34e807f91e3691237ac1f90616a839d3f1",
+      "rows": 84,
+      "schema_sha256": "50b3999c588cf5f8e302666a79bf591ddc9b9c24d05cce90e262ac320503279d"
+    },
+    "sentence": {
+      "content_sha256": "e8bac830e6436cb847b901a5fe5f1c5941b4567eda45bb8b016b741b7c19c64b",
+      "rows": 22,
+      "schema_sha256": "3c5af932cff2e9d837001118b58cf80fc6ce6bf3a0b55c92146c4e438c09fd36"
+    },
+    "token": {
+      "content_sha256": "e585af22a95e29e68460d380cf56f065a4406786c576cd44cf39cd0f41e6c052",
+      "rows": 513,
+      "schema_sha256": "5cef63e564f0e3d53bc8243f3bfffba5e3c9fbf266ad56ff089fc006c8817969"
+    },
+    "verse": {
+      "content_sha256": "7b8172f2042fba45f7c21b2991f0061a31dc77156639a88ad16f98a4c190cf2f",
+      "rows": 22,
+      "schema_sha256": "2127e56b91bb6d561f13ba5a645443f3d606fb1fa7206ed04d3e9c5eb459ef17"
+    },
+    "wg": {
+      "content_sha256": "40190091a111d662b1c67a589d0220b8e42de3f4059548961addab301b77c084",
+      "rows": 340,
+      "schema_sha256": "7feba2c2c6a6667138c8ed038a45ba719614ed641e9a30a896e32416e1aa2086"
+    }
+  }
+}

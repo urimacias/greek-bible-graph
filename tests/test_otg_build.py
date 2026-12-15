@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from gbg import books, editions, graphdef, licenses, sources
+import duckdb
+
+from conftest import FIXTURES
+from gbg import books, editions, graphdef, licenses, manifest, sources
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -116,3 +119,55 @@ def test_ot_books_match_wlc_numbers():
     for b in ot:
         assert books.by_num(b.num, editions.WLC) == b
     assert books.by_num(40, editions.WLC) is None
+
+
+def test_hebrew_fixture_manifest_matches_committed(hebrew_fixture_build):
+    assert manifest.serialize(hebrew_fixture_build[1]) == (
+        FIXTURES / "hebrew" / "build-manifest-otg.json").read_text(encoding="utf-8")
+
+
+def test_hebrew_fixture_wlc_anomaly_counts(hebrew_fixture_build):
+    anomalies = hebrew_fixture_build[1]["anomalies"]
+    expected = {
+        "token.elided_article": 2,
+        "wg.compound_c": 5,
+        "frame_arg.dangling_dst_dropped": 3,
+        "has_subject.dangling_dst_dropped": 1,
+        "refers_to.dangling_dst_dropped": 0,
+        "verse.word_gaps": 1,
+    }
+    assert {key: anomalies[key] for key in expected} == expected
+
+
+def test_hebrew_fixture_elided_article_tokens(hebrew_fixture_db):
+    con = duckdb.connect(str(hebrew_fixture_db), read_only=True)
+    try:
+        rows = con.execute(
+            "SELECT xml_id, surface, class FROM token "
+            "WHERE surface = '' AND class = 'art' ORDER BY id").fetchall()
+    finally:
+        con.close()
+    assert len(rows) == 2
+    assert all(xml_id.endswith("ה") and surface == "" and cls == "art"
+               for xml_id, surface, cls in rows)
+
+
+def test_hebrew_fixture_lemma_proximity_is_nonempty(hebrew_fixture_db):
+    con = duckdb.connect(str(hebrew_fixture_db), read_only=True)
+    try:
+        count = con.execute("SELECT count(*) FROM lemma_proximity").fetchone()[0]
+    finally:
+        con.close()
+    assert count > 0
+
+
+def test_hebrew_fixture_topic_verses_resolve_to_rut_1(hebrew_fixture_db):
+    con = duckdb.connect(str(hebrew_fixture_db), read_only=True)
+    try:
+        for table in ("naves_topic_verse", "openbible_topic_verse"):
+            dsts = [r[0] for r in
+                    con.execute(f'SELECT dst FROM "{table}"').fetchall()]
+            assert dsts, table
+            assert all(dst.startswith("wlc:RUT.1.") for dst in dsts), table
+    finally:
+        con.close()
