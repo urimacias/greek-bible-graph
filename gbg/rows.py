@@ -30,9 +30,8 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass, field
 
-from . import books, ids
+from . import books, greek, hebrew, ids
 from .editions import SBLGNT, Edition
-from .greek import nfc
 
 #: Upstream field -> our column. Upstream names are shared by TSV and lowfat;
 #: ``text`` is the TSV column and the ``<w>`` element's text.
@@ -112,31 +111,75 @@ def _edge(src: str, target: str, ordinal: int, anomalies: Counter, kind: str,
             "tier": "data", "confidence": None, "source": edition.source, **extra}
 
 
+def _norm_target(target: str, edition: Edition) -> str:
+    """WLC frame and coreference targets omit the leading ``o``."""
+    if edition.name == "wlc" and len(target) == 12 and target.isdigit():
+        return "o" + target
+    return target
+
+
 def build(records: dict[str, dict], edition: Edition = SBLGNT) -> Rows:
     """Token and edge rows from ``xml_id -> raw record``, in id (surface) order."""
     res = Rows()
+    cols = columns_for(edition)
+    identity = nfc_fields(edition)
+    norm = hebrew.nfc if edition.normalizer == "hebrew" else greek.nfc
+    hebrew_ed = edition.name == "wlc"
+    # NFC lemma -> distinct raw lemma strings. A set larger than one is a collision.
+    lemma_raw: dict[str, set[str]] = {}
+    suffixed_lemmas: set[str] = set()
+    exact_lemmas: set[str] = set()
     for xml_id in sorted(records):
         raw = records[xml_id]
         if not ids.xmlid_re(edition).match(xml_id):
             raise ValueError(f"bad xml:id {xml_id!r}")
-        tok = {ours: raw.get(up) for up, ours in COLUMNS.items()}
-        for up in NFC_FIELDS:
-            ours = COLUMNS[up]
+        tok = {ours: raw.get(up) for up, ours in cols.items()}
+        raw_lemma = tok.get("lemma")
+        for up in identity:
+            ours = cols[up]
             v = tok[ours]
-            if v is not None and nfc(v) != v:
+            if v is not None and norm(v) != v:
                 res.anomalies[f"input_not_nfc.{up}"] += 1
-                tok[ours] = nfc(v)
+                tok[ours] = norm(v)
         book = books.by_num(int(xml_id[1:3]), edition)
         if book is None:
             raise ValueError(f"{xml_id}: book number is not in this edition")
         tid = ids.token_id(xml_id, edition)
         tok.update(id=tid, xml_id=xml_id, book=book.code, chapter=int(xml_id[3:6]),
                    verse=int(xml_id[6:9]), word=int(xml_id[9:12]))
+        if hebrew_ed:
+            tok["morph_no"] = int(xml_id[12])
+            tok["surface"] = tok["surface"] or ""
+            tok["after"] = tok["after"] or ""
+            tok["normalized"] = hebrew.nfc(tok["surface"])
+            tok["conjugation"] = tok["type"] if tok["pos"] == "verb" else None
+            if xml_id.endswith("ה"):
+                res.anomalies["token.elided_article"] += 1
+            if tok["lemma"] is None:
+                res.anomalies["token.lemma_absent"] += 1
+            if raw_lemma is not None and "\u034f" in raw_lemma:
+                res.anomalies["lemma.cgj_rows"] += 1
+            if raw_lemma is not None:
+                lemma_raw.setdefault(tok["lemma"], set()).add(raw_lemma)
+            strong = tok["strong"]
+            if strong and not strong[-1].isdigit():
+                res.anomalies["strong.suffixed"] += 1
+                if tok["lemma"] is not None:
+                    suffixed_lemmas.add(tok["lemma"])
+            elif strong and strong[-1].isdigit() and tok["lemma"] is not None:
+                exact_lemmas.add(tok["lemma"])
+            if tok["lang"] == "A":
+                res.anomalies["token.aramaic"] += 1
         res.tokens.append(tok)
 
-        for n, t in enumerate((raw.get("referent") or "").split(), 1):
+        ref_field = "participantref" if hebrew_ed else "referent"
+        for n, t in enumerate((raw.get(ref_field) or "").split(), 1):
+            if hebrew_ed:
+                t = _norm_target(t, edition)
             res.refers_to.append(_edge(tid, t, n, res.anomalies, "refers_to", edition))
         for n, t in enumerate((raw.get("subjref") or "").split(), 1):
+            if hebrew_ed:
+                t = _norm_target(t, edition)
             res.has_subject.append(_edge(tid, t, n, res.anomalies, "has_subject", edition))
         n = 0
         for part in (raw.get("frame") or "").split():
@@ -150,7 +193,16 @@ def build(records: dict[str, dict], edition: Edition = SBLGNT) -> Rows:
                 res.anomalies["frame_arg.empty_role"] += 1
                 continue
             for t in targets.split(";"):
+                if hebrew_ed and t == "":
+                    res.anomalies["frame_arg.empty_targets_dropped"] += 1
+                    continue
+                if hebrew_ed:
+                    t = _norm_target(t, edition)
                 n += 1
                 res.frame_arg.append(_edge(tid, t, n, res.anomalies, "frame_arg", edition,
                                            arg_role=role))
+    if hebrew_ed:
+        res.anomalies["lemma.nfc_collision"] = sum(
+            1 for raws in lemma_raw.values() if len(raws) > 1)
+        res.anomalies["strong.suffix_only_lemmas"] = len(suffixed_lemmas - exact_lemmas)
     return res

@@ -38,8 +38,8 @@ from pathlib import Path
 
 import duckdb
 
-from . import (books, cli, english, graphdef, greek, hebrew, licenses, manifest, parse_lowfat,
-               parse_topics, parse_tsv, rows)
+from . import (books, cli, english, graphdef, greek, hebrew, licenses, manifest, parse_hebrew,
+               parse_lowfat, parse_topics, parse_tsv, rows)
 from .editions import SBLGNT, Edition
 from .sources import Lock, load_lock, verify_files
 
@@ -208,25 +208,55 @@ def insert(con, table: str, exprs: dict[str, str], from_sql: str,
 TEXT_AGG = ("rtrim(string_agg(surface || CASE WHEN after = ' ' THEN ' ' ELSE after || ' ' END, "
             "'' ORDER BY ord))")
 
+#: WLC manifest keys. A pinned zero is a finding, so each one is present even at 0.
+_WLC_ANOMALY_KEYS = (
+    "lemma.nfc_collision", "lemma.cgj_rows", "token.lemma_absent", "token.elided_article",
+    "strong.suffixed", "strong.suffix_only_lemmas", "token.aramaic", "token.after_empty",
+    "token.after_absent", "token.key_collision", "wg.compound_c",
+)
+
+
+def text_agg(edition: Edition = SBLGNT) -> str:
+    """Verse and sentence text. WLC ``after`` already holds the separator."""
+    if edition.name == "wlc":
+        return "rtrim(string_agg(surface || coalesce(after, ''), '' ORDER BY ord))"
+    return TEXT_AGG
+
 
 def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
          proximity: Path, edition: Edition = SBLGNT) -> Counter:
     """Load every table; returns the anomalies only the loaded data can count."""
     V, I, B = "VARCHAR", "INTEGER", "BOOLEAN"
-    stage(con, staging, "_tok", rw.tokens, {
-        "id": V, "xml_id": V, "ref": V, "book": V, "chapter": I, "verse": I, "word": I,
-        "surface": V, "after": V, "normalized": V, "lemma": V, "strong": V, "morph": V,
-        "pos": V, "type": V, "person": V, "number": V, "gender": V, "gcase": V, "tense": V,
-        "voice": V, "mood": V, "degree": V, "role": V, "gloss": V, "english": V})
     tree_rows = [{"xml_id": x, **t} for x, t in lf.token_tree.items()]
-    stage(con, staging, "_tree", tree_rows, {
-        "xml_id": V, "sentence_id": V, "parent_wg": V, "depth": I, "child_ord": I,
-        "tree_ord": I, "discontinuous": B, "rule": V, "junction": V})
+    if edition.name == "wlc":
+        stage(con, staging, "_tok", rw.tokens, {
+            "id": V, "xml_id": V, "ref": V, "book": V, "chapter": I, "verse": I, "word": I,
+            "morph_no": I, "surface": V, "after": V, "normalized": V, "lemma": V, "strong": V,
+            "morph": V, "pos": V, "type": V, "person": V, "number": V, "gender": V, "stem": V,
+            "state": V, "class": V, "conjugation": V, "lang": V, "gloss": V, "english": V,
+            "greek": V, "greek_strong": V})
+        stage(con, staging, "_tree", tree_rows, {
+            "xml_id": V, "sentence_id": V, "parent_wg": V, "depth": I, "child_ord": I,
+            "tree_ord": I, "role": V})
+    else:
+        stage(con, staging, "_tok", rw.tokens, {
+            "id": V, "xml_id": V, "ref": V, "book": V, "chapter": I, "verse": I, "word": I,
+            "surface": V, "after": V, "normalized": V, "lemma": V, "strong": V, "morph": V,
+            "pos": V, "type": V, "person": V, "number": V, "gender": V, "gcase": V, "tense": V,
+            "voice": V, "mood": V, "degree": V, "role": V, "gloss": V, "english": V})
+        stage(con, staging, "_tree", tree_rows, {
+            "xml_id": V, "sentence_id": V, "parent_wg": V, "depth": I, "child_ord": I,
+            "tree_ord": I, "discontinuous": B, "rule": V, "junction": V})
     stage(con, staging, "_sent", lf.sentences, {"id": V, "book": V, "root_wg": V})
-    stage(con, staging, "_wg", lf.wgs, {
-        "id": V, "sentence_id": V, "parent_wg": V, "depth": I, "child_ord": I, "tree_ord": I,
-        "class": V, "rule": V, "role": V, "type": V, "articular": V, "junction": V,
-        "predication": V, "clause_type": V, "upstream_node_id": V})
+    if edition.name == "wlc":
+        stage(con, staging, "_wg", lf.wgs, {
+            "id": V, "sentence_id": V, "parent_wg": V, "depth": I, "child_ord": I, "tree_ord": I,
+            "class": V, "rule": V, "role": V, "articular": V, "head": B, "clause_type": V})
+    else:
+        stage(con, staging, "_wg", lf.wgs, {
+            "id": V, "sentence_id": V, "parent_wg": V, "depth": I, "child_ord": I, "tree_ord": I,
+            "class": V, "rule": V, "role": V, "type": V, "articular": V, "junction": V,
+            "predication": V, "clause_type": V, "upstream_node_id": V})
     stage(con, staging, "_dom", lf.dominance, {"wg_id": V, "token_id": V, "dist": I})
     edge_cols = {"src": V, "dst": V, "implicit": B, "ord": I, "tier": V,
                  "confidence": "DOUBLE", "source": V}
@@ -248,37 +278,66 @@ def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
           {"code": V, "num": I, "name": V, "sbl": V})
 
     same = lambda cols: {c: f't."{c}"' for c in cols}  # noqa: E731
-    insert(con, "token", {
-        **same(["id", "xml_id", "ref", "chapter", "verse", "word", "surface", "after",
-                "normalized", "lemma", "strong", "morph", "pos", "type", "person", "number",
-                "gender", "gcase", "tense", "voice", "mood", "degree", "role", "gloss",
-                "english"]),
-        "book_id": f"'{edition.name}:' || t.book",
-        "verse_id": f"'{edition.name}:' || t.book || '.' || t.chapter || '.' || t.verse",
-        "sentence_id": "tr.sentence_id", "parent_wg": "tr.parent_wg",
-        "lemma_id": "'lemma:' || t.lemma",
-        "next_id": "lead(t.id) OVER (PARTITION BY t.book ORDER BY t.id)",
-        "ord": "row_number() OVER (ORDER BY t.id)",
-        "depth": "tr.depth", "child_ord": "tr.child_ord", "tree_ord": "tr.tree_ord",
-        "surface_key": "gbg_key(t.surface)", "lemma_key": "gbg_key(t.lemma)",
-        "rule": "tr.rule", "junction": "tr.junction", "discontinuous": "tr.discontinuous",
-        "english_terms": "CASE WHEN t.english IS NULL THEN NULL "
-                         "WHEN coalesce(e.terms, '') = '' THEN []::VARCHAR[] "
-                         "ELSE string_split(e.terms, '|') END",
-        "english_negated": "CASE WHEN t.english IS NULL THEN NULL ELSE e.negated END",
-    }, """FROM _tok t JOIN _tree tr ON tr.xml_id = t.xml_id
-         LEFT JOIN _eng e ON e.english = t.english""", edition)
+    eng_terms = ("CASE WHEN t.english IS NULL THEN NULL "
+                 "WHEN coalesce(e.terms, '') = '' THEN []::VARCHAR[] "
+                 "ELSE string_split(e.terms, '|') END")
+    eng_neg = "CASE WHEN t.english IS NULL THEN NULL ELSE e.negated END"
+    tok_from = """FROM _tok t JOIN _tree tr ON tr.xml_id = t.xml_id
+         LEFT JOIN _eng e ON e.english = t.english"""
+    if edition.name == "wlc":
+        insert(con, "token", {
+            **same(["id", "xml_id", "ref", "chapter", "verse", "word", "morph_no", "surface",
+                    "normalized", "lemma", "strong", "morph", "pos", "type", "person", "number",
+                    "gender", "stem", "state", "class", "conjugation", "lang", "gloss",
+                    "english", "greek", "greek_strong"]),
+            "book_id": f"'{edition.name}:' || t.book",
+            "verse_id": f"'{edition.name}:' || t.book || '.' || t.chapter || '.' || t.verse",
+            "sentence_id": "tr.sentence_id", "parent_wg": "tr.parent_wg",
+            "lemma_id": "CASE WHEN t.lemma IS NULL THEN NULL ELSE 'lemma:' || t.lemma END",
+            "next_id": "lead(t.id) OVER (PARTITION BY t.book ORDER BY t.id)",
+            "ord": "row_number() OVER (ORDER BY t.id)",
+            "depth": "tr.depth", "child_ord": "tr.child_ord", "tree_ord": "tr.tree_ord",
+            "after": "coalesce(t.after, '')",
+            "surface_key": "otg_key(t.surface)",
+            "lemma_key": "CASE WHEN t.lemma IS NULL THEN NULL ELSE otg_key(t.lemma) END",
+            "role": "tr.role",
+            "english_terms": eng_terms,
+            "english_negated": eng_neg,
+        }, tok_from, edition)
+        insert(con, "lemma", {
+            "id": "lemma_id", "lemma": "lemma", "key": "otg_key(lemma)", "n_tokens": "count(*)",
+            "strongs": ("coalesce(list_sort(list_distinct(list(strong) FILTER "
+                        "(WHERE strong IS NOT NULL))), []::VARCHAR[])"),
+        }, "FROM token WHERE lemma_id IS NOT NULL GROUP BY lemma_id, lemma", edition)
+    else:
+        insert(con, "token", {
+            **same(["id", "xml_id", "ref", "chapter", "verse", "word", "surface", "after",
+                    "normalized", "lemma", "strong", "morph", "pos", "type", "person", "number",
+                    "gender", "gcase", "tense", "voice", "mood", "degree", "role", "gloss",
+                    "english"]),
+            "book_id": f"'{edition.name}:' || t.book",
+            "verse_id": f"'{edition.name}:' || t.book || '.' || t.chapter || '.' || t.verse",
+            "sentence_id": "tr.sentence_id", "parent_wg": "tr.parent_wg",
+            "lemma_id": "'lemma:' || t.lemma",
+            "next_id": "lead(t.id) OVER (PARTITION BY t.book ORDER BY t.id)",
+            "ord": "row_number() OVER (ORDER BY t.id)",
+            "depth": "tr.depth", "child_ord": "tr.child_ord", "tree_ord": "tr.tree_ord",
+            "surface_key": "gbg_key(t.surface)", "lemma_key": "gbg_key(t.lemma)",
+            "rule": "tr.rule", "junction": "tr.junction", "discontinuous": "tr.discontinuous",
+            "english_terms": eng_terms,
+            "english_negated": eng_neg,
+        }, tok_from, edition)
+        insert(con, "lemma", {
+            "id": "lemma_id", "lemma": "lemma", "key": "gbg_key(lemma)", "n_tokens": "count(*)",
+            "strongs": "list_sort(list_distinct(list(strong)))",
+        }, "FROM token GROUP BY lemma_id, lemma", edition)
 
-    insert(con, "lemma", {
-        "id": "lemma_id", "lemma": "lemma", "key": "gbg_key(lemma)", "n_tokens": "count(*)",
-        "strongs": "list_sort(list_distinct(list(strong)))",
-    }, "FROM token GROUP BY lemma_id, lemma", edition)
-
+    agg = text_agg(edition)
     insert(con, "verse", {
         "id": "verse_id", "book_id": "book_id", "chapter": "chapter", "verse": "verse",
         "ord": "row_number() OVER (ORDER BY min(ord))",
         "first_token": "arg_min(id, ord)", "last_token": "arg_max(id, ord)",
-        "n_tokens": "count(*)", "text": TEXT_AGG,
+        "n_tokens": "count(*)", "text": agg,
     }, "FROM token GROUP BY verse_id, book_id, chapter, verse", edition)
 
     insert(con, "sentence", {
@@ -288,17 +347,19 @@ def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
         "n_tokens": "a.n", "text": "a.text",
     }, f"""FROM _sent s JOIN (SELECT sentence_id, min(ord) AS first_ord,
              arg_min(id, ord) AS first_token, arg_max(id, ord) AS last_token,
-             count(*) AS n, {TEXT_AGG} AS text
+             count(*) AS n, {agg} AS text
            FROM token GROUP BY sentence_id) a ON a.sentence_id = s.id""", edition)
 
     insert(con, "dominance", {"wg_id": "wg_id", "token_id": "token_id", "dist": "dist"},
            "FROM _dom", edition)
 
+    wg_cols = (["id", "sentence_id", "parent_wg", "depth", "child_ord", "tree_ord", "class",
+                "rule", "role", "articular", "head", "clause_type"] if edition.name == "wlc"
+               else ["id", "sentence_id", "parent_wg", "depth", "child_ord", "tree_ord",
+                     "class", "rule", "role", "type", "articular", "junction", "predication",
+                     "clause_type", "upstream_node_id"])
     insert(con, "wg", {
-        **{c: f'w."{c}"' for c in ["id", "sentence_id", "parent_wg", "depth", "child_ord",
-                                   "tree_ord", "class", "rule", "role", "type", "articular",
-                                   "junction", "predication", "clause_type",
-                                   "upstream_node_id"]},
+        **{c: f'w."{c}"' for c in wg_cols},
         "first_token": "a.first_token", "last_token": "a.last_token", "n_tokens": "a.n",
         "contiguous": "(a.max_ord - a.min_ord + 1 = a.n)",
     }, """FROM _wg w JOIN (SELECT d.wg_id, arg_min(t.id, t.ord) AS first_token,
@@ -320,7 +381,12 @@ def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
         cols = [c.name for c in graphdef.by_name(edition)[name].columns]
         insert(con, name, {c: c for c in cols}, f'FROM "_{name}"', edition)
 
-    return load_proximity(con, proximity, edition)
+    out = load_proximity(con, proximity, edition)
+    if edition.name == "wlc":
+        (n,) = con.execute("""SELECT count(*) FROM (SELECT key FROM lemma GROUP BY key
+            HAVING count(*) > 1) k""").fetchone()
+        out["token.key_collision"] = n
+    return out
 
 
 def load_topics(con, staging: Path, name: str, parsed: parse_topics.Topics,
@@ -387,7 +453,11 @@ def load_proximity(con, path: Path, edition: Edition = SBLGNT) -> Counter:
     Greek-Greek rows whose numbers some lemma carries can become edges; every
     other row is counted, never silently dropped, and never "repaired" (a
     suffixed G4894a is not guessed to be 4894).
+
+    WLC proximity is a later step. This returns an empty count for that edition.
     """
+    if edition.name == "wlc":
+        return Counter()
     with open(path, encoding="utf-8") as fh:
         header = fh.readline().rstrip("\n").split("\t")
     if header != PROXIMITY_HEADER:
@@ -447,7 +517,10 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
     log(f"parsing {edition.source} @ {src.commit[:12]}")
     tsv, ignored = parse_tsv.read(base / edition.tsv_path, excluded, edition=edition)
     lowfat_files = [base / f.path for f in src.files if f.path.startswith(edition.lowfat_prefix)]
-    lf = parse_lowfat.parse(lowfat_files, edition)
+    if edition.layout == "chapter":
+        lf = parse_hebrew.parse(lowfat_files)
+    else:
+        lf = parse_lowfat.parse(lowfat_files, edition)
     fatal, mismatches = agreement(tsv, lf.token_attrs, edition=edition)
     if fatal:
         raise BuildError(fatal)
@@ -457,6 +530,8 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
 
     anomalies = Counter(rw.anomalies) + Counter(lf.anomalies) + mismatches
     anomalies["refers_to.first_target_cycles"] = referent_cycles(rw.refers_to)
+    if edition.name == "wlc":
+        anomalies["has_subject.first_target_cycles"] = referent_cycles(rw.has_subject)
 
     if out.exists():
         stray = {p.name for p in out.iterdir()} - build_entries(edition)
@@ -482,6 +557,9 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
         anomalies.update(load(con, staging, rw, lf, base / PROXIMITY_PATH, edition))
         anomalies.update(load_topics(con, staging, "naves", naves, edition))
         anomalies.update(load_topics(con, staging, "openbible", openbible, edition))
+        if edition.name == "wlc":
+            for key in _WLC_ANOMALY_KEYS:
+                anomalies.setdefault(key, 0)
         con.execute(graphdef.edge_view_sql(edition))
 
         log("fingerprinting")
