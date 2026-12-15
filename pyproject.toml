@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "greek-bible-graph"
-version = "0.1.0"
-description = "Open Greek interlinear Bible data as a deterministic, queryable corpus graph (DuckDB)."
+version = "0.2.0"
+description = "Open Greek and Hebrew interlinear Bible corpus graphs as deterministic, queryable DuckDB databases."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
