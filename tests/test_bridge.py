@@ -73,3 +73,55 @@ def test_bridge_meta_contract(bridge_db):
     assert attribution.count("OpenBible.info") == 1
 
     assert int(meta["unmapped_greek_strong_count"]) >= 0
+
+
+# --- Task 9.2: lxx_equivalent -------------------------------------------------
+
+def test_lxx_equivalent_rows(bridge_db):
+    con = duckdb.connect(str(bridge_db), read_only=True)
+    try:
+        rows = set(con.execute(
+            "SELECT hebrew_lemma, greek_lemma, greek_strong, n, tier, source "
+            "FROM lxx_equivalent").fetchall())
+    finally:
+        con.close()
+    assert ("lemma:הַ", "lemma:ὁ", "3588", 9, "data", "macula-hebrew") in rows
+    assert ("lemma:אֱלֹהִים", "lemma:θεός", "2316", 3, "data", "macula-hebrew") in rows
+    assert rows and all(r[4] == "data" and r[5] == "macula-hebrew" for r in rows)
+
+
+def test_lxx_equivalent_lemma_columns_are_citable(bridge_db):
+    res = db.run_query(
+        bridge_db,
+        "SELECT hebrew_lemma, greek_lemma, greek_strong, n FROM lxx_equivalent "
+        "ORDER BY hebrew_lemma, greek_lemma, greek_strong")
+    assert {"hebrew_lemma", "greek_lemma"} <= set(res.citable_columns)
+    assert "greek_strong" not in res.citable_columns
+    assert res.rows
+
+
+def test_unmapped_greek_strong_count_matches_the_source_graphs(fixture_db, hebrew_fixture_db,
+                                                               bridge_db):
+    con = duckdb.connect()
+    try:
+        con.execute(f"ATTACH '{fixture_db}' AS nt (READ_ONLY)")
+        con.execute(f"ATTACH '{hebrew_fixture_db}' AS ot (READ_ONLY)")
+        want = con.execute(
+            "SELECT count(DISTINCT t.greek_strong) FROM ot.main.token t "
+            "WHERE t.greek_strong IS NOT NULL AND t.greek_strong <> '' "
+            "AND t.greek_strong NOT IN (SELECT unnest(strongs) FROM nt.main.lemma)"
+        ).fetchone()[0]
+    finally:
+        con.close()
+    meta = _meta(bridge_db)
+    assert "unmapped_greek_strong_count" in meta
+    assert int(meta["unmapped_greek_strong_count"]) == want
+
+
+def test_build_id_is_deterministic_across_two_builds(fixture_db, hebrew_fixture_db, tmp_path):
+    first = bridge.build(fixture_db, hebrew_fixture_db, PROXIMITY, tmp_path / "a" / "bridge.duckdb")
+    second = bridge.build(fixture_db, hebrew_fixture_db, PROXIMITY, tmp_path / "b" / "bridge.duckdb")
+    assert first["build_id"] == second["build_id"]
+    assert len(first["build_id"]) == 16
+    assert _meta(tmp_path / "a" / "bridge.duckdb")["build_id"] == first["build_id"]
+    assert _meta(tmp_path / "b" / "bridge.duckdb")["build_id"] == second["build_id"]

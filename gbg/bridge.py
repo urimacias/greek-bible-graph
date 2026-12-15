@@ -23,7 +23,7 @@ import duckdb
 from . import cli, manifest, sources, store
 
 #: Tables whose rows enter the deterministic build id. Grows as the bridge grows.
-BRIDGE_TABLES: tuple[str, ...] = ()
+BRIDGE_TABLES: tuple[str, ...] = ("lxx_equivalent",)
 
 #: Queries that cross the testaments by MACULA Hebrew greek_strong -> NT lemma.strongs.
 LXX_EQUIVALENT_SQL = """
@@ -144,6 +144,7 @@ def build(nt_db: Path, ot_db: Path, proximity: Path, out: Path) -> dict:
         attribution = _merge_attribution(nt_meta.get("attribution", ""),
                                          ot_meta.get("attribution", ""))
 
+        con.execute(LXX_EQUIVALENT_SQL)
         unmapped = int(con.execute(UNMAPPED_SQL).fetchone()[0])
 
         build_id = _build_id(con, source_commits)
