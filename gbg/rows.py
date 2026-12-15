@@ -50,6 +50,39 @@ FIELDS = (*COLUMNS, *EDGE_FIELDS)
 #: Identity strings: stored NFC, compared NFC.
 NFC_FIELDS = ("text", "lemma", "normalized")
 
+#: WLC upstream field -> our column. ``class`` stays ``class`` (Greek maps it to ``pos``).
+COLUMNS_HE = {
+    "ref": "ref", "class": "class", "pos": "pos", "type": "type",
+    "english": "english", "gloss": "gloss", "text": "surface", "after": "after",
+    "lemma": "lemma", "strongnumberx": "strong", "morph": "morph",
+    "person": "person", "number": "number", "gender": "gender",
+    "stem": "stem", "state": "state", "lang": "lang",
+    "greek": "greek", "greekstrong": "greek_strong",
+}
+EDGE_FIELDS_HE = ("frame", "subjref", "participantref")
+FIELDS_HE = (*COLUMNS_HE, *EDGE_FIELDS_HE)
+NFC_FIELDS_HE = ("text", "lemma")
+
+
+def columns_for(edition: Edition = SBLGNT) -> dict[str, str]:
+    return COLUMNS_HE if edition.name == "wlc" else COLUMNS
+
+
+def edge_fields_for(edition: Edition = SBLGNT) -> tuple[str, ...]:
+    return EDGE_FIELDS_HE if edition.name == "wlc" else EDGE_FIELDS
+
+
+def fields_for(edition: Edition = SBLGNT) -> tuple[str, ...]:
+    return FIELDS_HE if edition.name == "wlc" else FIELDS
+
+
+def tsv_fields_for(edition: Edition = SBLGNT) -> tuple[str, ...]:
+    return fields_for(edition)
+
+
+def nfc_fields(edition: Edition = SBLGNT) -> tuple[str, ...]:
+    return NFC_FIELDS_HE if edition.name == "wlc" else NFC_FIELDS
+
 
 @dataclass
 class Rows:
@@ -60,9 +93,9 @@ class Rows:
     anomalies: Counter = field(default_factory=Counter)
 
 
-def clean(record: dict) -> dict:
+def clean(record: dict, edition: Edition = SBLGNT) -> dict:
     """Empty -> None; identity strings stay as written (NFC happens in build)."""
-    return {f: (record.get(f) or None) for f in FIELDS}
+    return {f: (record.get(f) or None) for f in fields_for(edition)}
 
 
 def _edge(src: str, target: str, ordinal: int, anomalies: Counter, kind: str,
@@ -76,7 +109,7 @@ def _edge(src: str, target: str, ordinal: int, anomalies: Counter, kind: str,
     if implicit:
         anomalies[f"{kind}.implicit"] += 1
     return {"src": src, "dst": dst, "implicit": implicit, "ord": ordinal,
-            "tier": "data", "confidence": None, "source": "macula-greek", **extra}
+            "tier": "data", "confidence": None, "source": edition.source, **extra}
 
 
 def build(records: dict[str, dict], edition: Edition = SBLGNT) -> Rows:
