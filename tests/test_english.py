@@ -80,3 +80,25 @@ def test_query_of_only_stopwords_is_empty():
 def test_irregular_table_is_one_step(form, base):
     # A chain (a -> b -> c) would need a loop; the table must map straight to a base.
     assert base not in english.IRREGULAR, f"{form} -> {base} -> {english.IRREGULAR[base]}"
+
+
+def test_hebrew_gloss_none_is_none():
+    assert english.hebrew_gloss(None) is None
+
+
+def test_hebrew_gloss_dots_become_spaces():
+    assert english.hebrew_gloss("they.were.gathered") == "they were gathered"
+
+
+def test_hebrew_gloss_drops_function_tags():
+    assert english.hebrew_gloss("(et)") == ""
+    assert gloss_terms(english.hebrew_gloss("(et)")) == ([], False)
+    assert english.hebrew_gloss("(dm).that") == "that"
+    assert english.hebrew_gloss("(cmp)") == ""
+
+
+def test_hebrew_gloss_feeds_gloss_terms():
+    assert gloss_terms(english.hebrew_gloss("he.created")) == (["creat"], False)
+    assert english.hebrew_gloss("(just) above") == "just above"
+    assert gloss_terms(english.hebrew_gloss("[was].good")) == (["good"], False)
+    assert gloss_terms(english.hebrew_gloss("[was].over")) == ([], False)

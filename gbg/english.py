@@ -114,6 +114,22 @@ def stem(word: str) -> str:
     return _STEMMER.stemWord(IRREGULAR.get(word, word))
 
 
+def hebrew_gloss(raw: str | None) -> str | None:
+    """WLC gloss before ``gloss_terms``: drop function tags, split on dots.
+
+    ``(et)``, ``(dm)``, and ``(cmp)`` are morphology marks, not English.
+    Parentheses around a real word stay as the word. Bracketed insertions
+    stay for ``gloss_terms``, which drops them.
+    """
+    if raw is None:
+        return None
+    s = raw
+    for tag in ("(et)", "(dm)", "(cmp)"):
+        s = s.replace(tag, "")
+    s = s.replace(".", " ").replace("(", "").replace(")", "")
+    return " ".join(s.split())
+
+
 def gloss_terms(gloss: str | None) -> tuple[list[str] | None, bool]:
     """(distinct stems in order, negated) for one gloss; (None, False) for no gloss."""
     if gloss is None:

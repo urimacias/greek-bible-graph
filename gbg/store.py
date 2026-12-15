@@ -268,7 +268,10 @@ def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
     glosses = sorted({t["english"] for t in rw.tokens if t["english"] is not None})
     eng_rows = []
     for g in glosses:
-        terms, negated = english.gloss_terms(g)
+        # Keep eng_rows["english"] = g so the LEFT JOIN on e.english = t.english matches.
+        # WLC glosses are dotted and tagged; other editions already match gloss_terms.
+        source = english.hebrew_gloss(g) if edition.name == "wlc" else g
+        terms, negated = english.gloss_terms(source)
         eng_rows.append({"english": g, "terms": "|".join(terms), "negated": negated})
     stage(con, staging, "_eng", eng_rows, {"english": V, "terms": V, "negated": B})
     present = sorted({t["book"] for t in rw.tokens}, key=lambda c: books.BY_CODE[c].num)
