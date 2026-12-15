@@ -79,12 +79,12 @@ def edition_of(con) -> Edition | None:
 def pgq_edge_tables(edition: Edition = SBLGNT) -> list[tuple[str, str, str, str, str, str]]:
     """(memory table, SELECT that fills it, src table, src key, dst table, label)."""
     out = []
-    for t, c in graphdef.fk_edges():
+    for t, c in graphdef.fk_edges(edition):
         out.append((f"e_{t.name}_{c.name}",
                     f'SELECT id AS src, "{c.name}" AS dst FROM gbg.main."{t.name}" '
                     f'WHERE "{c.name}" IS NOT NULL',
                     t.name, "src", c.ref, f"{t.name}_{c.label.lower()}"))
-    for t in graphdef.TABLES:
+    for t in graphdef.tables(edition):
         if t.kind == "edge":
             out.append((f"e_{t.name}", f'SELECT * FROM gbg.main."{t.name}" WHERE dst IS NOT NULL',
                         t.column("src").ref, "src", t.column("dst").ref, t.name))
@@ -93,7 +93,7 @@ def pgq_edge_tables(edition: Edition = SBLGNT) -> list[tuple[str, str, str, str,
 
 def pgq_graph_sql(edition: Edition = SBLGNT) -> str:
     vertices = ", ".join(f"gbg.main.{t.name} LABEL {t.name}"
-                         for t in graphdef.TABLES if t.kind == "node")
+                         for t in graphdef.tables(edition) if t.kind == "node")
     edges = [f"memory.main.{name} SOURCE KEY (src) REFERENCES gbg.main.{src} (id) "
              f"DESTINATION KEY (dst) REFERENCES gbg.main.{dst} (id) LABEL {label}"
              for name, _, src, _, dst, label in pgq_edge_tables(edition)]

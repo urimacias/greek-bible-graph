@@ -91,7 +91,7 @@ def license_problems(lock: Lock, edition: Edition = SBLGNT) -> list[cli.Violatio
                 out.append(cli.Violation("sources.lock.json", "license-unmapped",
                                          f"component {c.name!r} is declared by two sources"))
             comps[c.name] = c
-    for t in graphdef.TABLES:
+    for t in graphdef.tables(edition):
         for c in t.columns:
             if c.component == graphdef.GBG:
                 continue
@@ -190,9 +190,10 @@ def stage(con, staging: Path, name: str, rows, columns: dict[str, str]) -> None:
         columns={{{cols}}}, auto_detect=false, parallel=false)""")
 
 
-def insert(con, table: str, exprs: dict[str, str], from_sql: str) -> None:
+def insert(con, table: str, exprs: dict[str, str], from_sql: str,
+           edition: Edition = SBLGNT) -> None:
     """INSERT INTO table with every column given explicitly, in graphdef order."""
-    t = graphdef.BY_NAME[table]
+    t = graphdef.by_name(edition)[table]
     names = [c.name for c in t.columns]
     if set(exprs) != set(names):
         raise AssertionError(f"{table}: expressions {sorted(set(exprs) ^ set(names))} "
@@ -266,19 +267,19 @@ def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
                          "ELSE string_split(e.terms, '|') END",
         "english_negated": "CASE WHEN t.english IS NULL THEN NULL ELSE e.negated END",
     }, """FROM _tok t JOIN _tree tr ON tr.xml_id = t.xml_id
-         LEFT JOIN _eng e ON e.english = t.english""")
+         LEFT JOIN _eng e ON e.english = t.english""", edition)
 
     insert(con, "lemma", {
         "id": "lemma_id", "lemma": "lemma", "key": "gbg_key(lemma)", "n_tokens": "count(*)",
         "strongs": "list_sort(list_distinct(list(strong)))",
-    }, "FROM token GROUP BY lemma_id, lemma")
+    }, "FROM token GROUP BY lemma_id, lemma", edition)
 
     insert(con, "verse", {
         "id": "verse_id", "book_id": "book_id", "chapter": "chapter", "verse": "verse",
         "ord": "row_number() OVER (ORDER BY min(ord))",
         "first_token": "arg_min(id, ord)", "last_token": "arg_max(id, ord)",
         "n_tokens": "count(*)", "text": TEXT_AGG,
-    }, "FROM token GROUP BY verse_id, book_id, chapter, verse")
+    }, "FROM token GROUP BY verse_id, book_id, chapter, verse", edition)
 
     insert(con, "sentence", {
         "id": "s.id", "book_id": f"'{edition.name}:' || s.book",
@@ -288,10 +289,10 @@ def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
     }, f"""FROM _sent s JOIN (SELECT sentence_id, min(ord) AS first_ord,
              arg_min(id, ord) AS first_token, arg_max(id, ord) AS last_token,
              count(*) AS n, {TEXT_AGG} AS text
-           FROM token GROUP BY sentence_id) a ON a.sentence_id = s.id""")
+           FROM token GROUP BY sentence_id) a ON a.sentence_id = s.id""", edition)
 
     insert(con, "dominance", {"wg_id": "wg_id", "token_id": "token_id", "dist": "dist"},
-           "FROM _dom")
+           "FROM _dom", edition)
 
     insert(con, "wg", {
         **{c: f'w."{c}"' for c in ["id", "sentence_id", "parent_wg", "depth", "child_ord",
@@ -304,7 +305,7 @@ def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
              arg_max(t.id, t.ord) AS last_token, count(*) AS n,
              min(t.ord) AS min_ord, max(t.ord) AS max_ord
            FROM _dom d JOIN token t ON t.id = d.token_id GROUP BY d.wg_id) a
-         ON a.wg_id = w.id""")
+         ON a.wg_id = w.id""", edition)
 
     insert(con, "book", {
         "id": f"'{edition.name}:' || b.code", "code": "b.code", "num": "b.num",
@@ -312,16 +313,18 @@ def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
         "n_chapters": "a.n_chapters", "n_verses": "a.n_verses", "n_tokens": "a.n_tokens",
     }, f"""FROM _book b JOIN (SELECT book_id, count(DISTINCT chapter) AS n_chapters,
              count(DISTINCT verse_id) AS n_verses, count(*) AS n_tokens
-           FROM token GROUP BY book_id) a ON a.book_id = '{edition.name}:' || b.code""")
+           FROM token GROUP BY book_id) a ON a.book_id = '{edition.name}:' || b.code""",
+        edition)
 
     for name in ("refers_to", "has_subject", "frame_arg"):
-        cols = [c.name for c in graphdef.BY_NAME[name].columns]
-        insert(con, name, {c: c for c in cols}, f'FROM "_{name}"')
+        cols = [c.name for c in graphdef.by_name(edition)[name].columns]
+        insert(con, name, {c: c for c in cols}, f'FROM "_{name}"', edition)
 
     return load_proximity(con, proximity, edition)
 
 
-def load_topics(con, staging: Path, name: str, parsed: parse_topics.Topics) -> Counter:
+def load_topics(con, staging: Path, name: str, parsed: parse_topics.Topics,
+                edition: Edition = SBLGNT) -> Counter:
     """One topical source -> <name>_topic + <name>_topic_verse, spans resolved in SQL.
 
     A span is placed only if its book is in this edition and both ends resolve
@@ -354,18 +357,18 @@ def load_topics(con, staging: Path, name: str, parsed: parse_topics.Topics) -> C
     if table == "openbible":
         exprs["votes"] = "p.votes"
     insert(con, f"{table}_topic_verse", exprs, f"""FROM "_{name}_placed" p
-        JOIN verse v ON v.book_id = p.book_id AND v.ord BETWEEN p.o1 AND p.o2""")
+        JOIN verse v ON v.book_id = p.book_id AND v.ord BETWEEN p.o1 AND p.o2""", edition)
     counted = f"""(SELECT src, count(DISTINCT dst) AS n FROM "{table}_topic_verse"
                    GROUP BY src) c ON c.src = t.id"""
     if table == "naves":
         insert(con, "naves_topic", {
             "id": "t.id", "title": "t.title", "parent_id": "t.parent", "depth": "t.depth",
             "path": "t.path", "n_verses": "coalesce(c.n, 0)",
-        }, f'FROM "_{name}_topics" t LEFT JOIN {counted}')
+        }, f'FROM "_{name}_topics" t LEFT JOIN {counted}', edition)
     else:
         insert(con, "openbible_topic", {"id": "t.id", "title": "t.title",
                                         "n_verses": "coalesce(c.n, 0)"},
-               f'FROM "_{name}_topics" t LEFT JOIN {counted}')
+               f'FROM "_{name}_topics" t LEFT JOIN {counted}', edition)
     other, unplaced = con.execute(f"""SELECT count(*) FILTER (WHERE book_id IS NULL),
         count(*) FILTER (WHERE book_id IS NOT NULL
                          AND (o1 IS NULL OR o2 IS NULL OR o1 > o2))
@@ -400,7 +403,7 @@ def load_proximity(con, path: Path, edition: Edition = SBLGNT) -> Counter:
         "distance": "p.d", "tier": "'data'", "confidence": "NULL",
         "source": f"'{edition.source}'",
     }, """FROM _prox p JOIN _lemma_strong s ON s.strong = p.a
-         JOIN _lemma_strong d ON d.strong = p.b""")
+         JOIN _lemma_strong d ON d.strong = p.b""", edition)
     counts = con.execute("""SELECT
         count(*) FILTER (WHERE a NOT LIKE 'G%' OR b NOT LIKE 'G%'),
         count(*) FILTER (WHERE a LIKE 'G%' AND b LIKE 'G%'
@@ -472,14 +475,14 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
         else:
             con.execute(greek.SQL_KEY_MACRO)
             con.execute(greek.SQL_NFC_MACRO)
-        for t in graphdef.TABLES:
+        for t in graphdef.tables(edition):
             con.execute(graphdef.ddl(t))
         log("loading")
         # update(), not +=: a Counter sum drops zero counts, and a pinned zero is a finding
         anomalies.update(load(con, staging, rw, lf, base / PROXIMITY_PATH, edition))
-        anomalies.update(load_topics(con, staging, "naves", naves))
-        anomalies.update(load_topics(con, staging, "openbible", openbible))
-        con.execute(graphdef.edge_view_sql())
+        anomalies.update(load_topics(con, staging, "naves", naves, edition))
+        anomalies.update(load_topics(con, staging, "openbible", openbible, edition))
+        con.execute(graphdef.edge_view_sql(edition))
 
         log("fingerprinting")
         man = {
@@ -490,7 +493,8 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
                         for name in sources},
             "excluded_fields": sorted(excluded),
             "ignored_fields": ignored,
-            "tables": {t.name: manifest.table_fingerprint(con, t) for t in graphdef.TABLES},
+            "tables": {t.name: manifest.table_fingerprint(con, t)
+                       for t in graphdef.tables(edition)},
             "anomalies": dict(sorted(anomalies.items())),
         }
         text = manifest.serialize(man)
@@ -513,7 +517,7 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
         pq.mkdir()
         note = _sql_str(f"{attribution}; see NOTICE.md. "
                         f"Excluded: {', '.join(sorted(excluded))}.")
-        for t in graphdef.TABLES:
+        for t in graphdef.tables(edition):
             order = ", ".join(f'"{k}"' for k in t.pk)
             con.execute(f"COPY (SELECT * FROM \"{t.name}\" ORDER BY {order}) TO "
                         f"'{pq / (t.name + '.parquet')}' (FORMAT parquet, "

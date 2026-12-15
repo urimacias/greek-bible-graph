@@ -100,24 +100,25 @@ def static_doc(edition: Edition = SBLGNT) -> str:
             "- `gbg_key(s)` -- accent-, breathing-, case- and punctuation-free lookup key.",
             "- `gbg_nfc(s)` -- NFC normalisation (the form every stored string is in).",
             "", "## Tables", ""]
-    for t in graphdef.TABLES:
+    named = graphdef.by_name(edition)
+    for t in graphdef.tables(edition):
         out += _table_md(t)
     out += ["## Relations", "",
             "Every relation appears in the `edge(src, dst, label, tier, src_table, dst_table)` "
             "view. Under `gbg sql --pgq` the same relations form the property graph "
             f"`{dbmod.PGQ_GRAPH}`, with these labels:", "",
             "| edge-view label | SQL/PGQ label | from | to | defined by |", "|---|---|---|---|---|"]
-    for _name, _fill, src, _key, dst, label in dbmod.pgq_edge_tables():
+    for _name, _fill, src, _key, dst, label in dbmod.pgq_edge_tables(edition):
         # An edge table's label is its own name; anything else is a foreign key.
         # (Prefix matching misfiles `lemma_proximity` as a column of `lemma`.)
-        edge = graphdef.BY_NAME.get(label)
+        edge = named.get(label)
         if edge is not None and edge.kind == "edge":
             note = " (explicit targets only)" if any(c.name == "implicit"
                                                      for c in edge.columns) else ""
             out.append(f"| {edge.column('dst').label} | `{label}` | `{src}` "
                        f"| `{dst}` | table `{label}`{note} |")
         else:
-            t = graphdef.BY_NAME[src]
+            t = named[src]
             col = next(c for c in t.refs if f"{t.name}_{c.label.lower()}" == label)
             out.append(f"| {col.label} | `{label}` | `{src}` | `{dst}` | `{src}.{col.name}` |")
     out.append("| DOMINATES | `dominates` | `wg` | `token` | table `dominance` |")
@@ -140,14 +141,15 @@ def live_doc(db: Path) -> str:
     con = dbmod.connect(db)
     try:
         build_id, commits = dbmod._meta(con)
+        edition = dbmod.edition_of(con) or SBLGNT
         out = ["", "## This build", "",
                f"build `{build_id}`, sources {', '.join(f'{k}@{v[:12]}' for k, v in commits.items())}",
                "", "| table | rows |", "|---|---|"]
-        for t in graphdef.TABLES:
+        for t in graphdef.tables(edition):
             n = con.execute(f'SELECT count(*) FROM "{t.name}"').fetchone()[0]
             out.append(f"| `{t.name}` | {n} |")
         out += ["", "### Values of enum-like columns", ""]
-        for t in graphdef.TABLES:
+        for t in graphdef.tables(edition):
             for c in t.columns:
                 if not c.enum:
                     continue

@@ -122,10 +122,10 @@ def spans(con):
 
 # --- edges -------------------------------------------------------------------------
 
-def dangling_edges(con):
+def dangling_edges(con, edition: Edition = SBLGNT):
     """One check per declared reference -- generated from graphdef, never listed."""
     out = []
-    for t in graphdef.TABLES:
+    for t in graphdef.tables(edition):
         for c in t.refs:
             out += _v(t.name, "dangling-edge", _rows(con, f"""
                 SELECT DISTINCT x."{c.name}" FROM "{t.name}" x
@@ -135,9 +135,9 @@ def dangling_edges(con):
     return out
 
 
-def implicit_target(con):
+def implicit_target(con, edition: Edition = SBLGNT):
     out = []
-    for t in graphdef.TABLES:
+    for t in graphdef.tables(edition):
         # Only relations that can name an unexpressed participant carry `implicit`.
         if t.kind == "edge" and any(c.name == "implicit" for c in t.columns):
             out += _v(t.name, "implicit-target", _rows(con, f"""
@@ -146,10 +146,10 @@ def implicit_target(con):
     return out
 
 
-def tiers(con):
+def tiers(con, edition: Edition = SBLGNT):
     out = []
     allowed = ", ".join(f"'{x}'" for x in graphdef.TIERS)
-    for t in graphdef.TABLES:
+    for t in graphdef.tables(edition):
         if t.kind != "edge":
             continue
         out += _v(t.name, "tier-unknown", _rows(con, f"""
@@ -225,7 +225,7 @@ def normalisation(con):
 
 # --- licensing ---------------------------------------------------------------------
 
-def license_rules(con):
+def license_rules(con, edition: Edition = SBLGNT):
     out = []
     comps = json.loads(con.execute("SELECT value FROM meta WHERE key = 'components'").fetchone()[0])
     excluded = {f for c in comps.values() if not licenses.is_open(c["license"]) for f in c["fields"]}
@@ -235,7 +235,7 @@ def license_rules(con):
                                     "AND table_name <> 'edge'"):
         actual.setdefault(table, set()).add(column)
     for table, cols in sorted(actual.items()):
-        declared = graphdef.BY_NAME.get(table)
+        declared = graphdef.by_name(edition).get(table)
         for col in sorted(cols):
             if col in excluded:
                 out.append(cli.Violation(f"{table}.{col}", "license-not-open",
@@ -255,7 +255,7 @@ def license_rules(con):
             elif not licenses.is_open(comps[comp]["license"]):
                 out.append(cli.Violation(f"{table}.{col}", "license-not-open",
                                          f"component {comp!r} is {comps[comp]['license']}"))
-    for t in graphdef.TABLES:
+    for t in graphdef.tables(edition):
         missing = {c.name for c in t.columns} - actual.get(t.name, set())
         if missing:
             out.append(cli.Violation(t.name, "schema-mismatch",

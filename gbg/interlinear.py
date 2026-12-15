@@ -93,7 +93,7 @@ def render_tree(con, rows: list[dict]) -> str:
             FROM wg WHERE sentence_id = ?
             UNION ALL
             SELECT 'w', id, parent_wg, child_ord, depth,
-                   surface || '  ' || lemma || '  ' || morph ||
+                   surface || '  ' || coalesce(lemma, '') || '  ' || morph ||
                    CASE WHEN role IS NOT NULL THEN '  role=' || role ELSE '' END
                    || '  ' || coalesce(gloss, '')
             FROM token WHERE sentence_id = ?""", [sid, sid]).fetchall()
@@ -133,12 +133,15 @@ def run(args) -> int:
             for m in res.missing:
                 print(f"not found: {m}")
             return cli.EXIT_VIOLATION
+        cols = list(COLS)
+        if rows and "morph_no" in rows[0]:
+            cols.insert(cols.index("morph") + 1, "morph_no")
         if args.fmt == "tsv":
-            print("\t".join(COLS))
+            print("\t".join(cols))
             for r in rows:
-                print("\t".join("" if r[c] is None else str(r[c]) for c in COLS))
+                print("\t".join("" if r[c] is None else str(r[c]) for c in cols))
         elif args.fmt == "json":
-            print(json.dumps([{c: r[c] for c in COLS} for r in rows], ensure_ascii=False,
+            print(json.dumps([{c: r[c] for c in cols} for r in rows], ensure_ascii=False,
                              indent=1))
         elif args.fmt == "tree":
             print(render_tree(con, rows), end="")
