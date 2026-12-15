@@ -26,6 +26,24 @@ the United Bible Societies MARBLE project and are "used with permission", not
 under an open license. They are removed at parse time and from the test
 fixtures, and no built artifact contains them.
 
+## MACULA Hebrew Linguistic Datasets -- CC BY 4.0
+
+MACULA Hebrew Linguistic Datasets, available at https://github.com/Clear-Bible/macula-hebrew/
+Pinned by commit in `sources.lock.json`. MACULA licenses by component; this build uses:
+
+| Component | Fields used | License | Attribution |
+|---|---|---|---|
+| WLC text | `text`, `unicode`, `after` | public domain | Westminster Leningrad Codex, Groves Center at Westminster Theological Seminary, public-domain / unrestricted use notice |
+| Clear (MACULA Hebrew) | ids, morphology, lemmas, Strong's, syntax trees, roles, frames, participant referents | CC BY 4.0 | Clear Bible, MACULA Hebrew, CC BY 4.0 |
+| Cherith Glosses | `gloss`, `english`, `transliteration`, `mandarin` | CC BY 4.0 | Cherith Glosses for the Hebrew Old Testament, Andi Wu, CC BY 4.0 |
+| Septuagint equivalents | `greek`, `greekstrong` | CC BY 4.0 | Greek equivalents drawn from the Septuagint (MACULA Hebrew) |
+| Clear synonyms | `StrongNumberX1`, `StrongNumberX2`, `Distance` | CC BY 4.0 | Clear synonyms (MACULA Hebrew), CC BY 4.0 |
+
+**Excluded:** Semantic Dictionary of Biblical Hebrew fields `sdbh`, `lexdomain`,
+`coredomain`, and `contextualdomain` are used with permission, not under an
+open license. They are removed at parse time, and no built artifact contains
+them.
+
 ## Topical indexes -- CC BY
 
 | Source | What | License | Attribution |
