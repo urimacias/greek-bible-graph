@@ -95,7 +95,7 @@ def resolve(con, text: str) -> Resolution:
         if span.w1 is not None:
             if edition.name == "wlc" and span.m1 is not None:
                 # A specific WLC morph id (the last digit of the xml:id).
-                tid = ids.token_id(
+                tid = span.token_id or ids.token_id(
                     f"o{books.BY_CODE[span.book].num:02d}{span.c1:03d}{span.v1:03d}"
                     f"{span.w1:03d}{span.m1}", edition)
                 row = con.execute("SELECT ord FROM token WHERE id = ?", [tid]).fetchone()

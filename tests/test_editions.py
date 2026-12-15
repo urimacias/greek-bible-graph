@@ -39,3 +39,10 @@ def test_build_directories_are_siblings_and_do_not_nest():
 def test_wlc_xmlid_re_matches_12_digits():
     assert editions.WLC.xmlid_re.match("o010010010011") is not None
     assert editions.WLC.xmlid_re.match("010010010011") is None
+
+
+def test_wlc_elided_article_xml_id_allows_trailing_he():
+    m = editions.WLC.token_re.match("wlc:o080010010071ה")
+    assert m is not None
+    assert m.groups() == ("08", "001", "001", "007", "1")
+    assert editions.WLC.xmlid_re.match("o080010010071ה") is not None

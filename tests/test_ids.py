@@ -34,6 +34,12 @@ def test_wlc_token_parts():
     assert ids.token_parts("wlc:o010010010011", editions.WLC) == (1, 1, 1, 1, 1)
 
 
+def test_wlc_elided_article_token_kind_and_parts():
+    ident = "wlc:o080010010071ה"
+    assert ids.kind_of(ident, editions.WLC) == "token"
+    assert ids.token_parts(ident, editions.WLC) == (8, 1, 1, 7, 1)
+
+
 def test_wlc_minting_helpers():
     assert ids.token_id("o010010010011", editions.WLC) == "wlc:o010010010011"
     assert ids.verse_id("GEN", 1, 1, editions.WLC) == "wlc:GEN.1.1"

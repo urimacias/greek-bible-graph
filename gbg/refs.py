@@ -54,6 +54,7 @@ class Span:
     m1: int | None = None
     m2: int | None = None
     partial: bool = False
+    token_id: str | None = None
 
     @property
     def whole_book(self) -> bool:
@@ -134,7 +135,8 @@ def _from_id(text: str, edition: Edition = SBLGNT) -> Passage | None:
         if not book:
             raise RefError(f"token id {text!r} names no book of this edition")
         m = rest[0] if rest else None
-        return Passage(text, (Span(book.code, c, v, c, v, w, w, m1=m, m2=m),))
+        return Passage(text, (Span(book.code, c, v, c, v, w, w, m1=m, m2=m,
+                                  token_id=text),))
     if kind == "verse":
         m = ids.kinds(edition)["verse"].match(text)
         book = _book(m.group(1))

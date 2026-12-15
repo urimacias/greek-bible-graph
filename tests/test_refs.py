@@ -67,3 +67,16 @@ def test_parse_wlc_ids_and_morph():
 
     assert refs.parse("wlc:RUT.1.1", editions.WLC).canonical() == "RUT 1:1"
     assert refs.parse("wlc:RUT", editions.WLC).canonical() == "RUT"
+
+
+def test_parse_wlc_elided_article_token_id():
+    ident = "wlc:o080010010071ה"
+    p = refs.parse(ident, edition=editions.WLC)
+    assert len(p.spans) == 1
+    span = p.spans[0]
+    assert span.book == "RUT"
+    assert span.c1 == 1
+    assert span.v1 == 1
+    assert span.w1 == 7
+    assert span.m1 == 1
+    assert span.token_id == ident
