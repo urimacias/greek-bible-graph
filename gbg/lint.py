@@ -126,6 +126,48 @@ def token_order(con, edition: Edition = SBLGNT):
     return out
 
 
+def morph_order(con, edition: Edition = SBLGNT):
+    """WLC morph numbers are 1..n inside a word, and never decrease in surface order."""
+    if edition.name != "wlc":
+        return []
+    # An elided article shares the word but sits outside the 1..n morph sequence.
+    # A verse whose word numbers are already illegal belongs to token-order: moving
+    # a morph onto word 0 leaves a hole behind, and that hole is the same defect.
+    out = _v("token", "morph-ord", _rows(con, """
+        WITH bad_verse AS (
+            SELECT DISTINCT verse_id FROM (
+                SELECT verse_id, word,
+                       lag(word) OVER (PARTITION BY verse_id ORDER BY ord) AS prev_word
+                FROM token)
+            WHERE word < 1 OR (prev_word IS NOT NULL AND word < prev_word))
+        SELECT t.verse_id || '!' || t.word FROM token t
+        WHERE NOT (t.xml_id LIKE '%ה' AND t.surface = '' AND t.class = 'art')
+          AND t.verse_id NOT IN (SELECT verse_id FROM bad_verse)
+        GROUP BY t.verse_id, t.word
+        HAVING min(t.morph_no) <> 1 OR max(t.morph_no) <> count(*)
+            OR count(DISTINCT t.morph_no) <> count(*)
+        ORDER BY t.verse_id, t.word"""),
+        "words whose morph numbers are not 1..n")
+    # Every token, elided articles included: morph_no stays positive and non-decreasing.
+    out += _v("token", "morph-ord", _rows(con, """
+        SELECT DISTINCT verse_id || '!' || word FROM (
+            SELECT verse_id, word, morph_no,
+                   lag(morph_no) OVER (PARTITION BY verse_id, word ORDER BY ord) AS prev
+            FROM token)
+        WHERE morph_no < 1 OR (prev IS NOT NULL AND morph_no < prev)
+        ORDER BY 1"""),
+        "words whose morph numbers are non-positive or decrease")
+    return out
+
+
+def lang_value(con, edition: Edition = SBLGNT):
+    if edition.name != "wlc":
+        return []
+    return _v("token", "lang-value", _rows(con, """
+        SELECT id FROM token WHERE lang NOT IN ('H', 'A') OR lang IS NULL ORDER BY id"""),
+        "tokens with a language code outside H and A")
+
+
 # --- spans -------------------------------------------------------------------------
 
 _SPAN = """
@@ -256,10 +298,12 @@ def normalisation(con, edition: Edition = SBLGNT):
         out += _v("lemma", "not-nfc", _rows(con, """
             SELECT id FROM lemma WHERE lemma <> otg_nfc(lemma) ORDER BY id"""),
             "rows with a non-NFC identity string")
+        out += _v("token", "surface-key", _rows(con, """
+            SELECT id FROM token WHERE surface_key <> otg_key(surface) ORDER BY id"""),
+            "tokens whose surface_key is not otg_key(surface)")
         out += _v("token", "lemma-key", _rows(con, """
             SELECT id FROM token
-            WHERE surface_key <> otg_key(surface)
-               OR (lemma IS NULL) <> (lemma_key IS NULL)
+            WHERE (lemma IS NULL) <> (lemma_key IS NULL)
                OR (lemma IS NULL) <> (lemma_id IS NULL)
                OR (lemma IS NOT NULL AND lemma_key <> otg_key(lemma))
             ORDER BY id"""), "tokens whose stored key is not otg_key() of the value")
@@ -321,8 +365,8 @@ def license_rules(con, edition: Edition = SBLGNT):
     return out
 
 
-RULES = (id_format, id_ref_mismatch, token_order, spans, dangling_edges, implicit_target,
-         tiers, forest, normalisation, license_rules)
+RULES = (id_format, id_ref_mismatch, token_order, morph_order, lang_value, spans,
+         dangling_edges, implicit_target, tiers, forest, normalisation, license_rules)
 
 
 def lint(db_path) -> list[cli.Violation]:
