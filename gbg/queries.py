@@ -24,6 +24,9 @@ List types take comma-separated values and bind as a DuckDB list (use
 ``english`` -- plain English words put through ``gbg.english``'s gloss
 normalisation, so ``know, hide`` matches the stored ``token.english_terms``.
 
+A header line ``-- edition: sblgnt|wlc|bridge|any`` says which database the
+query can run on. ``any`` (the default) runs on every edition.
+
 Twins under ``queries/pgq/`` express the same question in SQL/PGQ; a test
 holds each to the same rows as its SQL original.
 """
@@ -31,10 +34,12 @@ holds each to the same rows as its SQL original.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import cli, db as dbmod, english, ids, refs
+from .editions import SBLGNT, Edition
 from .greek import nfc
 from .resolve import resolve
 
@@ -60,22 +65,27 @@ class Saved:
     cites: str
     sql: str
     extra: dict = field(default_factory=dict)
+    edition: str = "any"
 
 
 _PARAM = re.compile(r"^(\w+)\s+(\w+)(?:\s+optional(?:=(\S+))?)?\s*(?:--\s*(.*))?$")
+_EDITIONS = ("sblgnt", "wlc", "bridge", "any")
 
 
 def parse_file(path: Path) -> Saved:
     head: dict[str, list[str]] = {}
     body = []
     for line in path.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"^--\s*(name|description|param|cites):\s*(.*)$", line)
+        m = re.match(r"^--\s*(name|description|param|cites|edition):\s*(.*)$", line)
         if m and not body:
             head.setdefault(m.group(1), []).append(m.group(2).strip())
         else:
             body.append(line)
     if "name" not in head or head["name"][0] != path.stem:
         raise cli.UsageError(f"{path}: header 'name' must match the file name")
+    edition = (head.get("edition") or ["any"])[0]
+    if edition not in _EDITIONS:
+        raise cli.UsageError(f"{path}: bad edition {edition!r} (one of {', '.join(_EDITIONS)})")
     params = []
     for p in head.get("param", []):
         m = _PARAM.match(p)
@@ -84,12 +94,28 @@ def parse_file(path: Path) -> Saved:
         optional = " optional" in f" {p}"
         params.append(Param(m.group(1), m.group(2), optional, m.group(3), m.group(4) or ""))
     return Saved(path.stem, path, " ".join(head.get("description", [])), params,
-                 (head.get("cites") or [""])[0], "\n".join(body).strip())
+                 (head.get("cites") or [""])[0], "\n".join(body).strip(), edition=edition)
 
 
-def load_all(root: Path, pgq: bool = False) -> dict[str, Saved]:
+def load_all(root: Path, pgq: bool = False,
+             edition: Edition | str | None = None) -> dict[str, Saved]:
     d = root / "queries" / ("pgq" if pgq else "")
-    return {p.stem: parse_file(p) for p in sorted(d.glob("*.sql"))}
+    found = {p.stem: parse_file(p) for p in sorted(d.glob("*.sql"))}
+    if edition is None:
+        return found
+    ed_name = edition if isinstance(edition, str) else edition.name
+    return {k: s for k, s in found.items() if s.edition in ("any", ed_name)}
+
+
+def _edition_name(edition: Edition | None) -> str:
+    return edition.name if edition else "bridge"
+
+
+def _require_edition(saved: Saved, edition: Edition | None) -> None:
+    ed_name = _edition_name(edition)
+    if saved.edition not in ("any", ed_name):
+        raise cli.UsageError(
+            f"{saved.name}: query edition {saved.edition} does not match database edition {ed_name}")
 
 
 def bind(saved: Saved, raw: dict[str, str], db: Path) -> dict:
@@ -99,6 +125,8 @@ def bind(saved: Saved, raw: dict[str, str], db: Path) -> dict:
     out: dict = {}
     con = dbmod.connect(db)
     try:
+        edition = dbmod.edition_of(con)
+        _require_edition(saved, edition)
         max_ord = con.execute("SELECT max(ord) FROM token").fetchone()[0]
         for p in saved.params:
             value = raw.get(p.name, p.default)
@@ -124,13 +152,16 @@ def bind(saved: Saved, raw: dict[str, str], db: Path) -> dict:
                                    [res.first_token, res.last_token]).fetchone()
                 out[f"{p.name}_first"], out[f"{p.name}_last"] = f, l
             elif p.type == "lemma":
-                out[p.name] = _lemma(str(value))
+                out[p.name] = _lemma(str(value), edition)
             elif p.type == "lemmas":
-                out[p.name] = [_lemma(v) for v in _split(p.name, value)]
+                out[p.name] = [_lemma(v, edition) for v in _split(p.name, value)]
             elif p.type == "token":
-                out[p.name] = _token(con, p.name, str(value))
+                out[p.name] = _token(con, p.name, str(value), edition)
             elif p.type == "tokens":
-                out[p.name] = [_token(con, p.name, v) for v in _split(p.name, value)]
+                got: list[str] = []
+                for v in _split(p.name, value):
+                    got.extend(_tokens(con, p.name, v, edition))
+                out[p.name] = got
             elif p.type == "verses":
                 got: list[str] = []
                 for ref in [r.strip() for r in str(value).split(";") if r.strip()]:
@@ -161,8 +192,12 @@ def bind(saved: Saved, raw: dict[str, str], db: Path) -> dict:
     return out
 
 
-def _lemma(v: str) -> str:
-    return nfc(v[len("lemma:"):] if v.startswith("lemma:") else v)
+def _lemma(v: str, edition: Edition | None = None) -> str:
+    raw = v[len("lemma:"):] if v.startswith("lemma:") else v
+    # hebrew.py is Phase 2; NFC is the WLC identity form until then.
+    if edition is not None and edition.name == "wlc":
+        return unicodedata.normalize("NFC", raw)
+    return nfc(raw)
 
 
 def _split(name: str, value) -> list[str]:
@@ -172,21 +207,53 @@ def _split(name: str, value) -> list[str]:
     return items
 
 
-def _token(con, name: str, v: str) -> str:
+def _word_rows(con, span: refs.Span, edition: Edition) -> list[tuple]:
+    return con.execute(
+        "SELECT id FROM token WHERE book_id = ? AND chapter = ? AND verse = ? "
+        "AND word BETWEEN ? AND ? ORDER BY ord",
+        [ids.book_id(span.book, edition), span.c1, span.v1, span.w1, span.w2]).fetchall()
+
+
+def _token(con, name: str, v: str, edition: Edition | None = None) -> str:
     """A token id, from an id or a MACULA ref (BOOK C:V!W)."""
-    if ids.kind_of(v) == "token":
+    if ids.kind_of(v, edition) == "token":
         return v
+    ed = edition or SBLGNT
     try:
-        span = refs.parse(v).spans[0]
+        span = refs.parse(v, edition=ed).spans[0]
     except refs.RefError as exc:
         raise cli.UsageError(f"{name}: {exc}") from None
-    if span.w1 is None:
+    if span.w1 is None or span.w2 != span.w1:
         raise cli.UsageError(f"{name}: {v!r} is not a single word (use an id or BOOK C:V!W)")
-    row = con.execute("SELECT id FROM token WHERE ref = ?",
-                      [f"{span.book} {span.c1}:{span.v1}!{span.w1}"]).fetchone()
-    if not row:
+    if edition is not None and edition.name == "wlc":
+        rows = _word_rows(con, span, edition)
+    else:
+        rows = con.execute("SELECT id FROM token WHERE ref = ? ORDER BY ord",
+                           [f"{span.book} {span.c1}:{span.v1}!{span.w1}"]).fetchall()
+    if not rows:
         raise cli.UsageError(f"{name}: {v!r} is not in this edition")
-    return row[0]
+    if len(rows) > 1:
+        morphs = ", ".join(r[0] for r in rows)
+        raise cli.UsageError(f"{name}: {v!r} matches more than one morph: {morphs}")
+    return rows[0][0]
+
+
+def _tokens(con, name: str, v: str, edition: Edition | None = None) -> list[str]:
+    """Token ids. A WLC ``BOOK C:V!W`` ref expands to every morph, in ord order."""
+    if ids.kind_of(v, edition) == "token":
+        return [v]
+    ed = edition or SBLGNT
+    if edition is not None and edition.name == "wlc":
+        try:
+            span = refs.parse(v, edition=ed).spans[0]
+        except refs.RefError as exc:
+            raise cli.UsageError(f"{name}: {exc}") from None
+        if span.w1 is not None:
+            rows = _word_rows(con, span, edition)
+            if not rows:
+                raise cli.UsageError(f"{name}: {v!r} is not in this edition")
+            return [r[0] for r in rows]
+    return [_token(con, name, v, edition)]
 
 
 def run_saved(root: Path, db: Path, name: str, raw: dict, *, pgq: bool = False,
@@ -195,6 +262,11 @@ def run_saved(root: Path, db: Path, name: str, raw: dict, *, pgq: bool = False,
     if saved is None:
         where = "queries/pgq/" if pgq else "queries/"
         raise cli.UsageError(f"no saved query {name!r} in {where} (see `gbg query --list`)")
+    con = dbmod.connect(db)
+    try:
+        _require_edition(saved, dbmod.edition_of(con))
+    finally:
+        con.close()
     params = bind(saved, raw, db)
     used = set(re.findall(r"\$(\w+)", saved.sql))
     return dbmod.run_query(db, saved.sql, {k: v for k, v in params.items() if k in used},
@@ -210,11 +282,25 @@ def add_arguments(p) -> None:
     dbmod.add_output(p)
 
 
+def _list_edition(args) -> Edition | str:
+    """Edition used to filter ``gbg query --list``."""
+    db = cli.db_of(args)
+    if db.is_file():
+        con = dbmod.connect(db)
+        try:
+            edition = dbmod.edition_of(con)
+        finally:
+            con.close()
+        return edition if edition is not None else "bridge"
+    return getattr(args, "_edition", SBLGNT)
+
+
 def run(args) -> int:
     root = cli.root_of(args)
     if args.list or not args.name:
+        edition = _list_edition(args)
         for pgq in (False, True):
-            for s in load_all(root, pgq).values():
+            for s in load_all(root, pgq, edition=edition).values():
                 tag = " [pgq]" if pgq else ""
                 print(f"{s.name}{tag}: {s.description}")
                 for prm in s.params:

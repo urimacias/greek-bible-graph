@@ -16,28 +16,32 @@ import json
 import shutil
 
 from . import cli, db as dbmod, refs
+from .editions import SBLGNT
 from .resolve import resolve
 
 COLS = ["id", "ref", "surface", "after", "lemma", "morph", "gloss", "english", "role"]
 
 
 def tokens(con, text: str) -> tuple[list[dict], object]:
+    edition = dbmod.edition_of(con) or SBLGNT
     res = resolve(con, text)
     if not res.found:
         return [], res
     rows = []
     # One ordered scan from the passage's first to last token, kept to the
     # resolved verses (a list like "Rom 3; 5" skips the verses between).
-    q = ("SELECT " + ", ".join(COLS) + ", verse_id, sentence_id, ord FROM token "
+    # morph_no is a WLC column; COLS stays the SBLGNT projection.
+    morph = ", morph_no" if edition.name == "wlc" else ""
+    q = ("SELECT " + ", ".join(COLS) + morph + ", verse_id, sentence_id, ord FROM token "
          "WHERE ord BETWEEN (SELECT ord FROM token WHERE id = ?) "
          "AND (SELECT ord FROM token WHERE id = ?) ORDER BY ord")
-    names = COLS + ["verse_id", "sentence_id", "ord"]
+    names = COLS + (["morph_no"] if edition.name == "wlc" else []) + ["verse_id", "sentence_id", "ord"]
     wanted = set(res.verses)
     for r in con.execute(q, [res.first_token, res.last_token]).fetchall():
         row = dict(zip(names, r))
         if row["verse_id"] in wanted:
             rows.append(row)
-    words = [s for s in refs.parse(text).spans if s.w1 is not None]
+    words = [s for s in refs.parse(text, edition=edition).spans if s.w1 is not None]
     if words:  # MACULA word ranges: keep only the named words
         keep = set()
         for s in words:
@@ -56,7 +60,8 @@ def render_stacked(rows: list[dict], width: int) -> str:
         out.append(f"{first}  ({verse})")
         cells = []
         for t in toks:
-            surface = t["surface"] + ("" if t["after"] == " " else t["after"])
+            after = t["after"] or ""
+            surface = t["surface"] + ("" if after == " " else after)
             col = [surface, t["lemma"] or "", t["morph"] or "", t["gloss"] or ""]
             cells.append((col, max(len(c) for c in col) + 2))
         line: list = []

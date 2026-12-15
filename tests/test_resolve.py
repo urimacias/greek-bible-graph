@@ -2,10 +2,11 @@ import json
 import subprocess
 import sys
 
+import duckdb
 import pytest
 
 from conftest import ROOT
-from gbg import db, refs, resolve
+from gbg import db, editions, refs, resolve
 
 
 @pytest.fixture
@@ -66,3 +67,49 @@ def test_cli_exit_codes(fixture_db, ref, code):
     if code == 0:
         data = json.loads(out.stdout)
         assert data["verses"] == ["sblgnt:PHM.1.10"] and data["build_id"]
+
+
+def test_wlc_word_range_returns_all_morphs_and_token_id_returns_one_morph(tmp_path):
+    path = tmp_path / "ot.duckdb"
+    con = duckdb.connect(str(path))
+    con.execute("CREATE TABLE meta (key VARCHAR PRIMARY KEY, value VARCHAR NOT NULL)")
+    con.execute("CREATE TABLE book (id VARCHAR PRIMARY KEY, code VARCHAR, num INTEGER, "
+                "name VARCHAR, sbl VARCHAR, ord INTEGER, n_chapters INTEGER, "
+                "n_verses INTEGER, n_tokens INTEGER)")
+    con.execute("CREATE TABLE verse (id VARCHAR PRIMARY KEY, book_id VARCHAR, "
+                "chapter INTEGER, verse INTEGER, ord INTEGER, first_token VARCHAR, "
+                "last_token VARCHAR, n_tokens INTEGER, text VARCHAR)")
+    con.execute("CREATE TABLE token (id VARCHAR PRIMARY KEY, xml_id VARCHAR, ref VARCHAR, "
+                "book_id VARCHAR, verse_id VARCHAR, ord INTEGER, chapter INTEGER, "
+                "verse INTEGER, word INTEGER, morph_no INTEGER, surface VARCHAR, "
+                "lemma VARCHAR)")
+    con.execute("CREATE TABLE lemma (id VARCHAR PRIMARY KEY, lemma VARCHAR, key VARCHAR, "
+                "n_tokens INTEGER, strongs VARCHAR)")
+    con.execute("INSERT INTO meta VALUES ('edition', 'wlc')")
+    con.execute("INSERT INTO book VALUES ('wlc:RUT', 'RUT', 8, 'Ruth', 'Ruth', 8, 4, 85, 2)")
+    con.execute("INSERT INTO verse VALUES ('wlc:RUT.1.1', 'wlc:RUT', 1, 1, 1, "
+                "'wlc:o080010010011', 'wlc:o080010010012', 2, 'RUT 1:1')")
+    con.execute("INSERT INTO token VALUES "
+                "('wlc:o080010010011', 'o080010010011', 'RUT 1:1!1', 'wlc:RUT', "
+                "'wlc:RUT.1.1', 1, 1, 1, 1, 1, 'בְּ', 'בְּ'), "
+                "('wlc:o080010010012', 'o080010010012', 'RUT 1:1!1', 'wlc:RUT', "
+                "'wlc:RUT.1.1', 2, 1, 1, 1, 2, 'רֵאשִׁית', 'רֵאשִׁית')")
+    con.close()
+
+    c = db.connect(path)
+    try:
+        r_word = resolve.resolve(c, "Ruth 1:1!1")
+        assert r_word.found
+        assert r_word.first_token == "wlc:o080010010011"
+        assert r_word.last_token == "wlc:o080010010012"
+        assert r_word.n_tokens == 2
+
+        r_morph = resolve.resolve(c, "wlc:o080010010011")
+        assert r_morph.found
+        assert r_morph.first_token == "wlc:o080010010011"
+        assert r_morph.last_token == "wlc:o080010010011"
+        assert r_morph.n_tokens == 1
+
+        assert r_word.as_dict("b1", {}, edition=editions.WLC)["edition"] == "wlc"
+    finally:
+        c.close()

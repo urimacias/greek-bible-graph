@@ -19,6 +19,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from .editions import SBLGNT, Edition
+
 
 @dataclass(frozen=True)
 class Book:
@@ -141,6 +143,18 @@ AMBIGUOUS: dict[str, tuple[str, ...]] = {
 
 BY_CODE: dict[str, Book] = {b.code: b for b in BOOKS}
 NT_BY_NUM: dict[int, Book] = {b.num: b for b in BOOKS if b.corpus == "nt"}
+OT_BY_NUM: dict[int, Book] = {b.num: b for b in BOOKS if b.corpus == "ot"}
+BY_NUM: dict[int, Book] = {b.num: b for b in BOOKS}
+
+
+def by_num(num: int, edition: Edition | None = SBLGNT) -> Book | None:
+    """Book for a MACULA number in one edition.
+
+    WLC numbers are the OT (1–39). SBLGNT numbers are the NT (40–66).
+    Any other edition, including ``None`` (the bridge), searches every book.
+    """
+    return OT_BY_NUM.get(num) if edition is not None and edition.name == "wlc" else (
+        NT_BY_NUM.get(num) if edition is not None and edition.name == "sblgnt" else BY_NUM.get(num))
 
 
 class UnknownBook(ValueError):

@@ -33,6 +33,7 @@ from pathlib import Path
 import duckdb
 
 from . import cli, graphdef, ids
+from .editions import EDITIONS, SBLGNT, Edition
 
 DEFAULT_LIMIT = 200
 MAX_LIMIT = 10_000
@@ -54,16 +55,28 @@ class Result:
     build_id: str
     source_commits: dict
     citable_columns: list[str] = field(default_factory=list)
+    edition_name: str = SBLGNT.name
 
     def envelope(self) -> dict:
-        return {"build_id": self.build_id, "edition": ids.EDITION,
+        return {"build_id": self.build_id, "edition": self.edition_name,
                 "source_commits": self.source_commits, "sql": self.sql, "params": self.params,
                 "columns": self.columns, "rows": [list(r) for r in self.rows],
                 "row_count": len(self.rows), "truncated": self.truncated,
                 "citable": bool(self.citable_columns), "citable_columns": self.citable_columns}
 
 
-def pgq_edge_tables() -> list[tuple[str, str, str, str, str, str]]:
+def edition_of(con) -> Edition | None:
+    """Edition recorded in ``meta``, or None for the bridge database."""
+    row = con.execute("SELECT value FROM meta WHERE key = 'edition'").fetchone()
+    value = row[0] if row else None
+    if value == "bridge":
+        return None
+    if value in EDITIONS:
+        return EDITIONS[value]
+    raise QueryError(f"unknown edition {value!r}")
+
+
+def pgq_edge_tables(edition: Edition = SBLGNT) -> list[tuple[str, str, str, str, str, str]]:
     """(memory table, SELECT that fills it, src table, src key, dst table, label)."""
     out = []
     for t, c in graphdef.fk_edges():
@@ -78,12 +91,12 @@ def pgq_edge_tables() -> list[tuple[str, str, str, str, str, str]]:
     return out
 
 
-def pgq_graph_sql() -> str:
+def pgq_graph_sql(edition: Edition = SBLGNT) -> str:
     vertices = ", ".join(f"gbg.main.{t.name} LABEL {t.name}"
                          for t in graphdef.TABLES if t.kind == "node")
     edges = [f"memory.main.{name} SOURCE KEY (src) REFERENCES gbg.main.{src} (id) "
              f"DESTINATION KEY (dst) REFERENCES gbg.main.{dst} (id) LABEL {label}"
-             for name, _, src, _, dst, label in pgq_edge_tables()]
+             for name, _, src, _, dst, label in pgq_edge_tables(edition)]
     edges.append("gbg.main.dominance SOURCE KEY (wg_id) REFERENCES gbg.main.wg (id) "
                  "DESTINATION KEY (token_id) REFERENCES gbg.main.token (id) LABEL dominates")
     return (f"CREATE PROPERTY GRAPH {PGQ_GRAPH} VERTEX TABLES ({vertices}) "
@@ -120,9 +133,19 @@ def connect(db: Path, *, pgq: bool = False):
             raise QueryError(f"DuckPGQ is unavailable ({exc}); plain SQL works without it") \
                 from None
         con.execute(f"ATTACH '{db}' AS gbg (READ_ONLY)")
-        for name, fill, *_ in pgq_edge_tables():
+        # meta lives on the attached file until USE gbg; read it before the graph.
+        row = con.execute("SELECT value FROM gbg.main.meta WHERE key = 'edition'").fetchone()
+        value = row[0] if row else None
+        if value == "bridge":
+            edition: Edition | None = None
+        elif value in EDITIONS:
+            edition = EDITIONS[value]
+        else:
+            raise QueryError(f"unknown edition {value!r}")
+        graph_edition = edition or SBLGNT
+        for name, fill, *_ in pgq_edge_tables(graph_edition):
             con.execute(f"CREATE TABLE memory.main.{name} AS {fill}")
-        con.execute(pgq_graph_sql())
+        con.execute(pgq_graph_sql(graph_edition))
         con.execute("USE gbg")
     else:
         con = duckdb.connect(str(db), read_only=True)
@@ -179,12 +202,12 @@ def inline_params(sql: str, params: dict) -> str:
     return re.sub(r"\$(\w+)", sub, sql)
 
 
-def _citable(columns: list[str], rows: list[tuple]) -> list[str]:
+def _citable(columns: list[str], rows: list[tuple], edition: Edition | None = SBLGNT) -> list[str]:
     """Columns whose every non-null value is a citable id."""
     out = []
     for i, name in enumerate(columns):
         vals = [r[i] for r in rows if r[i] is not None]
-        if vals and all(isinstance(v, str) and ids.kind_of(v) in ids.CITABLE for v in vals):
+        if vals and all(isinstance(v, str) and ids.kind_of(v, edition) in ids.CITABLE for v in vals):
             out.append(name)
     return out
 
@@ -201,6 +224,8 @@ def run_query(db: Path, sql: str, params: dict | None = None, *, limit: int = DE
             sql_run, bound = sql, (params or {})
         check_statement(con, sql_run, pgq=pgq)
         build_id, commits = _meta(con)
+        edition = edition_of(con)
+        edition_name = edition.name if edition else "bridge"
         timer = threading.Timer(timeout, con.interrupt)
         timer.start()
         try:
@@ -218,7 +243,7 @@ def run_query(db: Path, sql: str, params: dict | None = None, *, limit: int = DE
     truncated = len(rows) > limit
     rows = rows[:limit]
     return Result(sql, dict(params or {}), columns, rows, truncated, build_id, commits,
-                  _citable(columns, rows))
+                  _citable(columns, rows, edition), edition_name)
 
 
 # --- output --------------------------------------------------------------------

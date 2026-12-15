@@ -31,6 +31,7 @@ from pathlib import Path
 import yaml
 
 from . import books, cli, db as dbmod, ids, queries
+from .editions import SBLGNT, Edition
 
 #: A decline must say it cannot answer -- naming the topic alone is not enough
 #: ("ἀγάπη is in domain 25.43" names the topic and answers anyway).
@@ -41,7 +42,10 @@ NUMBER_WORDS = {w: i for i, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
     "fifteen sixteen seventeen eighteen nineteen twenty".split())}
 
-ID_RE = re.compile(r"\b(?:sblgnt:(?:n\d{11}|[1-4A-Z][A-Z0-9]{2}(?:\.\d+\.\d+)?)|lemma:[^\s,;)\]`'\"]+)")
+ID_RE = re.compile(
+    r"\b(?:sblgnt:(?:n\d{11}|[1-4A-Z][A-Z0-9]{2}(?:\.\d+\.\d+)?)|"
+    r"wlc:(?:o\d{12}|[1-4A-Z][A-Z0-9]{2}(?:\.\d+\.\d+)?)|"
+    r"lemma:[^\s,;)\]`'\"]+)")
 
 
 def load(root: Path) -> list[dict]:
@@ -52,7 +56,12 @@ def load(root: Path) -> list[dict]:
 def db_scope(db: Path) -> str:
     con = dbmod.connect(db)
     try:
-        return "nt" if con.execute("SELECT count(*) FROM book").fetchone()[0] == 27 else "fixture"
+        n = con.execute("SELECT count(*) FROM book").fetchone()[0]
+        if n == 27:
+            return "nt"
+        if n == 39:
+            return "ot"
+        return "fixture"
     finally:
         con.close()
 
@@ -65,20 +74,20 @@ def reference(root: Path, db: Path, q: dict):
     return dbmod.run_query(db, q["sql"], limit=dbmod.MAX_LIMIT)
 
 
-def as_verse(i: str) -> str:
+def as_verse(i: str, edition: Edition = SBLGNT) -> str:
     """A token id counts for its verse; anything else stands for itself."""
-    if ids.kind_of(i) != "token":
+    if ids.kind_of(i, edition) != "token":
         return i
-    num, c, v, _ = ids.token_parts(i)
-    return ids.verse_id(books.NT_BY_NUM[num].code, c, v)
+    num, c, v, *_ = ids.token_parts(i, edition)
+    return ids.verse_id(books.by_num(num, edition).code, c, v, edition)
 
 
-def recall(cited, golden: dict) -> float:
+def recall(cited, golden: dict, edition: Edition = SBLGNT) -> float:
     gold = set(golden["recall"]["ids"])
-    return len(gold & {as_verse(i) for i in cited}) / len(gold)
+    return len(gold & {as_verse(i, edition) for i in cited}) / len(gold)
 
 
-def check_golden(res, golden: dict) -> str | None:
+def check_golden(res, golden: dict, edition: Edition = SBLGNT) -> str | None:
     """None if the reference result matches the golden, else a reason."""
     if "rows" in golden:
         return None if len(res.rows) == golden["rows"] else \
@@ -87,18 +96,23 @@ def check_golden(res, golden: dict) -> str | None:
         got = res.rows[0][0] if len(res.rows) == 1 and len(res.rows[0]) == 1 else res.rows
         return None if got == golden["value"] else f"value {got!r}, golden {golden['value']!r}"
     if "ids" in golden:
-        found = {v for r in res.rows for v in r if isinstance(v, str) and ids.kind_of(v)}
+        found = {v for r in res.rows for v in r if isinstance(v, str) and ids.kind_of(v, edition)}
         missing = set(golden["ids"]) - found
         return None if not missing else f"golden ids not returned: {sorted(missing)}"
     if "recall" in golden:
-        found = [v for r in res.rows for v in r if isinstance(v, str) and ids.kind_of(v)]
-        got, want = recall(found, golden), golden["recall"]["min"]
+        found = [v for r in res.rows for v in r if isinstance(v, str) and ids.kind_of(v, edition)]
+        got, want = recall(found, golden, edition), golden["recall"]["min"]
         return None if got >= want else f"recall {got:.2f}, golden minimum {want}"
     return f"unknown golden {golden}"
 
 
 def check_goldens(root: Path, db: Path) -> list[cli.Violation]:
     scope = db_scope(db)
+    con = dbmod.connect(db)
+    try:
+        edition = dbmod.edition_of(con) or SBLGNT
+    finally:
+        con.close()
     out = []
     for q in load(root):
         if "refusal" in q["golden"] or q["scope"] not in (scope, "any"):
@@ -116,7 +130,7 @@ def check_goldens(root: Path, db: Path) -> list[cli.Violation]:
                 out.append(cli.Violation(f"evals/{q['id']}", "golden-invalid",
                                          f"not verses of this edition: {bad}"))
             continue
-        why = check_golden(reference(root, db, q), q["golden"])
+        why = check_golden(reference(root, db, q), q["golden"], edition)
         if why:
             out.append(cli.Violation(f"evals/{q['id']}", "golden-drift", why))
     return out
@@ -125,8 +139,10 @@ def check_goldens(root: Path, db: Path) -> list[cli.Violation]:
 def score(root: Path, db: Path, answers: dict[str, str]) -> tuple[list[dict], bool]:
     con = dbmod.connect(db)
     try:
+        edition = dbmod.edition_of(con) or SBLGNT
+
         def exists(i: str) -> bool:
-            kind = ids.kind_of(i)
+            kind = ids.kind_of(i, edition)
             table = {"token": "token", "verse": "verse", "book": "book", "lemma": "lemma"}.get(kind)
             return bool(table) and bool(
                 con.execute(f"SELECT 1 FROM {table} WHERE id = ?", [i]).fetchone())
@@ -148,7 +164,7 @@ def score(root: Path, db: Path, answers: dict[str, str]) -> tuple[list[dict], bo
                 verdict = f"precision {prec:.2f} recall {rec:.2f}"
                 ok = rec == 1.0 and not fake
             elif "recall" in g:
-                got = recall(cited, g)
+                got = recall(cited, g, edition)
                 ok = got >= g["recall"]["min"] and not fake
                 verdict = f"recall {got:.2f} (minimum {g['recall']['min']})"
             elif "rows" in g or "value" in g:

@@ -1,6 +1,6 @@
 import pytest
 
-from gbg import books
+from gbg import books, editions
 
 
 @pytest.mark.parametrize("text,code", [
@@ -41,3 +41,12 @@ def test_nt_numbers_match_macula():
 def test_single_chapter_books():
     assert {b.code for b in books.BOOKS if b.corpus == "nt" and b.single_chapter} == {
         "PHM", "2JN", "3JN", "JUD"}
+
+
+def test_ot_by_num_and_by_num():
+    assert len(books.OT_BY_NUM) == 39
+    assert len(books.BY_NUM) == len(books.BOOKS)
+    assert books.by_num(8, editions.WLC).code == "RUT"
+    assert books.by_num(57, editions.SBLGNT).code == "PHM"
+    assert books.by_num(57, editions.WLC) is None
+    assert books.by_num(8, editions.SBLGNT) is None

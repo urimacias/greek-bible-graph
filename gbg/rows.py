@@ -31,6 +31,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from . import books, ids
+from .editions import SBLGNT, Edition
 from .greek import nfc
 
 #: Upstream field -> our column. Upstream names are shared by TSV and lowfat;
@@ -64,11 +65,12 @@ def clean(record: dict) -> dict:
     return {f: (record.get(f) or None) for f in FIELDS}
 
 
-def _edge(src: str, target: str, ordinal: int, anomalies: Counter, kind: str, **extra) -> dict:
-    implicit = target == ids.IMPLICIT_XMLID
-    if not implicit and not ids.XMLID_RE.match(target):
+def _edge(src: str, target: str, ordinal: int, anomalies: Counter, kind: str,
+          edition: Edition = SBLGNT, **extra) -> dict:
+    implicit = target == edition.implicit_xmlid
+    if not implicit and not ids.xmlid_re(edition).match(target):
         anomalies[f"{kind}.malformed_target"] += 1
-    dst = None if implicit else ids.token_id(target)
+    dst = None if implicit else ids.token_id(target, edition)
     if dst == src:
         anomalies[f"{kind}.self_reference"] += 1
     if implicit:
@@ -77,12 +79,12 @@ def _edge(src: str, target: str, ordinal: int, anomalies: Counter, kind: str, **
             "tier": "data", "confidence": None, "source": "macula-greek", **extra}
 
 
-def build(records: dict[str, dict]) -> Rows:
+def build(records: dict[str, dict], edition: Edition = SBLGNT) -> Rows:
     """Token and edge rows from ``xml_id -> raw record``, in id (surface) order."""
     res = Rows()
     for xml_id in sorted(records):
         raw = records[xml_id]
-        if not ids.XMLID_RE.match(xml_id):
+        if not ids.xmlid_re(edition).match(xml_id):
             raise ValueError(f"bad xml:id {xml_id!r}")
         tok = {ours: raw.get(up) for up, ours in COLUMNS.items()}
         for up in NFC_FIELDS:
@@ -91,18 +93,18 @@ def build(records: dict[str, dict]) -> Rows:
             if v is not None and nfc(v) != v:
                 res.anomalies[f"input_not_nfc.{up}"] += 1
                 tok[ours] = nfc(v)
-        book = books.NT_BY_NUM.get(int(xml_id[1:3]))
+        book = books.by_num(int(xml_id[1:3]), edition)
         if book is None:
-            raise ValueError(f"{xml_id}: book number is not an NT book")
-        tid = ids.token_id(xml_id)
+            raise ValueError(f"{xml_id}: book number is not in this edition")
+        tid = ids.token_id(xml_id, edition)
         tok.update(id=tid, xml_id=xml_id, book=book.code, chapter=int(xml_id[3:6]),
                    verse=int(xml_id[6:9]), word=int(xml_id[9:12]))
         res.tokens.append(tok)
 
         for n, t in enumerate((raw.get("referent") or "").split(), 1):
-            res.refers_to.append(_edge(tid, t, n, res.anomalies, "refers_to"))
+            res.refers_to.append(_edge(tid, t, n, res.anomalies, "refers_to", edition))
         for n, t in enumerate((raw.get("subjref") or "").split(), 1):
-            res.has_subject.append(_edge(tid, t, n, res.anomalies, "has_subject"))
+            res.has_subject.append(_edge(tid, t, n, res.anomalies, "has_subject", edition))
         n = 0
         for part in (raw.get("frame") or "").split():
             role, sep, targets = part.partition(":")
@@ -116,6 +118,6 @@ def build(records: dict[str, dict]) -> Rows:
                 continue
             for t in targets.split(";"):
                 n += 1
-                res.frame_arg.append(_edge(tid, t, n, res.anomalies, "frame_arg",
+                res.frame_arg.append(_edge(tid, t, n, res.anomalies, "frame_arg", edition,
                                            arg_role=role))
     return res

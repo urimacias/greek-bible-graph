@@ -1,4 +1,5 @@
 -- name: predicate_participants
+-- edition: sblgnt
 -- description: Who does it (agent) or undergoes it (patient) for every occurrence of the
 -- description: given predicate lemmas, from every signal the graph has, each followed through
 -- description: coreference (refers_to, first target, cycle-guarded) to the word it ends at.

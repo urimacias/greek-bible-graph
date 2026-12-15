@@ -5,7 +5,7 @@ import os
 import duckdb
 import pytest
 
-from gbg import db
+from gbg import db, editions
 
 
 def test_select_runs_and_carries_provenance(fixture_db):
@@ -84,3 +84,23 @@ def test_inline_params_cannot_break_out_of_a_literal():
     assert sql == "SELECT 'a''; DROP TABLE token; --', 3"
     con = duckdb.connect()
     assert con.execute(sql).fetchone() == ("a'; DROP TABLE token; --", 3)
+
+
+def test_edition_of_reads_meta_and_allows_bridge(fixture_db, tmp_path):
+    con = db.connect(fixture_db)
+    assert db.edition_of(con) is editions.SBLGNT
+    con.close()
+
+    bdb = tmp_path / "bridge.duckdb"
+    bcon = duckdb.connect(str(bdb))
+    bcon.execute("CREATE TABLE meta (key VARCHAR PRIMARY KEY, value VARCHAR NOT NULL)")
+    bcon.execute("INSERT INTO meta VALUES ('edition', 'bridge'), ('build_id', 'test'), "
+                 "('source_commits', '{}')")
+    bcon.close()
+
+    rcon = db.connect(bdb)
+    assert db.edition_of(rcon) is None
+    rcon.close()
+
+    res = db.run_query(bdb, "SELECT 1")
+    assert res.envelope()["edition"] == "bridge"

@@ -13,7 +13,7 @@ import duckdb
 import pytest
 
 from conftest import FIXTURES, ROOT
-from gbg import db, queries
+from gbg import db, editions, queries
 
 XML_ID = "{http://www.w3.org/XML/1998/namespace}id"
 LOWFAT = FIXTURES / "macula" / "SBLGNT" / "lowfat"
@@ -148,3 +148,11 @@ def test_pgq_twin_matches_sql(fixture_db, name, params, keep):
     res = queries.run_saved(ROOT, fixture_db, name, params, pgq=True, limit=10_000)
     pgq_rows = [dict(zip(res.columns, r)) for r in res.rows]
     assert pgq_rows == sql_rows and pgq_rows
+
+
+def test_load_all_filters_by_edition():
+    sbl = queries.load_all(ROOT, edition=editions.SBLGNT)
+    wlc = queries.load_all(ROOT, edition=editions.WLC)
+    assert {"contrary_to_fact", "predicate_participants", "subject_lemma_tree"} <= set(sbl)
+    assert not ({"contrary_to_fact", "predicate_participants", "subject_lemma_tree"} & set(wlc))
+    assert "lemma_occurrences" in wlc

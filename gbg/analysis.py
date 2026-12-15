@@ -34,6 +34,7 @@ from pathlib import Path
 import yaml
 
 from . import cli, db as dbmod, ids, queries, refs
+from .editions import SBLGNT
 from .resolve import resolve
 
 #: The format, printed by ``gbg analysis --template``. The example is deliberately
@@ -140,20 +141,21 @@ def check(path: Path, db: Path, root: Path) -> list[cli.Violation]:
     con = dbmod.connect(db)
     try:
         build_id, _ = dbmod._meta(con)
+        edition = dbmod.edition_of(con) or SBLGNT
         if a["build"] != build_id:
             v("build-stale", f"written against build {a['build']}; the installed build is "
                              f"{build_id} -- rerun the retrieval and recheck every passage")
 
         def exists(i: str) -> bool:
             table = {"token": "token", "verse": "verse", "book": "book",
-                     "lemma": "lemma"}.get(ids.kind_of(i) or "")
+                     "lemma": "lemma"}.get(ids.kind_of(i, edition) or "")
             return bool(table) and con.execute(f"SELECT 1 FROM {table} WHERE id = ?",
                                                [i]).fetchone() is not None
 
         def verse_of(i: str) -> str | None:
-            if ids.kind_of(i) == "verse":
+            if ids.kind_of(i, edition) == "verse":
                 return i
-            if ids.kind_of(i) == "token":
+            if ids.kind_of(i, edition) == "token":
                 row = con.execute("SELECT verse_id FROM token WHERE id = ?", [i]).fetchone()
                 return row[0] if row else None
             return None
@@ -257,6 +259,8 @@ def render(path: Path, db: Path, root: Path) -> str:
     labels: dict = a["taxonomy"]["labels"]
     con = dbmod.connect(db)
     try:
+        edition = dbmod.edition_of(con) or SBLGNT
+
         def order(e: dict) -> int:
             got = [str(i) for i in e.get("ids") or []]
             row = con.execute("SELECT min(ord) FROM verse WHERE list_contains(?, id)",
@@ -265,7 +269,7 @@ def render(path: Path, db: Path, root: Path) -> str:
 
         passages = sorted(a["passages"], key=order)
         out = [f"# {a.get('title') or 'Analysis'}", "", f"> {a['question']}", "",
-               f"Corpus: SBLGNT, build `{a['build']}`. Every passage below cites verse and word "
+               f"Corpus: {edition.name.upper()}, build `{a['build']}`. Every passage below cites verse and word "
                "ids from that build; `gbg analysis --check` verified them. What the rows "
                "show is kept apart from the reading placed on them.", "",
                "## Taxonomy", "", "| label | meaning |", "|---|---|"]

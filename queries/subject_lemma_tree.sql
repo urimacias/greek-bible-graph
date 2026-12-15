@@ -1,4 +1,5 @@
 -- name: subject_lemma_tree
+-- edition: sblgnt
 -- description: Verbs whose SYNTACTIC subject (the clause constituent with role 's')
 -- description: contains the lemma in the nominative. Compare subject_lemma_subjref,
 -- description: which follows coreference instead and answers a different question.

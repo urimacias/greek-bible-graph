@@ -1,4 +1,5 @@
 -- name: contrary_to_fact
+-- edition: sblgnt
 -- description: Contrary-to-fact ("second class") conditionals: "if X had happened, Y would have"
 -- description: -- what could have happened but did not. The protasis is an adverbial clause
 -- description: introduced by εἰ whose verb is an aorist, imperfect or pluperfect indicative; the

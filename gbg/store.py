@@ -38,8 +38,9 @@ from pathlib import Path
 
 import duckdb
 
-from . import (books, cli, english, graphdef, greek, ids, licenses, manifest, parse_lowfat,
+from . import (books, cli, english, graphdef, greek, licenses, manifest, parse_lowfat,
                parse_topics, parse_tsv, rows)
+from .editions import SBLGNT, Edition
 from .sources import Lock, load_lock, verify_files
 
 SOURCE = "macula-greek"
@@ -191,7 +192,7 @@ TEXT_AGG = ("rtrim(string_agg(surface || CASE WHEN after = ' ' THEN ' ' ELSE aft
 
 
 def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
-         proximity: Path) -> Counter:
+         proximity: Path, edition: Edition = SBLGNT) -> Counter:
     """Load every table; returns the anomalies only the loaded data can count."""
     V, I, B = "VARCHAR", "INTEGER", "BOOLEAN"
     stage(con, staging, "_tok", rw.tokens, {
@@ -234,8 +235,8 @@ def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
                 "normalized", "lemma", "strong", "morph", "pos", "type", "person", "number",
                 "gender", "gcase", "tense", "voice", "mood", "degree", "role", "gloss",
                 "english"]),
-        "book_id": f"'{ids.EDITION}:' || t.book",
-        "verse_id": f"'{ids.EDITION}:' || t.book || '.' || t.chapter || '.' || t.verse",
+        "book_id": f"'{edition.name}:' || t.book",
+        "verse_id": f"'{edition.name}:' || t.book || '.' || t.chapter || '.' || t.verse",
         "sentence_id": "tr.sentence_id", "parent_wg": "tr.parent_wg",
         "lemma_id": "'lemma:' || t.lemma",
         "next_id": "lead(t.id) OVER (PARTITION BY t.book ORDER BY t.id)",
@@ -263,7 +264,7 @@ def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
     }, "FROM token GROUP BY verse_id, book_id, chapter, verse")
 
     insert(con, "sentence", {
-        "id": "s.id", "book_id": f"'{ids.EDITION}:' || s.book",
+        "id": "s.id", "book_id": f"'{edition.name}:' || s.book",
         "ord": "row_number() OVER (ORDER BY a.first_ord)", "root_wg": "s.root_wg",
         "first_token": "a.first_token", "last_token": "a.last_token",
         "n_tokens": "a.n", "text": "a.text",
@@ -289,12 +290,12 @@ def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
          ON a.wg_id = w.id""")
 
     insert(con, "book", {
-        "id": f"'{ids.EDITION}:' || b.code", "code": "b.code", "num": "b.num",
+        "id": f"'{edition.name}:' || b.code", "code": "b.code", "num": "b.num",
         "name": "b.name", "sbl": "b.sbl", "ord": "row_number() OVER (ORDER BY b.num)",
         "n_chapters": "a.n_chapters", "n_verses": "a.n_verses", "n_tokens": "a.n_tokens",
     }, f"""FROM _book b JOIN (SELECT book_id, count(DISTINCT chapter) AS n_chapters,
              count(DISTINCT verse_id) AS n_verses, count(*) AS n_tokens
-           FROM token GROUP BY book_id) a ON a.book_id = '{ids.EDITION}:' || b.code""")
+           FROM token GROUP BY book_id) a ON a.book_id = '{edition.name}:' || b.code""")
 
     for name in ("refers_to", "has_subject", "frame_arg"):
         cols = [c.name for c in graphdef.BY_NAME[name].columns]
@@ -408,7 +409,8 @@ def _sql_str(s: str) -> str:
     return "'" + s.replace("'", "''") + "'"
 
 
-def build(lock_path: Path, root: Path, out: Path, *, log=print) -> dict:
+def build(lock_path: Path, root: Path, out: Path, *, log=print,
+          edition: Edition = SBLGNT) -> dict:
     """Build into ``out``. Returns the manifest. Raises BuildError on refusal."""
     lock = load_lock(lock_path)
     src = lock.source(SOURCE)
@@ -424,11 +426,11 @@ def build(lock_path: Path, root: Path, out: Path, *, log=print) -> dict:
     log(f"parsing {SOURCE} @ {src.commit[:12]}")
     tsv, ignored = parse_tsv.read(base / TSV_PATH, excluded)
     lowfat_files = [base / f.path for f in src.files if f.path.startswith(LOWFAT_PREFIX)]
-    lf = parse_lowfat.parse(lowfat_files)
+    lf = parse_lowfat.parse(lowfat_files, edition)
     fatal, mismatches = agreement(tsv, lf.token_attrs)
     if fatal:
         raise BuildError(fatal)
-    rw = rows.build(lf.token_attrs)
+    rw = rows.build(lf.token_attrs, edition)
     naves = parse_topics.parse_naves(lock.source_dir(NAVES, root) / NAVES_PATH)
     openbible = parse_topics.parse_openbible(lock.source_dir(OPENBIBLE, root) / OPENBIBLE_PATH)
 
@@ -452,7 +454,7 @@ def build(lock_path: Path, root: Path, out: Path, *, log=print) -> dict:
             con.execute(graphdef.ddl(t))
         log("loading")
         # update(), not +=: a Counter sum drops zero counts, and a pinned zero is a finding
-        anomalies.update(load(con, staging, rw, lf, base / PROXIMITY_PATH))
+        anomalies.update(load(con, staging, rw, lf, base / PROXIMITY_PATH, edition))
         anomalies.update(load_topics(con, staging, "naves", naves))
         anomalies.update(load_topics(con, staging, "openbible", openbible))
         con.execute(graphdef.edge_view_sql())
@@ -460,7 +462,7 @@ def build(lock_path: Path, root: Path, out: Path, *, log=print) -> dict:
         log("fingerprinting")
         man = {
             "generated_by": "gbg build",
-            "edition": ids.EDITION,
+            "edition": edition.name,
             "sources": {name: {"commit": lock.source(name).commit,
                                "files": {f.path: f.sha256 for f in lock.source(name).files}}
                         for name in SOURCES},
@@ -476,7 +478,7 @@ def build(lock_path: Path, root: Path, out: Path, *, log=print) -> dict:
         con.execute("CREATE TABLE meta (key VARCHAR PRIMARY KEY, value VARCHAR NOT NULL)")
         con.executemany("INSERT INTO meta VALUES (?, ?)", [
             ("build_id", manifest.build_id(text)),
-            ("edition", ids.EDITION),
+            ("edition", edition.name),
             ("manifest", text),
             ("components", json.dumps(comps, sort_keys=True)),
             ("attribution", attribution),

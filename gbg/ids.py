@@ -99,18 +99,3 @@ def token_parts(ident: str, edition: Edition = SBLGNT) -> tuple[int, ...]:
     if not m:
         raise ValueError(f"not a token id: {ident!r}")
     return tuple(int(g) for g in m.groups())
-
-
-# Temporary aliases for callers that still read the SBLGNT constants.
-# Removed in Task 1.3.
-EDITION = SBLGNT.name
-TOKEN_RE = token_re()
-VERSE_RE = kinds()["verse"]
-BOOK_RE = kinds()["book"]
-SENTENCE_RE = kinds()["sentence"]
-WG_RE = kinds()["wg"]
-#: MACULA's own token id, as it appears in xml:id and in referent lists.
-XMLID_RE = xmlid_re()
-#: MACULA's sentinel for an implicit participant (an unexpressed subject or
-#: frame argument). Not a token; see ``implicit`` on the edge tables.
-IMPLICIT_XMLID = SBLGNT.implicit_xmlid

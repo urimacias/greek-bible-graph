@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import ids
+from .editions import SBLGNT, Edition
 from .rows import FIELDS, clean
 
 XML_ID = "{http://www.w3.org/XML/1998/namespace}id"
@@ -62,7 +63,8 @@ class LowfatResult:
     anomalies: Counter = field(default_factory=Counter)
 
 
-def _walk_sentence(sentence: ET.Element, book: str, res: LowfatResult) -> None:
+def _walk_sentence(sentence: ET.Element, book: str, res: LowfatResult,
+                   edition: Edition = SBLGNT) -> None:
     roots = [c for c in sentence if c.tag in ("wg", "w")]
     if len(roots) != 1:
         raise LowfatError(f"{book}: a sentence has {len(roots)} root nodes, expected 1")
@@ -106,8 +108,8 @@ def _walk_sentence(sentence: ET.Element, book: str, res: LowfatResult) -> None:
         return leftmost[id(el)]
 
     first = collect(roots[0])
-    sid = ids.sentence_id(first)
-    root_wg = ids.wg_id(first, 0) if roots[0].tag == "wg" else None
+    sid = ids.sentence_id(first, edition)
+    root_wg = ids.wg_id(first, 0, edition) if roots[0].tag == "wg" else None
     res.sentences.append({"id": sid, "book": book, "root_wg": root_wg})
 
     # Pass 2: preorder walk emitting groups, token tree facts and dominance.
@@ -134,10 +136,10 @@ def _walk_sentence(sentence: ET.Element, book: str, res: LowfatResult) -> None:
             res.token_attrs[x] = clean(rec)
             n = len(ancestors)
             for i, anc in enumerate(ancestors):
-                res.dominance.append((anc, ids.token_id(x), n - i))
+                res.dominance.append((anc, ids.token_id(x, edition), n - i))
             continue
         wg_ord += 1
-        wid = ids.wg_id(leftmost[id(el)], depth)
+        wid = ids.wg_id(leftmost[id(el)], depth, edition)
         row = {"id": wid, "sentence_id": sid, "parent_wg": parent, "depth": depth,
                "child_ord": child_ord, "tree_ord": wg_ord}
         for a, col in WG_ATTRS.items():
@@ -161,7 +163,8 @@ def _walk_sentence(sentence: ET.Element, book: str, res: LowfatResult) -> None:
             stack.append((child, depth + 1, wid, ancestors + [wid], k))
 
 
-def parse_book(path: Path, res: LowfatResult | None = None) -> LowfatResult:
+def parse_book(path: Path, res: LowfatResult | None = None,
+               edition: Edition = SBLGNT) -> LowfatResult:
     res = res or LowfatResult()
     book = None
     for event, el in ET.iterparse(path, events=("start", "end")):
@@ -170,13 +173,13 @@ def parse_book(path: Path, res: LowfatResult | None = None) -> LowfatResult:
             if not book:
                 raise LowfatError(f"{path}: <book> without id")
         elif event == "end" and el.tag == "sentence":
-            _walk_sentence(el, book, res)
+            _walk_sentence(el, book, res, edition)
             el.clear()
     return res
 
 
-def parse(paths: list[Path]) -> LowfatResult:
+def parse(paths: list[Path], edition: Edition = SBLGNT) -> LowfatResult:
     res = LowfatResult()
     for p in paths:
-        parse_book(p, res)
+        parse_book(p, res, edition)
     return res

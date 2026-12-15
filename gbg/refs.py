@@ -28,6 +28,7 @@ import re
 from dataclasses import dataclass
 
 from . import books, ids
+from .editions import SBLGNT, Edition
 
 
 class RefError(ValueError):
@@ -50,6 +51,8 @@ class Span:
     v2: int | None = None
     w1: int | None = None
     w2: int | None = None
+    m1: int | None = None
+    m2: int | None = None
     partial: bool = False
 
     @property
@@ -106,7 +109,9 @@ class Passage:
 
 _MACULA = re.compile(r"^([1-4A-Z][A-Z0-9]{2}) (\d+):(\d+)!(\d+)(?:-(\d+))?$")
 _HEAD = re.compile(r"^(?P<book>(?:[1-4]\s*)?[^\d]+?)\s*(?P<loc>\d.*)?$")
-_CV = re.compile(r"^(\d+)[:.](\d+)([abc])?(?:-(?:(\d+)[:.])?(\d+)([abc])?)?$")
+# Optional !word / !word-word, same mark as a MACULA ref (``Ruth 1:1!1``).
+_CV = re.compile(
+    r"^(\d+)[:.](\d+)([abc])?(?:-(?:(\d+)[:.])?(\d+)([abc])?)?(?:!(\d+)(?:-(\d+))?)?$")
 _N = re.compile(r"^(\d+)([abc])?(?:-(\d+)([abc])?)?$")
 _DASHES = str.maketrans({"‐": "-", "‑": "-", "‒": "-", "–": "-",
                          "—": "-", "−": "-"})
@@ -121,21 +126,22 @@ def _book(text: str) -> books.Book:
         raise RefError(str(exc)) from None
 
 
-def _from_id(text: str) -> Passage | None:
-    kind = ids.kind_of(text)
+def _from_id(text: str, edition: Edition = SBLGNT) -> Passage | None:
+    kind = ids.kind_of(text, edition)
     if kind == "token":
-        bnum, c, v, w = ids.token_parts(text)
-        book = books.NT_BY_NUM.get(bnum)
+        bnum, c, v, w, *rest = ids.token_parts(text, edition)
+        book = books.by_num(bnum, edition)
         if not book:
-            raise RefError(f"token id {text!r} names no NT book")
-        return Passage(text, (Span(book.code, c, v, c, v, w, w),))
+            raise RefError(f"token id {text!r} names no book of this edition")
+        m = rest[0] if rest else None
+        return Passage(text, (Span(book.code, c, v, c, v, w, w, m1=m, m2=m),))
     if kind == "verse":
-        m = ids.VERSE_RE.match(text)
+        m = ids.kinds(edition)["verse"].match(text)
         book = _book(m.group(1))
         c, v = int(m.group(2)), int(m.group(3))
         return Passage(text, (Span(book.code, c, v, c, v),))
     if kind == "book":
-        return Passage(text, (Span(_book(ids.BOOK_RE.match(text).group(1)).code),))
+        return Passage(text, (Span(_book(ids.kinds(edition)["book"].match(text).group(1)).code),))
     if kind is not None:
         raise RefError(f"{text!r} is a {kind} id, not a passage")
     return None
@@ -152,12 +158,12 @@ def _check_order(span: Span, text: str) -> Span:
     return span
 
 
-def parse(text: str) -> Passage:
+def parse(text: str, edition: Edition = SBLGNT) -> Passage:
     """Parse a reference. Raises RefError on anything it cannot read exactly."""
     s = " ".join(text.split())
     if not s:
         raise RefError("empty reference")
-    by_id = _from_id(s)
+    by_id = _from_id(s, edition)
     if by_id:
         return by_id
 
@@ -195,7 +201,10 @@ def parse(text: str) -> Passage:
             c2 = int(cv.group(4)) if cv.group(4) else c1
             v2 = int(cv.group(5)) if cv.group(5) else v1
             partial = bool(cv.group(3) or cv.group(6))
-            spans.append(_check_order(Span(book.code, c1, v1, c2, v2, partial=partial), text))
+            w1 = int(cv.group(7)) if cv.group(7) else None
+            w2 = int(cv.group(8)) if cv.group(8) else w1
+            spans.append(_check_order(
+                Span(book.code, c1, v1, c2, v2, w1, w2, partial=partial), text))
             chapter = c2
         elif n:
             a, b = int(n.group(1)), int(n.group(3)) if n.group(3) else int(n.group(1))

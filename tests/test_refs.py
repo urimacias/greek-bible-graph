@@ -1,6 +1,6 @@
 import pytest
 
-from gbg import refs
+from gbg import editions, refs
 
 # (input, canonical, SBL display, partial)
 OK = [
@@ -52,3 +52,18 @@ def test_refuses(text, fragment):
     with pytest.raises(refs.RefError) as exc:
         refs.parse(text)
     assert fragment in str(exc.value)
+
+
+def test_parse_wlc_ids_and_morph():
+    p = refs.parse("wlc:o080010010011", editions.WLC)
+    assert p.canonical() == "RUT 1:1!1"
+    assert p.spans[0].w1 == 1
+    assert p.spans[0].m1 == 1
+    assert p.spans[0].m2 == 1
+
+    p2 = refs.parse("Ruth 1:1!1", editions.WLC)
+    assert p2.spans[0].w1 == 1
+    assert p2.spans[0].m1 is None
+
+    assert refs.parse("wlc:RUT.1.1", editions.WLC).canonical() == "RUT 1:1"
+    assert refs.parse("wlc:RUT", editions.WLC).canonical() == "RUT"

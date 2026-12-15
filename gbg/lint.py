@@ -17,21 +17,28 @@ report names the actual problem instead of its cascade.
 
 from __future__ import annotations
 
+import inspect
 import json
 import sys
 
 import duckdb
 
-from . import cli, graphdef, ids, licenses
+from . import cli, db as dbmod, graphdef, ids, licenses
+from .editions import SBLGNT, Edition
 
 MAX_SHOWN = 20
 
-#: node table -> id regex (the Python regexes are RE2-compatible)
-ID_PATTERNS = {
-    "token": ids.TOKEN_RE.pattern, "verse": ids.VERSE_RE.pattern, "book": ids.BOOK_RE.pattern,
-    "sentence": ids.SENTENCE_RE.pattern, "wg": ids.WG_RE.pattern, "lemma": ids.LEMMA_RE.pattern,
-    "naves_topic": ids.TOPIC_RE.pattern, "openbible_topic": ids.TOPIC_RE.pattern,
-}
+
+def id_patterns(edition: Edition = SBLGNT) -> dict[str, str]:
+    """Node table -> id regex (the Python regexes are RE2-compatible).
+
+    ``kinds`` names one ``topic`` pattern; the graph stores that pattern on
+    ``naves_topic`` and ``openbible_topic``.
+    """
+    patterns = {kind: rx.pattern for kind, rx in ids.kinds(edition).items() if kind != "topic"}
+    patterns["naves_topic"] = ids.TOPIC_RE.pattern
+    patterns["openbible_topic"] = ids.TOPIC_RE.pattern
+    return patterns
 
 
 def _v(table: str, rule: str, rows: list, what: str) -> list[cli.Violation]:
@@ -48,24 +55,25 @@ def _rows(con, sql: str) -> list:
 
 # --- ids and order ---------------------------------------------------------------
 
-def id_format(con):
+def id_format(con, edition: Edition = SBLGNT):
     out = []
-    for table, pattern in ID_PATTERNS.items():
+    for table, pattern in id_patterns(edition).items():
         out += _v(table, "id-format", _rows(con, f"""
             SELECT id FROM "{table}" WHERE NOT regexp_matches(id, '{pattern}') ORDER BY id"""),
             "ids do not match the id grammar")
     return out
 
 
-def id_ref_mismatch(con):
+def id_ref_mismatch(con, edition: Edition = SBLGNT):
+    name = edition.name
     return _v("token", "id-ref-mismatch", _rows(con, f"""
         SELECT t.id FROM token t JOIN book b ON b.id = t.book_id
-        WHERE t.id <> '{ids.EDITION}:' || t.xml_id
+        WHERE t.id <> '{name}:' || t.xml_id
            OR t.xml_id <> 'n' || lpad(b.num::VARCHAR, 2, '0')
                             || lpad(t.chapter::VARCHAR, 3, '0')
                             || lpad(t.verse::VARCHAR, 3, '0') || lpad(t.word::VARCHAR, 3, '0')
            OR t.ref <> b.code || ' ' || t.chapter || ':' || t.verse || '!' || t.word
-           OR t.verse_id <> '{ids.EDITION}:' || b.code || '.' || t.chapter || '.' || t.verse
+           OR t.verse_id <> '{name}:' || b.code || '.' || t.chapter || '.' || t.verse
         ORDER BY t.id"""), "tokens whose id, xml_id, ref and verse disagree")
 
 
@@ -262,9 +270,13 @@ RULES = (id_format, id_ref_mismatch, token_order, spans, dangling_edges, implici
 def lint(db_path) -> list[cli.Violation]:
     con = duckdb.connect(str(db_path), read_only=True)
     try:
+        edition = dbmod.edition_of(con) or SBLGNT
         out: list[cli.Violation] = []
         for rule in RULES:
-            out += rule(con)
+            if "edition" in inspect.signature(rule).parameters:
+                out += rule(con, edition)
+            else:
+                out += rule(con)
         return out
     finally:
         con.close()
