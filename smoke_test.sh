@@ -137,4 +137,107 @@ set +e; OUT="$("${GBG[@]}" query frame_args --pgq --db "$DB" --param verb_lemma=
 if [[ $RC -eq 0 && "$OUT" == *"3JN 1:1!8"* ]]; then pass "DuckPGQ twin runs"
 else printf '  \033[33mskip\033[0m DuckPGQ unavailable here (exit %s); plain SQL is the contract\n' "$RC"; fi
 
+# --- 13. otg: the Hebrew OT edition (Task 8.6), optional, reported, never fatal --------
+step "[13] otg (Task 8.6)"
+OT="$ROOT/.venv/bin/otg"
+OT_FXLOCK="$ROOT/tests/fixtures/hebrew/fixture.lock.json"
+if [[ ! -x "$OT" || ! -f "$OT_FXLOCK" ]]; then
+  printf '  \033[33mskip\033[0m otg checks skipped: need executable %s and %s\n' "$OT" "$OT_FXLOCK"
+  exit 0
+fi
+
+# a) CLI contract
+OUT="$("$OT" --help 2>&1)" || fail "otg --help exited non-zero (got: $OUT)"
+pass "otg --help"
+for c in $CMDS; do
+  OUT="$("$OT" "$c" --help 2>&1)" || fail "otg $c --help exited non-zero (got: $OUT)"
+  pass "otg $c --help"
+done
+
+# b) offline Ruth 1 fixture build
+OT_BUILD="$WORK/otg-build"
+OUT="$("$OT" build --lock "$OT_FXLOCK" --out "$OT_BUILD" 2>&1)" || fail "otg fixture build failed (got: $OUT)"
+[[ "$OUT" == *"built: 513 tokens"* ]] || fail "otg fixture build did not report 513 tokens (got: $OUT)"
+[[ -f "$OT_BUILD/otg.duckdb" && -f "$OT_BUILD/otg-parquet/token.parquet" ]] || fail "otg build outputs missing (got: $(ls "$OT_BUILD" 2>&1))"
+pass "otg fixture builds: DuckDB + Parquet"
+OT_DB="$OT_BUILD/otg.duckdb"
+
+# c) build --check: 0 when unchanged, 2 on any change
+OUT="$("$OT" build --check --lock "$OT_FXLOCK" --manifest "$ROOT/tests/fixtures/hebrew/build-manifest-otg.json" 2>&1)" || fail "otg build --check failed on a clean fixture (got: $OUT)"
+pass "committed otg manifest reproduces"
+BADOTG="$WORK/badotg"
+mkdir -p "$BADOTG"
+cp -r "$ROOT/tests/fixtures/hebrew/macula-hebrew" "$ROOT/tests/fixtures/hebrew/naves" \
+      "$ROOT/tests/fixtures/hebrew/openbible" "$BADOTG/"
+cp "$OT_FXLOCK" "$ROOT/tests/fixtures/hebrew/build-manifest-otg.json" "$BADOTG/"
+"$PY" - "$BADOTG" <<'PYEOF'
+import hashlib, json, sys
+from pathlib import Path
+d = Path(sys.argv[1])
+p = d / "macula-hebrew/WLC/tsv/macula-hebrew.tsv"
+p.write_text(p.read_text(encoding="utf-8").replace("covenant.loyalty", "covenant.loyalty.x", 1), encoding="utf-8")
+lock = json.loads((d / "fixture.lock.json").read_text(encoding="utf-8"))
+for f in lock["sources"]["macula-hebrew"]["files"]:
+    if f["path"] == "WLC/tsv/macula-hebrew.tsv":
+        f["sha256"] = hashlib.sha256((d / "macula-hebrew" / f["path"]).read_bytes()).hexdigest()
+(d / "fixture.lock.json").write_text(json.dumps(lock, ensure_ascii=False), encoding="utf-8")
+PYEOF
+set +e; OUT="$("$OT" build --check --lock "$BADOTG/fixture.lock.json" --manifest "$BADOTG/build-manifest-otg.json" 2>&1)"; RC=$?; set -e
+[[ $RC -eq 2 ]] || fail "otg build --check should exit 2 on changed data (exit $RC, got: $OUT)"
+[[ "$OUT" == *"never hand-edit"* ]] || fail "otg build --check did not print the regenerate hint (got: $OUT)"
+pass "a one-gloss change fails otg --check with exit 2 and a diff"
+
+# d) lint: clean, then one planted violation
+OUT="$("$OT" lint --db "$OT_DB" 2>&1)" || fail "otg lint failed on a clean build (got: $OUT)"
+[[ "$OUT" == *"otg lint: clean"* ]] || fail "otg clean lint did not say clean (got: $OUT)"
+pass "clean otg build lints clean"
+cp "$OT_DB" "$WORK/planted-otg.duckdb"
+"$PY" -c "import duckdb,sys; c=duckdb.connect(sys.argv[1]); c.execute(\"UPDATE token SET lang='X' WHERE id='wlc:o080010010011'\"); c.close()" "$WORK/planted-otg.duckdb"
+set +e; OUT="$("$OT" lint --db "$WORK/planted-otg.duckdb" 2>&1)"; RC=$?; set -e
+[[ $RC -eq 1 ]] || fail "otg lint should exit 1 on a planted violation (exit $RC, got: $OUT)"
+[[ "$OUT" == *$'token\tlang-value\t'* ]] || fail "otg lint did not name token lang-value (got: $OUT)"
+pass "planted otg violation: exit 1, FILE<TAB>RULE<TAB>REASON"
+
+# e) licensing: no SDBH data anywhere in the fixture or the build
+if grep -rqE '(sdbh|lexdomain|coredomain|contextualdomain)' "$ROOT/tests/fixtures/hebrew/macula-hebrew"; then fail "SDBH attributes in the Hebrew fixture"; fi
+COLS="$("$PY" -c "import duckdb,sys; print(' '.join(r[0] for r in duckdb.connect(sys.argv[1], read_only=True).execute('select column_name from information_schema.columns').fetchall()))" "$OT_DB")"
+for c in $COLS; do
+  [[ "$c" != "sdbh" && "$c" != "lexdomain" && "$c" != "coredomain" && "$c" != "contextualdomain" ]] || fail "excluded SDBH column $c in the otg build"
+done
+pass "no SDBH fields in Hebrew fixture or otg build"
+
+# f) resolve: 0 found, 1 absent, 0 for the elided article
+OUT="$("$OT" resolve --db "$OT_DB" "Ruth 1:1!1" --json 2>&1)" || fail "otg resolve Ruth 1:1!1 failed (got: $OUT)"
+[[ "$OUT" == *"wlc:o080010010011"* ]] || fail "otg resolve Ruth 1:1!1 did not give the token id (got: $OUT)"
+set +e; OUT="$("$OT" resolve --db "$OT_DB" "Ruth 1:99" 2>&1)"; RC=$?; set -e
+[[ $RC -eq 1 ]] || fail "otg resolve absent verse should exit 1 (exit $RC, got: $OUT)"
+OUT="$("$OT" resolve --db "$OT_DB" "wlc:o080010010071ה" 2>&1)" || fail "otg resolve elided article failed (got: $OUT)"
+[[ "$OUT" == *"wlc:RUT.1.1"* ]] || fail "otg resolve elided article did not give the verse id (got: $OUT)"
+pass "otg resolve exits 0 / 1 and handles the elided article"
+
+# g) the interlinear
+OUT="$("$OT" ref --db "$OT_DB" "Ruth 1:1" --width 200 2>&1)" || fail "otg ref failed (got: $OUT)"
+[[ "$OUT" == *"וַ"* && "$OUT" == *"הָיָה"* ]] || fail "otg ref Ruth 1:1 lost expected Hebrew (got: $OUT)"
+pass "Ruth 1:1 renders in the otg interlinear"
+
+# h) saved OT queries
+OUT="$("$OT" query lemma_occurrences --db "$OT_DB" --param lemma=חֶסֶד 2>&1)" || fail "otg query lemma_occurrences failed (got: $OUT)"
+[[ "$OUT" == *"wlc:o080010080141"* ]] || fail "otg lemma_occurrences did not find חֶסֶד (got: $OUT)"
+OUT="$("$OT" query subject_lemma_tree_ot --db "$OT_DB" --param lemma=נׇעֳמִי 2>&1)" || fail "otg query subject_lemma_tree_ot failed (got: $OUT)"
+[[ "$OUT" == *"wlc:o080010080012"* ]] || fail "otg subject_lemma_tree_ot did not find נׇעֳמִי (got: $OUT)"
+pass "otg saved queries answer חֶסֶד and נׇעֳמִי"
+
+# i) the SQL sandbox
+set +e; OUT="$("$OT" sql --db "$OT_DB" "COPY token TO '$WORK/otg-leak.csv'" 2>&1)"; RC=$?; set -e
+[[ $RC -eq 2 ]] || fail "otg COPY should be refused with exit 2 (exit $RC, got: $OUT)"
+[[ ! -e "$WORK/otg-leak.csv" ]] || fail "otg COPY wrote a file"
+set +e; OUT="$("$OT" sql --db "$OT_DB" "SELECT * FROM read_text('/etc/hostname')" 2>&1)"; RC=$?; set -e
+[[ $RC -eq 2 ]] || fail "otg file read should be refused (exit $RC, got: $OUT)"
+pass "otg COPY and file reads refused with exit 2; nothing written"
+
+# j) generated OT schema doc is current
+OUT="$("$OT" schema --check 2>&1)" || fail "OT schema doc is stale (got: $OUT)"
+[[ "$OUT" == *"matches graphdef"* ]] || fail "otg schema --check did not report matches graphdef (got: $OUT)"
+pass "OT schema doc matches graphdef"
+
 step "all smoke checks passed"
