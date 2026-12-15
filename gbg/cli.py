@@ -20,6 +20,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from .editions import SBLGNT, WLC, Edition
+
 EXIT_OK = 0
 EXIT_VIOLATION = 1
 EXIT_USAGE = 2
@@ -88,7 +90,8 @@ def add_root(parser: argparse.ArgumentParser) -> None:
 def add_db(parser: argparse.ArgumentParser) -> None:
     add_root(parser)
     parser.add_argument("--db", type=Path, default=None,
-                        help="built database (default: <root>/build/gbg.duckdb)")
+                        help="built database (default: <root>/build/gbg.duckdb for gbg, "
+                             "<root>/build-otg/otg.duckdb for otg)")
 
 
 def root_of(args) -> Path:
@@ -98,14 +101,16 @@ def root_of(args) -> Path:
 def db_of(args) -> Path:
     if getattr(args, "db", None):
         return args.db
-    return root_of(args) / "build" / "gbg.duckdb"
+    edition = getattr(args, "_edition", SBLGNT)
+    return root_of(args) / edition.out / edition.db
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser(prog: str = "gbg", edition: Edition = SBLGNT) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="gbg",
+        prog=prog,
         description="Greek Bible graph: build, check and query the corpus graph.",
     )
+    parser.set_defaults(_edition=edition)
     sub = parser.add_subparsers(dest="command", metavar="COMMAND")
     for name, module_name, help_text in COMMANDS:
         module = importlib.import_module(module_name)
@@ -116,8 +121,9 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = build_parser()
+def main(argv: list[str] | None = None, *, prog: str = "gbg",
+         edition: Edition = SBLGNT) -> int:
+    parser = build_parser(prog=prog, edition=edition)
     args = parser.parse_args(argv)
     if not getattr(args, "_run", None):
         parser.print_help()
@@ -129,3 +135,7 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_USAGE
     except BrokenPipeError:  # `gbg ref ... | head` is not an error
         return EXIT_OK
+
+
+def otg_main(argv: list[str] | None = None) -> int:
+    return main(argv, prog="otg", edition=WLC)

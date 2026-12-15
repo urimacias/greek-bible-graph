@@ -43,18 +43,31 @@ from . import (books, cli, english, graphdef, greek, licenses, manifest, parse_l
 from .editions import SBLGNT, Edition
 from .sources import Lock, load_lock, verify_files
 
-SOURCE = "macula-greek"
+SOURCE = SBLGNT.source
 NAVES, NAVES_PATH = "naves", "NavesTopicalDictionary.csv"
 OPENBIBLE, OPENBIBLE_PATH = "openbible-topics", "topic-scores.zip"
-#: Every source a build reads, in the order their attributions are listed.
-SOURCES = (SOURCE, NAVES, OPENBIBLE)
-TSV_PATH = "SBLGNT/tsv/macula-greek-SBLGNT.tsv"
-LOWFAT_PREFIX = "SBLGNT/lowfat/"
+
+
+def sources_for(edition: Edition = SBLGNT) -> tuple[str, ...]:
+    """Every source a build reads, in the order their attributions are listed."""
+    return (edition.source, NAVES, OPENBIBLE)
+
+
+#: SBLGNT list, kept for callers that still read the constant.
+SOURCES = sources_for(SBLGNT)
+TSV_PATH = SBLGNT.tsv_path
+LOWFAT_PREFIX = SBLGNT.lowfat_prefix
 PROXIMITY_PATH = "sources/Clear/synonyms/Proximity.tsv"
 PROXIMITY_HEADER = ["StrongNumberX1", "StrongNumberX2", "Distance"]
-#: The only things a build directory may contain; anything else means --out
-#: points somewhere it should not, and the build refuses to replace it.
-BUILD_ENTRIES = {"gbg.duckdb", "gbg.duckdb.wal", "parquet", "manifest.json", "staging"}
+
+
+def build_entries(edition: Edition = SBLGNT) -> set[str]:
+    """The only names a build directory of this edition may contain."""
+    return {edition.db, f"{edition.db}.wal", edition.parquet, "manifest.json", "staging"}
+
+
+#: SBLGNT set. Anything else means --out points somewhere it should not.
+BUILD_ENTRIES = build_entries(SBLGNT)
 
 
 class BuildError(Exception):
@@ -65,10 +78,10 @@ class BuildError(Exception):
 
 # --- license gate --------------------------------------------------------------
 
-def license_problems(lock: Lock) -> list[cli.Violation]:
+def license_problems(lock: Lock, edition: Edition = SBLGNT) -> list[cli.Violation]:
     out = []
     comps = {}
-    for name in SOURCES:
+    for name in sources_for(edition):
         src = lock.source(name)
         if not licenses.is_open(src.license):
             out.append(cli.Violation("sources.lock.json", "license-not-open",
@@ -301,7 +314,7 @@ def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
         cols = [c.name for c in graphdef.BY_NAME[name].columns]
         insert(con, name, {c: c for c in cols}, f'FROM "_{name}"')
 
-    return load_proximity(con, proximity)
+    return load_proximity(con, proximity, edition)
 
 
 def load_topics(con, staging: Path, name: str, parsed: parse_topics.Topics) -> Counter:
@@ -359,7 +372,7 @@ def load_topics(con, staging: Path, name: str, parsed: parse_topics.Topics) -> C
     return out
 
 
-def load_proximity(con, path: Path) -> Counter:
+def load_proximity(con, path: Path, edition: Edition = SBLGNT) -> Counter:
     """Clear's Strong's-keyed proximity -> lemma_proximity, via lemma.strongs.
 
     Upstream pairs are Strong's numbers across Greek, Hebrew and Aramaic, and
@@ -381,7 +394,7 @@ def load_proximity(con, path: Path) -> Counter:
     insert(con, "lemma_proximity", {
         "src": "s.lemma_id", "dst": "d.lemma_id", "src_strong": "p.a", "dst_strong": "p.b",
         "distance": "p.d", "tier": "'data'", "confidence": "NULL",
-        "source": f"'{SOURCE}'",
+        "source": f"'{edition.source}'",
     }, """FROM _prox p JOIN _lemma_strong s ON s.strong = p.a
          JOIN _lemma_strong d ON d.strong = p.b""")
     counts = con.execute("""SELECT
@@ -409,23 +422,24 @@ def _sql_str(s: str) -> str:
     return "'" + s.replace("'", "''") + "'"
 
 
-def build(lock_path: Path, root: Path, out: Path, *, log=print,
-          edition: Edition = SBLGNT) -> dict:
+def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
+          log=print) -> dict:
     """Build into ``out``. Returns the manifest. Raises BuildError on refusal."""
     lock = load_lock(lock_path)
-    src = lock.source(SOURCE)
-    problems = [p for name in SOURCES for p in verify_files(lock, name, root)]
+    sources = sources_for(edition)
+    src = lock.source(edition.source)
+    problems = [p for name in sources for p in verify_files(lock, name, root)]
     if problems:
         raise BuildError(problems)
-    lic = license_problems(lock)
+    lic = license_problems(lock, edition)
     if lic:
         raise BuildError([v.render() for v in lic])
 
-    base = lock.source_dir(SOURCE, root)
+    base = lock.source_dir(edition.source, root)
     excluded = src.excluded_fields()
-    log(f"parsing {SOURCE} @ {src.commit[:12]}")
-    tsv, ignored = parse_tsv.read(base / TSV_PATH, excluded)
-    lowfat_files = [base / f.path for f in src.files if f.path.startswith(LOWFAT_PREFIX)]
+    log(f"parsing {edition.source} @ {src.commit[:12]}")
+    tsv, ignored = parse_tsv.read(base / edition.tsv_path, excluded)
+    lowfat_files = [base / f.path for f in src.files if f.path.startswith(edition.lowfat_prefix)]
     lf = parse_lowfat.parse(lowfat_files, edition)
     fatal, mismatches = agreement(tsv, lf.token_attrs)
     if fatal:
@@ -438,7 +452,7 @@ def build(lock_path: Path, root: Path, out: Path, *, log=print,
     anomalies["refers_to.first_target_cycles"] = referent_cycles(rw.refers_to)
 
     if out.exists():
-        stray = {p.name for p in out.iterdir()} - BUILD_ENTRIES
+        stray = {p.name for p in out.iterdir()} - build_entries(edition)
         if stray:
             raise BuildError([f"{out} contains {sorted(stray)}; refusing to replace a "
                               "directory that is not a gbg build"])
@@ -447,7 +461,7 @@ def build(lock_path: Path, root: Path, out: Path, *, log=print,
     try:
         staging = tmp / "staging"
         staging.mkdir()
-        con = duckdb.connect(str(tmp / "gbg.duckdb"))
+        con = duckdb.connect(str(tmp / edition.db))
         con.execute(greek.SQL_KEY_MACRO)
         con.execute(greek.SQL_NFC_MACRO)
         for t in graphdef.TABLES:
@@ -461,11 +475,11 @@ def build(lock_path: Path, root: Path, out: Path, *, log=print,
 
         log("fingerprinting")
         man = {
-            "generated_by": "gbg build",
+            "generated_by": f"{edition.prog} build",
             "edition": edition.name,
             "sources": {name: {"commit": lock.source(name).commit,
                                "files": {f.path: f.sha256 for f in lock.source(name).files}}
-                        for name in SOURCES},
+                        for name in sources},
             "excluded_fields": sorted(excluded),
             "ignored_fields": ignored,
             "tables": {t.name: manifest.table_fingerprint(con, t) for t in graphdef.TABLES},
@@ -473,8 +487,8 @@ def build(lock_path: Path, root: Path, out: Path, *, log=print,
         }
         text = manifest.serialize(man)
         comps = {c.name: {"license": c.license, "fields": list(c.fields)}
-                 for name in SOURCES for c in lock.source(name).components}
-        attribution = "; ".join(lock.source(name).attribution for name in SOURCES)
+                 for name in sources for c in lock.source(name).components}
+        attribution = "; ".join(lock.source(name).attribution for name in sources)
         con.execute("CREATE TABLE meta (key VARCHAR PRIMARY KEY, value VARCHAR NOT NULL)")
         con.executemany("INSERT INTO meta VALUES (?, ?)", [
             ("build_id", manifest.build_id(text)),
@@ -483,11 +497,11 @@ def build(lock_path: Path, root: Path, out: Path, *, log=print,
             ("components", json.dumps(comps, sort_keys=True)),
             ("attribution", attribution),
             ("source_commits", json.dumps({name: lock.source(name).commit
-                                           for name in SOURCES})),
+                                           for name in sources})),
         ])
 
         log("exporting parquet")
-        pq = tmp / "parquet"
+        pq = tmp / edition.parquet
         pq.mkdir()
         note = _sql_str(f"{attribution}; see NOTICE.md. "
                         f"Excluded: {', '.join(sorted(excluded))}.")
@@ -516,9 +530,10 @@ def add_arguments(p) -> None:
     cli.add_root(p)
     p.add_argument("--lock", type=Path, default=None,
                    help="lock file (default: <root>/sources.lock.json)")
-    p.add_argument("--out", type=Path, default=None, help="build directory (default: <root>/build)")
+    p.add_argument("--out", type=Path, default=None,
+                   help="build directory (default: <root>/build for gbg, <root>/build-otg for otg)")
     p.add_argument("--manifest", type=Path, default=None,
-                   help="committed manifest (default: build-manifest.json beside the lock)")
+                   help="committed manifest (default: the edition manifest beside the lock)")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true",
                       help="rebuild in a temp dir and compare with the committed manifest "
@@ -528,17 +543,18 @@ def add_arguments(p) -> None:
 
 
 def run(args) -> int:
+    edition = getattr(args, "_edition", SBLGNT)
     root = cli.root_of(args)
     lock_path = (args.lock or root / "sources.lock.json").resolve()
-    committed = args.manifest or lock_path.parent / "build-manifest.json"
+    committed = args.manifest or lock_path.parent / edition.manifest
     quiet = (lambda *_: None) if args.check else print
     try:
         if args.check:
             with tempfile.TemporaryDirectory() as td:
-                man = build(lock_path, root, Path(td) / "build", log=quiet)
+                man = build(lock_path, root, Path(td) / "build", edition=edition, log=quiet)
         else:
-            out = (args.out or root / "build").resolve()
-            man = build(lock_path, root, out, log=quiet)
+            out = (args.out or root / edition.out).resolve()
+            man = build(lock_path, root, out, edition=edition, log=quiet)
     except BuildError as exc:
         for p in exc.problems:
             print(f"error: {p}", file=sys.stderr)
@@ -554,11 +570,12 @@ def run(args) -> int:
             return cli.EXIT_OK
         print(manifest.diff(old or "", fresh, committed.name))
         print(f"build --check: the rebuilt data differs from {committed}.\n"
-              "Find out why before regenerating it with `gbg build --record`; never "
+              f"Find out why before regenerating it with `{edition.prog} build --record`; never "
               "hand-edit a generated manifest to make it match.", file=sys.stderr)
         return cli.EXIT_USAGE
     if old is not None and old != fresh:
-        print(f"note: build differs from {committed} (run `gbg build --check` for the diff)")
+        print(f"note: build differs from {committed} "
+              f"(run `{edition.prog} build --check` for the diff)")
     t = man["tables"]
     print(f"built: {t['token']['rows']} tokens, {t['verse']['rows']} verses, "
           f"{t['sentence']['rows']} sentences, {t['wg']['rows']} word groups, "

@@ -21,6 +21,7 @@ dev = ["pytest>=7.4"]
 
 [project.scripts]
 gbg = "gbg.cli:main"
+otg = "gbg.cli:otg_main"
 
 [tool.setuptools.packages.find]
 include = ["gbg*"]

@@ -11,6 +11,8 @@ dist/
 # Derived, never committed: the build is a pure function of sources.lock.json
 # and this code, and build-manifest.json is what proves it (see docs/DESIGN.md).
 build/
+build-otg/
+build-bridge/
 cache/
 
 # Secrets -- never commit credentials (carried over from auto-zettel-skill NFR-4)
