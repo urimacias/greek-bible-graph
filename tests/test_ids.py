@@ -1,6 +1,6 @@
 import pytest
 
-from gbg import ids
+from gbg import editions, ids
 
 
 @pytest.mark.parametrize("ident,kind", [
@@ -28,3 +28,36 @@ def test_minting_round_trips():
 
 def test_only_stable_kinds_are_citable():
     assert set(ids.CITABLE) == {"token", "verse", "book", "lemma"}
+
+
+def test_wlc_token_parts():
+    assert ids.token_parts("wlc:o010010010011", editions.WLC) == (1, 1, 1, 1, 1)
+
+
+def test_wlc_minting_helpers():
+    assert ids.token_id("o010010010011", editions.WLC) == "wlc:o010010010011"
+    assert ids.verse_id("GEN", 1, 1, editions.WLC) == "wlc:GEN.1.1"
+    assert ids.book_id("GEN", editions.WLC) == "wlc:GEN"
+    assert ids.sentence_id("o010010010011", editions.WLC) == "wlc:s:o010010010011"
+    assert ids.wg_id("o010010010011", 2, editions.WLC) == "wlc:wg:o010010010011.2"
+
+
+def test_ids_do_not_mix_editions():
+    assert ids.kind_of("wlc:o010010010011", editions.SBLGNT) is None
+    assert ids.kind_of("sblgnt:n57001001001", editions.WLC) is None
+
+
+def test_kind_of_none_edition_accepts_both_for_bridge():
+    assert ids.kind_of("wlc:o010010010011", None) == "token"
+    assert ids.kind_of("sblgnt:n57001001001", None) == "token"
+    assert ids.kind_of("lemma:θεός", None) == "lemma"
+
+
+def test_wlc_kind_of_covers_all_kinds():
+    assert ids.kind_of("wlc:o010010010011", editions.WLC) == "token"
+    assert ids.kind_of("wlc:GEN.1.1", editions.WLC) == "verse"
+    assert ids.kind_of("wlc:GEN", editions.WLC) == "book"
+    assert ids.kind_of("wlc:s:o010010010011", editions.WLC) == "sentence"
+    assert ids.kind_of("wlc:wg:o010010010011.0", editions.WLC) == "wg"
+    assert ids.kind_of("lemma:דָּבָר", editions.WLC) == "lemma"
+    assert ids.kind_of("topic:naves:god/1", editions.WLC) == "topic"

@@ -24,40 +24,47 @@ from __future__ import annotations
 
 import re
 
-EDITION = "sblgnt"
+from .editions import EDITIONS, SBLGNT, Edition
 
-TOKEN_RE = re.compile(rf"^{EDITION}:n(\d{{2}})(\d{{3}})(\d{{3}})(\d{{3}})$")
-VERSE_RE = re.compile(rf"^{EDITION}:([1-4A-Z][A-Z0-9]{{2}})\.(\d+)\.(\d+)$")
-BOOK_RE = re.compile(rf"^{EDITION}:([1-4A-Z][A-Z0-9]{{2}})$")
-SENTENCE_RE = re.compile(rf"^{EDITION}:s:n\d{{11}}$")
-WG_RE = re.compile(rf"^{EDITION}:wg:n\d{{11}}\.\d+$")
 LEMMA_RE = re.compile(r"^lemma:\S.*$")
 #: Topical-index nodes: upstream curation, keyed by source. Not citable -- a
 #: topic is a reason to look at a verse; the verse is what gets cited.
 TOPIC_RE = re.compile(r"^topic:(naves|openbible):[a-z0-9-]+(/\d+)?$")
-#: MACULA's own token id, as it appears in xml:id and in referent lists.
-XMLID_RE = re.compile(r"^n\d{11}$")
-#: MACULA's sentinel for an implicit participant (an unexpressed subject or
-#: frame argument). Not a token; see ``implicit`` on the edge tables.
-IMPLICIT_XMLID = "n00000000000"
-
-KINDS = {
-    "token": TOKEN_RE, "verse": VERSE_RE, "book": BOOK_RE,
-    "sentence": SENTENCE_RE, "wg": WG_RE, "lemma": LEMMA_RE, "topic": TOPIC_RE,
-}
 CITABLE = ("token", "verse", "book", "lemma")
 
 
-def token_id(xml_id: str) -> str:
-    return f"{EDITION}:{xml_id}"
+def token_re(edition: Edition = SBLGNT) -> re.Pattern:
+    return edition.token_re
 
 
-def verse_id(book: str, chapter: int, verse: int) -> str:
-    return f"{EDITION}:{book}.{chapter}.{verse}"
+def xmlid_re(edition: Edition = SBLGNT) -> re.Pattern:
+    return edition.xmlid_re
 
 
-def book_id(book: str) -> str:
-    return f"{EDITION}:{book}"
+def kinds(edition: Edition = SBLGNT) -> dict[str, re.Pattern]:
+    name = edition.name
+    xmlid = edition.xmlid_pattern
+    return {
+        "token": token_re(edition),
+        "verse": re.compile(rf"^{name}:([1-4A-Z][A-Z0-9]{{2}})\.(\d+)\.(\d+)$"),
+        "book": re.compile(rf"^{name}:([1-4A-Z][A-Z0-9]{{2}})$"),
+        "sentence": re.compile(rf"^{name}:s:{xmlid}$"),
+        "wg": re.compile(rf"^{name}:wg:{xmlid}\.\d+$"),
+        "lemma": LEMMA_RE,
+        "topic": TOPIC_RE,
+    }
+
+
+def token_id(xml_id: str, edition: Edition = SBLGNT) -> str:
+    return f"{edition.name}:{xml_id}"
+
+
+def verse_id(book: str, chapter: int, verse: int, edition: Edition = SBLGNT) -> str:
+    return f"{edition.name}:{book}.{chapter}.{verse}"
+
+
+def book_id(book: str, edition: Edition = SBLGNT) -> str:
+    return f"{edition.name}:{book}"
 
 
 def lemma_id(lemma_nfc: str) -> str:
@@ -66,27 +73,44 @@ def lemma_id(lemma_nfc: str) -> str:
     return f"lemma:{lemma_nfc}"
 
 
-def sentence_id(first_xml_id: str) -> str:
-    return f"{EDITION}:s:{first_xml_id}"
+def sentence_id(first_xml_id: str, edition: Edition = SBLGNT) -> str:
+    return f"{edition.name}:s:{first_xml_id}"
 
 
-def wg_id(first_xml_id: str, depth: int) -> str:
+def wg_id(first_xml_id: str, depth: int, edition: Edition = SBLGNT) -> str:
     # Two word groups at the same depth never share their leftmost token (they
     # would have to overlap), so (leftmost token, depth) is unique -- and an
     # upstream edit only renames groups inside the subtree it touched.
-    return f"{EDITION}:wg:{first_xml_id}.{depth}"
+    return f"{edition.name}:wg:{first_xml_id}.{depth}"
 
 
-def kind_of(ident: str) -> str | None:
-    for kind, rx in KINDS.items():
-        if rx.match(ident):
-            return kind
+def kind_of(ident: str, edition: Edition | None = SBLGNT) -> str | None:
+    editions = EDITIONS.values() if edition is None else (edition,)
+    for ed in editions:
+        for kind, rx in kinds(ed).items():
+            if rx.match(ident):
+                return kind
     return None
 
 
-def token_parts(ident: str) -> tuple[int, int, int, int]:
-    """(book number, chapter, verse, word) from a token id."""
-    m = TOKEN_RE.match(ident)
+def token_parts(ident: str, edition: Edition = SBLGNT) -> tuple[int, ...]:
+    """Numeric groups of a token id (book, chapter, verse, word, …)."""
+    m = edition.token_re.match(ident)
     if not m:
         raise ValueError(f"not a token id: {ident!r}")
-    return tuple(int(g) for g in m.groups())  # type: ignore[return-value]
+    return tuple(int(g) for g in m.groups())
+
+
+# Temporary aliases for callers that still read the SBLGNT constants.
+# Removed in Task 1.3.
+EDITION = SBLGNT.name
+TOKEN_RE = token_re()
+VERSE_RE = kinds()["verse"]
+BOOK_RE = kinds()["book"]
+SENTENCE_RE = kinds()["sentence"]
+WG_RE = kinds()["wg"]
+#: MACULA's own token id, as it appears in xml:id and in referent lists.
+XMLID_RE = xmlid_re()
+#: MACULA's sentinel for an implicit participant (an unexpressed subject or
+#: frame argument). Not a token; see ``implicit`` on the edge tables.
+IMPLICIT_XMLID = SBLGNT.implicit_xmlid
