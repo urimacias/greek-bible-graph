@@ -198,6 +198,18 @@ def test_real_lock_is_well_formed_and_marble_is_excluded():
     assert len(src.files) == 29
 
 
+def test_real_hebrew_lock_is_well_formed_and_sdbh_is_excluded():
+    src = sources.load_lock(ROOT / "sources.lock.json").source("macula-hebrew")
+    assert licenses.is_open(src.license)
+    assert src.excluded_fields() == \
+        {"sdbh", "lexdomain", "coredomain", "contextualdomain"}
+    for c in src.components:
+        if c.name != "sdbh":
+            assert licenses.is_open(c.license), c.name
+    assert len(src.commit) == 40 and all(len(f.sha256) == 64 for f in src.files)
+    assert len(src.files) == 932
+
+
 def test_fixture_matches_its_lock():
     lock = sources.load_lock(FIXTURES / "fixture.lock.json")
     assert sources.verify_files(lock, "macula-greek", ROOT) == []
@@ -223,8 +235,10 @@ def test_fixture_components_match_the_real_lock():
 
 def test_every_attribution_appears_in_notice():
     notice = (ROOT / "NOTICE.md").read_text(encoding="utf-8")
-    src = sources.load_lock(ROOT / "sources.lock.json").source("macula-greek")
-    assert src.attribution in notice
-    for c in src.components:
-        if licenses.is_open(c.license):
-            assert c.attribution in notice, c.name
+    lock = sources.load_lock(ROOT / "sources.lock.json")
+    for name in ("macula-greek", "macula-hebrew"):
+        src = lock.source(name)
+        assert src.attribution in notice, name
+        for c in src.components:
+            if licenses.is_open(c.license):
+                assert c.attribution in notice, c.name
