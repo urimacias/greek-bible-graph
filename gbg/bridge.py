@@ -23,7 +23,7 @@ import duckdb
 from . import cli, manifest, sources, store
 
 #: Tables whose rows enter the deterministic build id. Grows as the bridge grows.
-BRIDGE_TABLES: tuple[str, ...] = ("lxx_equivalent",)
+BRIDGE_TABLES: tuple[str, ...] = ("lxx_equivalent", "cross_language_proximity")
 
 #: Queries that cross the testaments by MACULA Hebrew greek_strong -> NT lemma.strongs.
 LXX_EQUIVALENT_SQL = """
@@ -51,6 +51,53 @@ WHERE t.greek_strong IS NOT NULL
   AND t.greek_strong <> ''
   AND t.greek_strong NOT IN (SELECT unnest(strongs) FROM nt.main.lemma)
 """
+
+PROXIMITY_HEADER = store.PROXIMITY_HEADER
+
+
+def _load_cross_language_proximity(con, path: Path) -> None:
+    """Clear synonym distance for OT/NT Strong's pairs, mapped to lemmas.
+
+    Proximity rows are synonym distance, never LXX alignment. Only cross-language
+    pairs (H/A with G) are kept. OT codes keep their suffixes and leading-zero
+    normalization exact; the orientation is normalized to (ot_strong, nt_strong).
+    """
+    with open(path, encoding="utf-8") as fh:
+        header = fh.readline().rstrip("\n").split("\t")
+    if header != PROXIMITY_HEADER:
+        raise cli.UsageError(f"{path}: header {header}, expected {PROXIMITY_HEADER}")
+    con.execute(f"""CREATE TEMP TABLE _prox AS SELECT StrongNumberX1 AS a,
+        StrongNumberX2 AS b, Distance AS d FROM read_csv({_sql_str(path)},
+        delim='\t', header=true, quote='',
+        columns={{'StrongNumberX1': 'VARCHAR', 'StrongNumberX2': 'VARCHAR',
+        'Distance': 'DOUBLE'}}, auto_detect=false, parallel=false)""")
+    con.execute("""CREATE TEMP TABLE _prox_cross AS
+        SELECT CASE WHEN a LIKE 'G%' THEN b ELSE a END AS ot_strong,
+               CASE WHEN a LIKE 'G%' THEN a ELSE b END AS nt_strong,
+               d AS distance
+        FROM _prox
+        WHERE ((a LIKE 'H%' OR a LIKE 'A%') AND b LIKE 'G%')
+           OR (a LIKE 'G%' AND (b LIKE 'H%' OR b LIKE 'A%'))""")
+    con.execute("""CREATE TEMP TABLE _ot_strong AS
+        SELECT DISTINCT lemma_id,
+            (CASE WHEN lang = 'A' THEN 'A' ELSE 'H' END)
+            || regexp_replace(strong, '^0*([0-9])', '\\1') AS strong
+        FROM ot.main.token
+        WHERE lemma_id IS NOT NULL AND strong IS NOT NULL AND strong <> ''""")
+    con.execute("""CREATE TEMP TABLE _nt_strong AS
+        SELECT id AS lemma_id, 'G' || unnest(strongs) AS strong FROM nt.main.lemma""")
+    con.execute("""CREATE TABLE cross_language_proximity AS
+        SELECT o.lemma_id AS hebrew_lemma,
+               n.lemma_id AS greek_lemma,
+               p.ot_strong AS ot_strong,
+               p.nt_strong AS nt_strong,
+               p.distance AS distance,
+               'data' AS tier,
+               'macula-hebrew' AS source
+        FROM _prox_cross p
+        JOIN _ot_strong o ON o.strong = p.ot_strong
+        JOIN _nt_strong n ON n.strong = p.nt_strong
+        ORDER BY hebrew_lemma, greek_lemma, ot_strong, nt_strong, distance""")
 
 
 def _sql_str(value: str | Path) -> str:
@@ -145,6 +192,7 @@ def build(nt_db: Path, ot_db: Path, proximity: Path, out: Path) -> dict:
                                          ot_meta.get("attribution", ""))
 
         con.execute(LXX_EQUIVALENT_SQL)
+        _load_cross_language_proximity(con, proximity)
         unmapped = int(con.execute(UNMAPPED_SQL).fetchone()[0])
 
         build_id = _build_id(con, source_commits)

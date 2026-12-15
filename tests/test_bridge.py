@@ -125,3 +125,71 @@ def test_build_id_is_deterministic_across_two_builds(fixture_db, hebrew_fixture_
     assert len(first["build_id"]) == 16
     assert _meta(tmp_path / "a" / "bridge.duckdb")["build_id"] == first["build_id"]
     assert _meta(tmp_path / "b" / "bridge.duckdb")["build_id"] == second["build_id"]
+
+
+# --- Task 9.3: cross_language_proximity ---------------------------------------
+
+def _write_proximity(path: Path, rows: list[tuple[str, str, float]]) -> Path:
+    lines = ["StrongNumberX1\tStrongNumberX2\tDistance"]
+    lines += [f"{a}\t{b}\t{d}" for a, b, d in rows]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return path
+
+
+def _proximity_rows(db_path: Path) -> list[tuple]:
+    con = duckdb.connect(str(db_path), read_only=True)
+    try:
+        return con.execute(
+            "SELECT hebrew_lemma, greek_lemma, ot_strong, nt_strong, distance, tier, source "
+            "FROM cross_language_proximity "
+            "ORDER BY hebrew_lemma, greek_lemma, ot_strong, nt_strong, distance").fetchall()
+    finally:
+        con.close()
+
+
+def test_cross_language_proximity_suffixes_orientation_and_same_language(
+        fixture_db, hebrew_fixture_db, tmp_path):
+    prox = _write_proximity(tmp_path / "Proximity.tsv", [
+        ("H871", "G2316", 0.99),    # base code must not match suffixed H871a
+        ("H871a", "G2316", 0.41),   # suffixed OT code matches exactly
+        ("H430", "G2316", 0.20),    # H-G orientation
+        ("G1473", "H589", 0.25),    # G-H orientation
+        ("H430", "H589", 0.10),     # same language: dropped
+        ("G2316", "G846", 0.10),    # same language: dropped
+    ])
+    out = tmp_path / "bridge.duckdb"
+    bridge.build(fixture_db, hebrew_fixture_db, prox, out)
+    rows = _proximity_rows(out)
+    by_pair = {(r[2], r[3]): r for r in rows}
+
+    assert ("H871a", "G2316") in by_pair
+    assert by_pair[("H871a", "G2316")][:2] == ("lemma:בְּ", "lemma:θεός")
+    assert by_pair[("H871a", "G2316")][4] == pytest.approx(0.41)
+    assert all(r[2] != "H871" for r in rows)
+
+    assert by_pair[("H430", "G2316")][:2] == ("lemma:אֱלֹהִים", "lemma:θεός")
+    assert by_pair[("H430", "G2316")][4] == pytest.approx(0.20)
+    assert by_pair[("H589", "G1473")][:2] == ("lemma:אֲנִי", "lemma:ἐγώ")
+    assert by_pair[("H589", "G1473")][4] == pytest.approx(0.25)
+
+    assert all(r[2][0] in "HA" and r[3].startswith("G") for r in rows)
+    assert all(r[5] == "data" and r[6] == "macula-hebrew" for r in rows)
+
+
+def test_cross_language_proximity_aramaic_pair(fixture_db, hebrew_db_copy, tmp_path):
+    con = duckdb.connect(str(hebrew_db_copy))
+    try:
+        token_id = con.execute(
+            "SELECT id FROM token WHERE lemma_id = 'lemma:הוּא' ORDER BY id LIMIT 1").fetchone()[0]
+        con.execute("UPDATE token SET lang = 'A', strong = '0001' WHERE id = ?", [token_id])
+    finally:
+        con.close()
+    prox = _write_proximity(tmp_path / "Proximity.tsv", [("A1", "G2316", 0.33)])
+    out = tmp_path / "bridge.duckdb"
+    bridge.build(fixture_db, hebrew_db_copy, prox, out)
+    rows = _proximity_rows(out)
+    assert any(r[:4] == ("lemma:הוּא", "lemma:θεός", "A1", "G2316") for r in rows)
+    match = [r for r in rows if r[2:4] == ("A1", "G2316")]
+    assert len(match) == 1
+    assert match[0][4] == pytest.approx(0.33)
+    assert match[0][5:] == ("data", "macula-hebrew")
