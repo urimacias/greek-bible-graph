@@ -11,7 +11,7 @@ import duckdb
 import pytest
 
 from conftest import FIXTURES, ROOT
-from gbg import cli, english, queries
+from gbg import cli, editions, english, graphdef, hebrew, queries, store
 
 MACULA = FIXTURES / "macula"
 
@@ -121,3 +121,111 @@ def test_similar_lemmas_reads_both_directions(fixture_db):
 def test_english_param_refuses_only_stopwords(fixture_db):
     with pytest.raises(cli.UsageError, match="no content words"):
         run(fixture_db, "lemmas_by_gloss", words="the, of")
+
+
+# --- WLC lemma proximity --------------------------------------------------------------
+
+def test_canonical_strong_hebrew_and_aramaic():
+    cases = [
+        ("0871a", "H", "H871a"),
+        ("7225", "H", "H7225"),
+        ("0430", "H", "H430"),
+        ("2417a", "A", "A2417a"),
+        ("0001", "H", "H1"),
+        ("", "H", ""),
+    ]
+    for strong, lang, want in cases:
+        assert hebrew.canonical_strong(strong, lang) == want
+
+
+def test_canonical_strong_sql_matches_python():
+    cases = [
+        ("0871a", "H"),
+        ("7225", "H"),
+        ("0430", "H"),
+        ("2417a", "A"),
+        ("0001", "H"),
+    ]
+    con = duckdb.connect()
+    for strong, lang in cases:
+        got = con.execute(
+            "SELECT (CASE WHEN lang = 'A' THEN 'A' ELSE 'H' END) || "
+            "regexp_replace(strong, '^0*([0-9])', '\\1') "
+            "FROM (SELECT ? AS strong, ? AS lang)",
+            [strong, lang],
+        ).fetchone()[0]
+        assert got == hebrew.canonical_strong(strong, lang)
+
+
+def test_load_proximity_wlc_handles_hebrew_aramaic_and_suffixes(tmp_path):
+    lemmas = {
+        "H871a": "תְּאֵנָה",
+        "H871": "שַׁעַר",
+        "H7225": "רֵאשִׁית",
+        "A2417a": "שְׁמָא",
+    }
+    strong_by_code = {
+        "H871a": ("0871a", "H"),
+        "H871": ("0871", "H"),
+        "H7225": ("7225", "H"),
+        "A2417a": ("2417a", "A"),
+    }
+    con = duckdb.connect()
+    for table in graphdef.tables(editions.WLC):
+        con.execute(graphdef.ddl(table))
+
+    for code, lemma in lemmas.items():
+        strong, _lang = strong_by_code[code]
+        con.execute(
+            "INSERT INTO lemma (id, lemma, key, n_tokens, strongs) VALUES (?, ?, ?, 1, [?])",
+            [f"lemma:{lemma}", lemma, lemma, strong],
+        )
+    token_cols = ("id, xml_id, ref, book_id, verse_id, sentence_id, ord, chapter, verse, "
+                  "word, morph_no, depth, child_ord, tree_ord, surface, after, normalized, "
+                  "surface_key, lemma, lemma_key, strong, morph, pos, lang, lemma_id")
+    for n, (code, lemma) in enumerate(lemmas.items(), start=1):
+        strong, lang = strong_by_code[code]
+        con.execute(
+            f"INSERT INTO token ({token_cols}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "
+            "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+                f"wlc:o00000000000{n}", f"o00000000000{n}", f"RUT 1:1!{n}", "wlc:RUT",
+                "wlc:RUT.1.1", "wlc:s:o000000000001", n, 1, 1, n, 1, 1, 1, 1,
+                lemma, " ", lemma, lemma, lemma, lemma, strong, "Ncmsa", "noun", lang,
+                f"lemma:{lemma}",
+            ],
+        )
+
+    prox_path = tmp_path / "Proximity.tsv"
+    prox_path.write_text(
+        "StrongNumberX1\tStrongNumberX2\tDistance\n"
+        "H871a\tH7225\t0.25\n"
+        "H7225\tA2417a\t0.30\n"
+        "A2417a\tA2417a\t0.10\n"
+        "H7225\tG3056\t0.40\n"
+        "H9999\tH7225\t0.50\n",
+        encoding="utf-8",
+    )
+
+    counts = store.load_proximity(con, prox_path, edition=editions.WLC)
+    assert counts["lemma_proximity.rows_not_ot"] == 1
+    assert counts["lemma_proximity.rows_ot_unmapped"] == 1
+    assert counts["lemma_proximity.edges_beyond_rows"] == 0
+    assert counts["lemma_proximity.self_pairs"] == 1
+    assert "lemma_proximity.suffixed_unmapped_morphs" in counts
+
+    id_h871a = f"lemma:{lemmas['H871a']}"
+    id_h871 = f"lemma:{lemmas['H871']}"
+    id_h7225 = f"lemma:{lemmas['H7225']}"
+    id_a2417a = f"lemma:{lemmas['A2417a']}"
+    rows = con.execute(
+        "SELECT src, dst, src_strong, dst_strong, distance, source FROM lemma_proximity"
+    ).fetchall()
+    assert {r[:5] for r in rows} == {
+        (id_h871a, id_h7225, "H871a", "H7225", 0.25),
+        (id_h7225, id_a2417a, "H7225", "A2417a", 0.30),
+        (id_a2417a, id_a2417a, "A2417a", "A2417a", 0.10),
+    }
+    assert all(r[5] == "macula-hebrew" for r in rows)
+    assert all(id_h871 not in (r[0], r[1]) for r in rows)
+    assert not any({r[0], r[1]} == {id_h871a, id_h871} for r in rows)

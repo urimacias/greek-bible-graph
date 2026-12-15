@@ -19,6 +19,7 @@ strings this corpus stores, that agrees with the NFD pass in
 
 from __future__ import annotations
 
+import re
 import unicodedata
 
 #: Hebrew points and cantillation (Mn/Cf in the Hebrew block).
@@ -88,3 +89,16 @@ SQL_KEY_MACRO = (
 )
 
 SQL_NFC_MACRO = "CREATE OR REPLACE MACRO otg_nfc(s) AS nfc_normalize(s)"
+
+
+def canonical_strong(raw: str, lang: str) -> str:
+    """Clear's Strong's form: ``H`` or ``A``, leading zeros removed, suffix kept.
+
+    Empty stays empty. Any other string is the Python twin of
+    ``(CASE WHEN lang = 'A' THEN 'A' ELSE 'H' END) || regexp_replace(strong, '^0*([0-9])', '\\1')``.
+    ``0871a`` with ``lang`` ``H`` is ``H871a``. ``lang`` ``A`` takes the ``A`` prefix.
+    """
+    if raw == "":
+        return ""
+    prefix = "A" if lang == "A" else "H"
+    return prefix + re.sub(r"^0*([0-9])", r"\1", raw, count=1)

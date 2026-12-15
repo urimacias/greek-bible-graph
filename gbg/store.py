@@ -457,10 +457,12 @@ def load_proximity(con, path: Path, edition: Edition = SBLGNT) -> Counter:
     other row is counted, never silently dropped, and never "repaired" (a
     suffixed G4894a is not guessed to be 4894).
 
-    WLC proximity is a later step. This returns an empty count for that edition.
+    WLC maps ``token.strong`` with the same expression as
+    ``hebrew.canonical_strong`` (``H`` or ``A``, leading zeros removed, suffix
+    kept) and loads every intra-OT pair both sides resolve to.
     """
     if edition.name == "wlc":
-        return Counter()
+        return _load_proximity_wlc(con, path, edition)
     with open(path, encoding="utf-8") as fh:
         header = fh.readline().rstrip("\n").split("\t")
     if header != PROXIMITY_HEADER:
@@ -493,6 +495,55 @@ def load_proximity(con, path: Path, edition: Edition = SBLGNT) -> Counter:
         # one upstream row becomes several edges when a number has several lemmas
         "lemma_proximity.edges_beyond_rows": edges - counts[2],
         "lemma_proximity.self_pairs": selfs,
+    })
+
+
+def _load_proximity_wlc(con, path: Path, edition: Edition) -> Counter:
+    """Clear proximity for WLC: canonical Strong's on ``token``, then lemma edges."""
+    with open(path, encoding="utf-8") as fh:
+        header = fh.readline().rstrip("\n").split("\t")
+    if header != PROXIMITY_HEADER:
+        raise BuildError([f"{path}: header {header}, expected {PROXIMITY_HEADER}"])
+    con.execute(f"""CREATE TEMP TABLE _prox AS SELECT StrongNumberX1 AS a,
+        StrongNumberX2 AS b, Distance AS d FROM read_csv('{path}', delim='\t', header=true,
+        quote='', columns={{'StrongNumberX1': 'VARCHAR', 'StrongNumberX2': 'VARCHAR',
+        'Distance': 'DOUBLE'}}, auto_detect=false, parallel=false)""")
+    con.execute("""CREATE TEMP TABLE _lemma_strong AS
+        SELECT DISTINCT lemma_id,
+            (CASE WHEN lang = 'A' THEN 'A' ELSE 'H' END)
+            || regexp_replace(strong, '^0*([0-9])', '\\1') AS strong
+        FROM token
+        WHERE lemma_id IS NOT NULL AND strong IS NOT NULL AND strong <> ''""")
+    insert(con, "lemma_proximity", {
+        "src": "s.lemma_id", "dst": "d.lemma_id", "src_strong": "p.a", "dst_strong": "p.b",
+        "distance": "p.d", "tier": "'data'", "confidence": "NULL",
+        "source": _sql_str(edition.source),
+    }, """FROM _prox p JOIN _lemma_strong s ON s.strong = p.a
+         JOIN _lemma_strong d ON d.strong = p.b""", edition)
+    counts = con.execute("""SELECT
+        count(*) FILTER (WHERE (a NOT LIKE 'H%' AND a NOT LIKE 'A%')
+                             OR (b NOT LIKE 'H%' AND b NOT LIKE 'A%')),
+        count(*) FILTER (WHERE (a LIKE 'H%' OR a LIKE 'A%')
+                             AND (b LIKE 'H%' OR b LIKE 'A%')
+                             AND (a NOT IN (SELECT strong FROM _lemma_strong)
+                                  OR b NOT IN (SELECT strong FROM _lemma_strong))),
+        count(*) FILTER (WHERE a IN (SELECT strong FROM _lemma_strong)
+                             AND b IN (SELECT strong FROM _lemma_strong))
+        FROM _prox""").fetchone()
+    edges, selfs = con.execute("SELECT count(*), count(*) FILTER (WHERE src = dst) "
+                               "FROM lemma_proximity").fetchone()
+    suffixed = con.execute("""SELECT count(*) FROM token
+        WHERE strong IS NOT NULL AND strong <> ''
+          AND regexp_matches(strong, '[A-Za-z]$')
+          AND ((CASE WHEN lang = 'A' THEN 'A' ELSE 'H' END)
+               || regexp_replace(strong, '^0*([0-9])', '\\1'))
+              NOT IN (SELECT a FROM _prox UNION SELECT b FROM _prox)""").fetchone()[0]
+    return Counter({
+        "lemma_proximity.rows_not_ot": counts[0],
+        "lemma_proximity.rows_ot_unmapped": counts[1],
+        "lemma_proximity.edges_beyond_rows": edges - counts[2],
+        "lemma_proximity.self_pairs": selfs,
+        "lemma_proximity.suffixed_unmapped_morphs": suffixed,
     })
 
 
