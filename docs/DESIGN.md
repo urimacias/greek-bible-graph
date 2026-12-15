@@ -1,6 +1,6 @@
 # Design: a Greek Bible corpus graph, and what it borrows from auto-zettel-skill
 
-Status: NT prototype built and tested. LXX designed, not built. Numbers below
+Status: NT build. OT (WLC) build. LXX designed, not built. Numbers below
 are measured on MACULA Greek at commit `8423afe` unless marked otherwise.
 
 ## 1. The question, and the short answer
@@ -65,7 +65,8 @@ The rule is **open licenses only**: CC BY, CC0 or public domain, anything a user
 
 | Corpus | Source | License | Status |
 |---|---|---|---|
-| NT | [MACULA Greek](https://github.com/Clear-Bible/macula-greek), SBLGNT: TSV + 27 lowfat syntax-tree files (134 MB) | CC BY 4.0 **per component**; see below | Built |
+| NT | [MACULA Greek](https://github.com/Clear-Bible/macula-greek), SBLGNT: TSV + 27 lowfat syntax-tree files (134 MB) | CC BY 4.0 **per component**; see below | Built (§12) |
+| OT | [MACULA Hebrew](https://github.com/Clear-Bible/macula-hebrew), WLC: TSV + lowfat syntax-tree files, 39 books | WLC text public domain; MACULA Hebrew CC BY 4.0 per component; see below and §12 | Built (§12) |
 | LXX | [OpenScriptorium/lxx-morph](https://github.com/OpenScriptorium/lxx-morph): Rahlfs 1935, 59 books, ~623k tokens | Data CC BY 4.0 | Designed (§8) |
 | Crosswalk | [STEPBible-Data](https://github.com/STEPBible/STEPBible-Data): TAGNT (NT variants, disambiguated Strong's), TBESG/TFLSJ (lexicons covering NT + LXX) | CC BY 4.0 | Designed |
 | Benchmark | OpenBible.info cross-references | CC BY | Designed |
@@ -87,6 +88,17 @@ The rule is **open licenses only**: CC BY, CC0 or public domain, anything a user
 | Clear synonyms | `sources/Clear/synonyms/Proximity.tsv`: Strong's-to-Strong's distance | CC BY 4.0 | yes (§4, meaning) |
 | Clear word senses | `sources/Clear/wordsense/greek-wordsenses.tsv` | CC BY 4.0 | **not loaded** (§4: ids do not align) |
 | UBS MARBLE | `domain`, `ln` (Louw–Nida) | "used with permission" | **excluded** |
+
+**MACULA Hebrew licenses by component too** (D-22, D-24):
+
+| Component | Fields | License | In build |
+|---|---|---|---|
+| WLC text | `text`, `unicode`, `after` | public domain | yes |
+| Clear (MACULA Hebrew) | ids, morphology, lemma, Strong's, trees, roles, frames, referents | CC BY 4.0 | yes |
+| Cherith Glosses | `gloss`, `english`, `transliteration`, `mandarin` | CC BY 4.0 | yes |
+| Septuagint equivalents | `greek`, `greekstrong` | CC BY 4.0 | yes (as `greek`, `greek_strong`; §12) |
+| Clear synonyms | `StrongNumberX1`, `StrongNumberX2`, `Distance` | CC BY 4.0 | yes |
+| SDBH | `sdbh`, `lexdomain`, `coredomain`, `contextualdomain` | "used with permission" | **excluded** |
 
 The lock declares every component with its real license. The exclusion list is *derived* from those licenses and never hand-maintained. It is enforced at three points:
 - **Parse time.** The fields are never read.
@@ -476,3 +488,70 @@ corpus_refs:
 | D-15 | Clear word senses are not loaded | Their ids follow an unstated MACULA release and demonstrably misalign for thousands of words |
 | D-16 | Thematic answers are an analysis file checked by `gbg analysis`, scored by `recall` against an independent index | Classification is interpretation; what can be gated (ids, cites, taxonomy rules, funnel reproducibility, no silent drops) is, and the rest is labelled |
 | D-17 | Load two topical indexes, Nave's (pinned by commit) and OpenBible (vendored dated snapshot), each in its own tables | They fail oppositely (editorial but KJV-keyed and dated; broad but vote-driven); per-field licensing needs one component per column |
+
+## 12. The Hebrew/Aramaic Old Testament edition (WLC / otg) and the bridge
+
+A second edition, `WLC`, is the Hebrew/Aramaic Old Testament. Its source is
+MACULA Hebrew (Westminster Leningrad Codex text, public domain; Clear's
+morphology, syntax trees, frames, referents, synonyms and Septuagint
+equivalents, CC BY 4.0; Cherith glosses, CC BY 4.0). The SDBH semantic-domain
+fields are "used with permission" and are excluded exactly as MARBLE is for the
+NT (D-22). Daniel and Ezra are Aramaic, not Hebrew: each token carries
+`lang = 'H'` or `'A'` (D-24), and the skill must say so.
+
+**One engine, two editions** (D-18, D-19). `otg` is a second console script in
+the same repo, sharing the license gate, manifest hashing, sandboxed query
+surface, reference parser and saved-query runner with `gbg`. The edition is an
+explicit parameter, not a global constant. The generated schema is
+`docs/SCHEMA-OTG.md` (`otg schema --write`).
+
+**What differs in the data model.**
+
+- A token is a morph (one `<w>`); `morph_no` is its 1-based position in the
+  orthographic word, grouped by `(verse, word)` (D-21).
+- Hebrew lemmas keep their points and accents; `otg_key` drops points and
+  cantillation for lookup, and `otg_nfc` is NFC. A bound pronominal suffix can
+  have an empty upstream lemma, so `lemma`, `lemma_key` and `lemma_id` are
+  nullable in `TOKEN_HE` (D-28). Greek columns and values stay byte-identical
+  to the NT build; Hebrew tables are declared separately (`TOKEN_HE`, `WG_HE`).
+- Edge targets are normalized to the `o` + 12-digit `xml:id` form, and trailing
+  empty frame targets are dropped (D-27).
+- `strong` stays raw (suffixed codes such as `H871a`), and `lemma_proximity`
+  joins only after the exact canonical transform: `H`/`A` from `lang`, leading
+  zeros removed, suffix kept; all intra-OT pairs are loaded (D-23).
+- Saved queries carry an `-- edition: sblgnt | wlc | bridge | any` tag, and
+  `query --list` / `run_saved` filter by the target database's edition (D-29).
+
+**Sibling build directories** (D-20). Each edition builds atomically into its
+own directory, because a build swaps its whole output directory in:
+
+| artifact | owned by | manifest |
+|---|---|---|
+| `build/gbg.duckdb` + `build/parquet/` | `gbg` (NT, SBLGNT) | `build-manifest.json` |
+| `build-otg/otg.duckdb` + `build-otg/otg-parquet/` | `otg` (OT, WLC) | `build-manifest-otg.json` |
+| `build-bridge/bridge.duckdb` | `gbg bridge` / `otg bridge` | `meta` table (`edition = 'bridge'`) |
+
+Nesting the OT build inside `build/` would make the NT rebuild wipe it; sibling
+directories keep each build deterministic and the NT manifest byte-identical
+across all OT work. The offline Hebrew fixture lives under
+`tests/fixtures/hebrew/`.
+
+**Cross-testament bridge** (D-25). `gbg bridge` (or `otg bridge`) reads a
+finished `build/gbg.duckdb` and `build-otg/otg.duckdb` read-only and writes
+`build-bridge/bridge.duckdb`, a standalone database with `meta.edition =
+'bridge'`. It is materialized at build time rather than `ATTACH`ed at query
+time, because the query sandbox disables external access and `ATTACH`; it runs
+through the same sandbox as either edition. It holds two tables:
+
+- `lxx_equivalent` — OT token `greek_strong` links an OT lemma to Greek NT
+  lemmas whose `strongs` list contains that number. It counts OT tokens (`n`),
+  and Greek Strong's numbers with no NT lemma are counted in
+  `meta.unmapped_greek_strong_count`, never reassigned.
+- `cross_language_proximity` — Clear synonym distance between an OT lemma
+  (`H`/`A` code) and an NT lemma (`G` code), lower = closer. It is **not** LXX
+  alignment.
+
+The full contract, pitfalls and query rules are in
+[`docs/SCHEMA-BRIDGE.md`](SCHEMA-BRIDGE.md). The OT decisions (D-18 to D-30),
+with alternatives, reasons and revisit conditions, are in
+[`docs/DECISIONS-OTG.md`](DECISIONS-OTG.md).

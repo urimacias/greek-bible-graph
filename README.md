@@ -1,18 +1,22 @@
 # greek-bible-graph
 
-The Greek New Testament as a queryable corpus graph. The SBL Greek New
-Testament and MACULA Greek's morphology, glosses, syntax trees, semantic frames,
-coreference and synonym distances are built into DuckDB + Parquet. You query it with SQL, with
-SQL/PGQ graph patterns, or in plain English through a Claude Code skill that
-cites a verse or word id for every claim.
+Two open Bible editions as queryable corpus graphs, plus the bridge between
+them. The **SBLGNT** edition is the Greek New Testament (SBLGNT + MACULA Greek:
+morphology, glosses, syntax trees, semantic frames, coreference, synonym
+distances). The **WLC** edition is the Hebrew/Aramaic Old Testament
+(Westminster Leningrad Codex + MACULA Hebrew: morphology, glosses, syntax
+trees, frames, coreference, synonym distances, and Septuagint equivalents).
+Both build into DuckDB + Parquet. The cross-testament bridge links OT and NT
+lemmas by LXX alignment and Clear synonym distance. You query either edition
+with SQL, with SQL/PGQ graph patterns, or in plain English through a Claude
+Code skill that cites a verse or word id for every claim.
 
 It is a sibling of [auto-zettel-skill](https://github.com/nathanwdavis/auto-zettel-skill).
 That repo's citation-grounded notes are designed to cite this graph's ids.
 **Why this is a separate substrate** — which of auto-zettel-skill's techniques
 carry over and which had to be replaced — is in [`docs/DESIGN.md`](docs/DESIGN.md).
 
-**Status:** prototype, New Testament only. The Septuagint is designed
-(`docs/DESIGN.md` §8) but not built.
+**Status:** NT build. OT build. LXX designed.
 
 ## Quickstart
 
@@ -23,7 +27,18 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/gbg lint         # integrity gate, ~1 s
 ```
 
-The rest of this README writes `gbg` for `.venv/bin/gbg`. If `gbg fetch` fails
+The NT edition builds to `build/gbg.duckdb` and is queried with `gbg`.
+
+The OT edition (`otg`) uses the same pinned cache and a sibling build directory:
+
+```sh
+.venv/bin/otg fetch        # pinned MACULA Hebrew / WLC sources, sha256-verified
+.venv/bin/otg build        # Hebrew/Aramaic OT, 39 books -> build-otg/otg.duckdb
+.venv/bin/otg lint         # integrity gate
+```
+
+The rest of this README writes `gbg` for `.venv/bin/gbg` and `otg` for
+`.venv/bin/otg`. If `gbg fetch` fails
 with `CERTIFICATE_VERIFY_FAILED` (a python.org Python on macOS has no CA bundle),
 run it as `SSL_CERT_FILE=/etc/ssl/cert.pem gbg fetch`.
 
@@ -49,6 +64,52 @@ $ gbg sql --pgq "FROM GRAPH_TABLE (gbg_graph
     COLUMNS (v.ref, a.surface AS lover))"
 ```
 
+### Old Testament (`otg`)
+
+`otg` reads and writes `build-otg/otg.duckdb` by default. Tokens are morphs
+with `lang` (`H` Hebrew, `A` Aramaic); lemmas are pointed and matched exactly,
+with `otg_key` for point-free lookup.
+
+```text
+$ otg ref "Ruth 1:1"
+RUT 1:1  (wlc:RUT.1.1)
+וַ   יְהִ֗י  בִּ  ימֵי֙     ...
+...
+
+$ otg resolve "Ruth 1:1"
+Ruth 1:1	RUT 1:1
+wlc:RUT.1.1
+
+$ otg query lemma_occurrences --param lemma=חֶסֶד
+
+$ otg sql "SELECT lang, count(*) FROM token GROUP BY 1"
+```
+
+### Cross-testament bridge
+
+`otg bridge` (or `gbg bridge`) builds `build-bridge/bridge.duckdb` from a
+finished NT graph and OT graph. It holds `lxx_equivalent` (LXX alignment
+through MACULA Hebrew's Septuagint equivalents) and `cross_language_proximity`
+(Clear synonym distance, not alignment). Query it with either CLI by passing
+`--db build-bridge/bridge.duckdb`:
+
+```text
+$ gbg sql --db build-bridge/bridge.duckdb \
+    "SELECT hebrew_lemma, greek_lemma, n FROM lxx_equivalent ORDER BY n DESC LIMIT 3"
+hebrew_lemma  greek_lemma   n
+lemma:וְ     lemma:καί      39155
+lemma:הַ     lemma:ὁ        17792
+lemma:הוּא   lemma:αὐτός   12940
+
+$ gbg query --db build-bridge/bridge.duckdb lxx_equivalents --param lemma=חֶסֶד
+hebrew_lemma  greek_lemma        greek_strong  n
+lemma:חֶסֶד  lemma:ἔλεος        1656          142
+...
+```
+
+The bridge tables, cautions and query rules are in
+[`docs/SCHEMA-BRIDGE.md`](docs/SCHEMA-BRIDGE.md).
+
 ## Commands
 
 | command | what it does |
@@ -63,6 +124,10 @@ $ gbg sql --pgq "FROM GRAPH_TABLE (gbg_graph
 | `gbg query [--list] NAME --param k=v` | 17 saved queries with typed parameters; `--pgq` for SQL/PGQ twins |
 | `gbg eval --check-goldens \| --answers F` | the natural-language eval harness |
 | `gbg analysis FILE --check \| --render` | check a thematic analysis (ids, cites, labels, funnel), or render it as Markdown |
+| `gbg bridge` | build the cross-testament bridge (`build-bridge/bridge.duckdb`) from built NT and OT graphs |
+
+`otg` has the same commands and defaults to the WLC edition and
+`build-otg/otg.duckdb` (`otg bridge` builds the same bridge database).
 
 ## Asking in plain English
 
@@ -103,16 +168,22 @@ build does not contain: Louw–Nida domains, textual variants, and the LXX.
 ```
 
 Generated files are never edited by hand: `build-manifest.json`,
-`tests/fixtures/`, `docs/SCHEMA.md`. Regenerate them with the tool that owns
-them. See `.claude/CLAUDE.md`.
+`build-manifest-otg.json`, `tests/fixtures/`, `docs/SCHEMA.md`,
+`docs/SCHEMA-OTG.md`. Regenerate them with the tool that owns them
+(`gbg schema --write`, `otg schema --write`). See `.claude/CLAUDE.md`.
 
 ## Data and licenses
 
 The code is MIT. The data is licensed by its owners and checked **per field**:
-the SBLGNT text is CC BY 4.0, MACULA's annotations are CC BY 4.0, the Berean
-glosses are public domain, the Cherith glosses are CC BY 4.0, and Clear's synonym
-proximities (part of MACULA) are CC BY 4.0. The topical indexes are CC BY: Nave's
-Topical Bible (1896) as BibleData's CSV, and a dated OpenBible.info snapshot under
-`vendor/openbible/`. MACULA's
-Louw–Nida domains (UBS MARBLE, "used with permission") are excluded from the
-build, the fixtures and every artifact. See [`NOTICE.md`](NOTICE.md).
+the SBLGNT text is CC BY 4.0, MACULA's Greek annotations are CC BY 4.0, the
+Berean glosses are public domain, the Cherith glosses are CC BY 4.0, and Clear's
+synonym proximities (part of MACULA) are CC BY 4.0. For the WLC edition, the
+Westminster Leningrad Codex text is public domain, MACULA Hebrew's annotations
+and Septuagint equivalents are CC BY 4.0, the Cherith Hebrew glosses are CC BY
+4.0, and Clear's Hebrew synonyms are CC BY 4.0. The topical indexes are CC BY:
+Nave's Topical Bible (1896) as BibleData's CSV, and a dated OpenBible.info
+snapshot under `vendor/openbible/`. Two layers are excluded from the build, the
+fixtures and every artifact: MACULA Greek's Louw–Nida domains (UBS MARBLE, "used
+with permission") and MACULA Hebrew's SDBH fields (`sdbh`, `lexdomain`,
+`coredomain`, `contextualdomain`, "used with permission"). See
+[`NOTICE.md`](NOTICE.md).
