@@ -142,12 +142,19 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def verify_files(lock: Lock, name: str, root: Path) -> list[str]:
-    """Problems with the files the build is about to read; empty means clean."""
+def verify_files(lock: Lock, name: str, root: Path,
+                 only_paths: set[str] | None = None) -> list[str]:
+    """Problems with the files the build is about to read; empty means clean.
+
+    ``only_paths`` limits the check to those lock paths. ``None`` checks every
+    file of the source, which is what a full build does.
+    """
     src = lock.source(name)
     base = lock.source_dir(name, root)
     problems = []
     for f in src.files:
+        if only_paths is not None and f.path not in only_paths:
+            continue
         p = base / f.path
         if not p.is_file():
             problems.append(f"{p}: missing (run `gbg fetch`)")

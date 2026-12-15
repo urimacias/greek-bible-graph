@@ -36,6 +36,15 @@ class Edition:
     def xmlid_re(self) -> re.Pattern[str]:
         return re.compile(rf"^{self.xmlid_pattern}$")
 
+    @property
+    def book_nums(self) -> frozenset[int]:
+        """MACULA book numbers this edition contains. WLC is 1–39, SBLGNT is 40–66."""
+        if self.name == "wlc":
+            return frozenset(range(1, 40))
+        if self.name == "sblgnt":
+            return frozenset(range(40, 67))
+        return frozenset()
+
 
 SBLGNT = Edition(
     name="sblgnt",

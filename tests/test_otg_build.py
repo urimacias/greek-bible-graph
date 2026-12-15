@@ -2,14 +2,25 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 
 import duckdb
+import pytest
 
-from conftest import FIXTURES
-from gbg import books, editions, graphdef, licenses, manifest, queries, sources
+from conftest import FIXTURES, HEBREW_FIXTURE_LOCK
+from gbg import (books, cli, editions, graphdef, licenses, lint, manifest, parse_tsv, queries,
+                 sources, store)
 
 ROOT = Path(__file__).resolve().parent.parent
+
+#: Upstream WLC TSV fields the build reads (see rows.FIELDS_HE).
+WLC_TSV_FIELDS = (
+    "ref", "class", "pos", "type", "english", "gloss", "text", "after", "lemma",
+    "strongnumberx", "morph", "person", "number", "gender", "stem", "state", "lang",
+    "greek", "greekstrong", "frame", "subjref", "participantref",
+)
 
 
 def _column_map(table):
@@ -201,3 +212,74 @@ def test_subject_lemma_tree_ot_runs_on_hebrew_fixture(hebrew_fixture_db):
                       if r["verb_ref"].split("!")[0] in
                       ("RUT 1:8", "RUT 1:9", "RUT 1:10", "RUT 1:11")]
     assert scoped and len(scoped) < len(rows)
+
+
+def test_verify_files_only_paths_filters_missing_and_corrupt(tmp_path):
+    a_body, b_body = b"alpha\n", b"beta\n"
+    src = tmp_path / "src"
+    (src / "data").mkdir(parents=True)
+    (src / "data" / "a.tsv").write_bytes(a_body)
+    lock_path = tmp_path / "sources.lock.json"
+    lock_path.write_text(json.dumps({"sources": {"demo": {
+        "repo": "https://example.org/demo", "commit": "abc123",
+        "raw_url": "https://example.org/{commit}/{path}",
+        "license": "CC-BY-4.0", "attribution": "Demo data", "local_dir": "src",
+        "files": [
+            {"path": "data/a.tsv", "sha256": hashlib.sha256(a_body).hexdigest(),
+             "bytes": len(a_body)},
+            {"path": "data/b.tsv", "sha256": hashlib.sha256(b_body).hexdigest(),
+             "bytes": len(b_body)},
+        ],
+        "components": {"core": {"fields": ["x"], "license": "CC-BY-4.0",
+                                "attribution": "core"}},
+    }}}), encoding="utf-8")
+    lock = sources.load_lock(lock_path)
+
+    assert sources.verify_files(lock, "demo", tmp_path, only_paths={"data/a.tsv"}) == []
+    assert sources.verify_files(lock, "demo", tmp_path, only_paths={"data/b.tsv"})
+
+    (src / "data" / "a.tsv").write_bytes(b"tampered\n")
+    assert sources.verify_files(lock, "demo", tmp_path, only_paths={"data/a.tsv"})
+
+
+def test_parse_tsv_read_ref_prefixes_filters_rows(tmp_path):
+    header = ["xml:id", *WLC_TSV_FIELDS]
+    records = [
+        {"xml:id": "o080010010011", "ref": "RUT 1:1!1", "class": "cj", "text": "וַ",
+         "lemma": "וְ"},
+        {"xml:id": "o010010010011", "ref": "GEN 1:1!1", "class": "pp", "text": "בְּ",
+         "lemma": "בְּ"},
+    ]
+    lines = ["\t".join(header)]
+    lines += ["\t".join(rec.get(c, "") for c in header) for rec in records]
+    tsv_path = tmp_path / "macula-hebrew.tsv"
+    tsv_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    got, _ignored = parse_tsv.read(tsv_path, set(), edition=editions.WLC,
+                                   ref_prefixes=("RUT ",))
+    assert set(got) == {"o080010010011"}
+
+
+@pytest.mark.parametrize("argv", [
+    ["build", "--books", "BAD"],
+    ["build", "--books", "MAT"],
+    ["build", "--books", "RUT", "--check"],
+    ["build", "--books", "RUT", "--record"],
+])
+def test_otg_cli_books_validation_and_mode_refusal(tmp_path, argv):
+    assert cli.otg_main([*argv, "--root", str(tmp_path)]) == cli.EXIT_USAGE
+
+
+def test_store_build_books_subset_ruth_fixture(tmp_path):
+    out = tmp_path / "out"
+    store.build(HEBREW_FIXTURE_LOCK, ROOT, out, edition=editions.WLC,
+                books={"RUT"}, log=lambda *_: None)
+
+    db = out / "otg.duckdb"
+    con = duckdb.connect(str(db), read_only=True)
+    try:
+        book_ids = [r[0] for r in con.execute("SELECT id FROM book").fetchall()]
+    finally:
+        con.close()
+    assert book_ids == ["wlc:RUT"]
+    assert lint.lint(db) == []

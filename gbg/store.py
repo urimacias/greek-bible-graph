@@ -572,13 +572,63 @@ def _sql_str(s: str) -> str:
     return "'" + s.replace("'", "''") + "'"
 
 
+def _lowfat_name_prefix(num: int, edition: Edition) -> str:
+    """``{file:02d}-`` on the lowfat filename for this MACULA book number.
+
+    WLC chapters are ``08-Rut-001-lowfat.xml`` (book 8). SBLGNT books are
+    ``01-matthew.xml`` … ``27-revelation.xml`` while MACULA numbers them
+    40–66, so the file index is ``num - 39``. A name like
+    ``macula-hebrew-lowfat.xml`` has no such prefix and is not a chapter.
+    """
+    file_num = num - 39 if edition.name == "sblgnt" else num
+    return f"{file_num:02d}-"
+
+
+def _lowfat_name_prefixes(codes: set[str], edition: Edition) -> tuple[str, ...]:
+    return tuple(_lowfat_name_prefix(books.BY_CODE[c].num, edition) for c in sorted(codes))
+
+
+def _subset_book_errors(codes: set[str], edition: Edition) -> list[str]:
+    if not codes:
+        return ["books is empty"]
+    errors = []
+    for code in sorted(codes):
+        book = books.BY_CODE.get(code)
+        if book is None:
+            errors.append(f"unknown book code {code}")
+        elif book.num not in edition.book_nums:
+            errors.append(f"{code} is not a book of edition {edition.name}")
+    return errors
+
+
 def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
-          log=print) -> dict:
-    """Build into ``out``. Returns the manifest. Raises BuildError on refusal."""
+          books: set[str] | None = None, log=print) -> dict:
+    """Build into ``out``. Returns the manifest. Raises BuildError on refusal.
+
+    ``books`` is a set of USFM codes. ``None`` builds the whole edition.
+    """
     lock = load_lock(lock_path)
     sources = sources_for(edition)
     src = lock.source(edition.source)
-    problems = [p for name in sources for p in verify_files(lock, name, root)]
+    ref_prefixes = None
+    only_paths = None
+    lowfat_entries = [f for f in src.files if f.path.startswith(edition.lowfat_prefix)]
+    if books is not None:
+        codes = {c.strip().upper() for c in books}
+        if not codes or "" in codes:
+            raise BuildError(["books is empty"])
+        errors = _subset_book_errors(codes, edition)
+        if errors:
+            raise BuildError(errors)
+        name_prefixes = _lowfat_name_prefixes(codes, edition)
+        lowfat_entries = [f for f in lowfat_entries
+                          if Path(f.path).name.startswith(name_prefixes)]
+        only_paths = {f.path for f in lowfat_entries} | {edition.tsv_path, PROXIMITY_PATH}
+        ref_prefixes = tuple(f"{c} " for c in sorted(codes))
+    problems = []
+    for name in sources:
+        problems += verify_files(
+            lock, name, root, only_paths=only_paths if name == edition.source else None)
     if problems:
         raise BuildError(problems)
     lic = license_problems(lock, edition)
@@ -588,8 +638,9 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
     base = lock.source_dir(edition.source, root)
     excluded = src.excluded_fields()
     log(f"parsing {edition.source} @ {src.commit[:12]}")
-    tsv, ignored = parse_tsv.read(base / edition.tsv_path, excluded, edition=edition)
-    lowfat_files = [base / f.path for f in src.files if f.path.startswith(edition.lowfat_prefix)]
+    tsv, ignored = parse_tsv.read(base / edition.tsv_path, excluded, edition=edition,
+                                  ref_prefixes=ref_prefixes)
+    lowfat_files = [base / f.path for f in lowfat_entries]
     if edition.layout == "chapter":
         lf = parse_hebrew.parse(lowfat_files)
     else:
@@ -703,6 +754,19 @@ def add_arguments(p) -> None:
                            "(exit 2 on any difference)")
     mode.add_argument("--record", action="store_true",
                       help="build, then write the manifest to the committed location")
+    p.add_argument("--books", type=str, default=None,
+                   help="comma-separated USFM book codes for a subset build (e.g. RUT); "
+                        "cannot combine with --check or --record")
+
+
+def _books_from_args(text: str, edition: Edition) -> set[str]:
+    codes = [part.strip().upper() for part in text.split(",")]
+    if not codes or any(not code for code in codes):
+        raise cli.UsageError("--books needs one or more USFM book codes")
+    errors = _subset_book_errors(set(codes), edition)
+    if errors:
+        raise cli.UsageError("--books: " + "; ".join(errors))
+    return set(codes)
 
 
 def run(args) -> int:
@@ -711,13 +775,19 @@ def run(args) -> int:
     lock_path = (args.lock or root / "sources.lock.json").resolve()
     committed = args.manifest or lock_path.parent / edition.manifest
     quiet = (lambda *_: None) if args.check else print
+    book_set = None
+    if args.books is not None:
+        if args.check or args.record:
+            raise cli.UsageError("--books cannot be combined with --check or --record")
+        book_set = _books_from_args(args.books, edition)
     try:
         if args.check:
             with tempfile.TemporaryDirectory() as td:
-                man = build(lock_path, root, Path(td) / "build", edition=edition, log=quiet)
+                man = build(lock_path, root, Path(td) / "build", edition=edition,
+                            books=book_set, log=quiet)
         else:
             out = (args.out or root / edition.out).resolve()
-            man = build(lock_path, root, out, edition=edition, log=quiet)
+            man = build(lock_path, root, out, edition=edition, books=book_set, log=quiet)
     except BuildError as exc:
         for p in exc.problems:
             print(f"error: {p}", file=sys.stderr)

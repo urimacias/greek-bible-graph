@@ -25,12 +25,17 @@ class TsvError(ValueError):
 
 
 def read(path: Path, excluded: frozenset[str],
-         edition: Edition = SBLGNT) -> tuple[dict[str, dict], list[str]]:
+         edition: Edition = SBLGNT,
+         ref_prefixes: tuple[str, ...] | None = None) -> tuple[dict[str, dict], list[str]]:
     """Return ``(xml_id -> raw record, ignored upstream columns)``.
 
     A column neither used, unused-by-choice nor excluded-by-license is
     reported as ignored, so an upstream schema change surfaces in the
     manifest instead of vanishing.
+
+    ``ref_prefixes`` keeps only rows whose ``ref`` starts with one of them.
+    The header is still read in full, so missing-column and ignored-column
+    checks do not change when rows are skipped.
     """
     fields = tsv_fields_for(edition)
     for f in fields:
@@ -44,9 +49,12 @@ def read(path: Path, excluded: frozenset[str],
         if missing:
             raise TsvError(f"{path}: missing columns {missing}")
         ignored = sorted(set(header) - {"xml:id", *fields} - UNUSED - set(excluded))
+        ref_at = header.index("ref") if ref_prefixes is not None else None
         for lineno, row in enumerate(reader, start=2):
             if len(row) != len(header):
                 raise TsvError(f"{path}:{lineno}: {len(row)} fields, header has {len(header)}")
+            if ref_at is not None and not row[ref_at].startswith(ref_prefixes):
+                continue
             rec = dict(zip(header, row))
             xml_id = rec["xml:id"]
             if xml_id in records:
