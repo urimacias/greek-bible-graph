@@ -44,6 +44,7 @@ class SourceFile:
     path: str
     sha256: str
     bytes: int
+    url: str | None = None
 
 
 @dataclass(frozen=True)
@@ -113,7 +114,8 @@ def load_lock(path: Path) -> Lock:
             sources[name] = Source(
                 name=name, repo=s["repo"], raw_url=s["raw_url"], commit=s["commit"],
                 license=s["license"], attribution=s["attribution"],
-                files=tuple(SourceFile(f["path"], f["sha256"], int(f["bytes"]))
+                files=tuple(SourceFile(f["path"], f["sha256"], int(f["bytes"]),
+                                       url=f.get("url"))
                             for f in s["files"]),
                 components=tuple(Component(cn, tuple(c["fields"]), c["license"],
                                            c["attribution"])
@@ -125,6 +127,11 @@ def load_lock(path: Path) -> Lock:
     if not sources:
         raise LockError(f"{path}: no sources")
     return Lock(Path(path), sources)
+
+
+def file_url(src: Source, f: SourceFile, commit: str | None = None) -> str:
+    """Format the file's own URL template, or the source template if it has none."""
+    return (f.url or src.raw_url).format(commit=commit or src.commit, path=f.path)
 
 
 def sha256_file(path: Path) -> str:
@@ -172,7 +179,7 @@ def fetch(lock: Lock, root: Path, *, only: str | None = None,
             if offline:
                 problems.append(f"{target}: not cached (offline)")
                 continue
-            url = src.raw_url.format(commit=src.commit, path=f.path)
+            url = file_url(src, f)
             try:
                 resp = transport(url)
             except NetworkUnavailable as exc:
@@ -219,7 +226,7 @@ def update(lock_path: Path, name: str, root: Path, *, commit: str | None = None,
                         "a new snapshot, not with --update")
     new = commit or ls_remote_head(s["repo"])
     for f in s["files"]:
-        url = s["raw_url"].format(commit=new, path=f["path"])
+        url = (f.get("url") or s["raw_url"]).format(commit=new, path=f["path"])
         resp = transport(url)
         if resp.status != 200:
             raise LockError(f"{url}: HTTP {resp.status}")

@@ -12,13 +12,16 @@ FIXTURES = ROOT / "tests" / "fixtures"
 
 
 def make_lock(tmp_path: Path, content: bytes, *, license="CC-BY-4.0",
-              components=None) -> Path:
+              components=None, commit="abc123", url=None) -> Path:
+    file_entry = {"path": "data/a.tsv", "sha256": hashlib.sha256(content).hexdigest(),
+                  "bytes": len(content)}
+    if url is not None:
+        file_entry["url"] = url
     lock = {"sources": {"demo": {
-        "repo": "https://example.org/demo", "commit": "abc123",
+        "repo": "https://example.org/demo", "commit": commit,
         "raw_url": "https://example.org/{commit}/{path}",
         "license": license, "attribution": "Demo data",
-        "files": [{"path": "data/a.tsv", "sha256": hashlib.sha256(content).hexdigest(),
-                   "bytes": len(content)}],
+        "files": [file_entry],
         "components": components or {
             "core": {"fields": ["x"], "license": "CC-BY-4.0", "attribution": "core"},
             "closed": {"fields": ["secret"], "license": "LicenseRef-UsedWithPermission",
@@ -90,6 +93,98 @@ def test_malformed_lock_is_a_usage_error(tmp_path):
     p.write_text(json.dumps({"sources": {"x": {"repo": "r"}}}))
     with pytest.raises(sources.LockError):
         sources.load_lock(p)
+
+
+# --- per-file URL overrides ------------------------------------------------------
+
+def test_source_file_url_is_optional_and_load_lock_reads_it(tmp_path):
+    default_file = sources.SourceFile("data/a.tsv", "0" * 64, 1)
+    assert default_file.url is None
+
+    p = tmp_path / "sources.lock.json"
+    p.write_text(json.dumps({"sources": {"demo": {
+        "repo": "https://example.org/demo", "commit": "abc123",
+        "raw_url": "https://example.org/{commit}/{path}",
+        "license": "CC-BY-4.0", "attribution": "Demo data",
+        "files": [
+            {"path": "data/a.tsv", "sha256": "1" * 64, "bytes": 1},
+            {"path": "data/b.tsv", "sha256": "2" * 64, "bytes": 2,
+             "url": "https://mirror.example/{commit}/{path}"},
+        ],
+        "components": {"core": {"fields": ["x"], "license": "CC-BY-4.0",
+                                "attribution": "core"}},
+    }}}))
+    files = sources.load_lock(p).source("demo").files
+    assert files[0].url is None
+    assert files[1].url == "https://mirror.example/{commit}/{path}"
+
+
+def test_file_url_formats_source_url_or_per_file_url_and_explicit_commit(tmp_path):
+    default_lock = sources.load_lock(make_lock(tmp_path, b"x"))
+    default_src = default_lock.source("demo")
+    default_file = default_src.files[0]
+    assert sources.file_url(default_src, default_file) == \
+        "https://example.org/abc123/data/a.tsv"
+    assert sources.file_url(default_src, default_file, commit="def456") == \
+        "https://example.org/def456/data/a.tsv"
+
+    override_lock = sources.load_lock(make_lock(
+        tmp_path, b"x", url="https://mirror.example/{commit}/{path}"))
+    override_src = override_lock.source("demo")
+    override_file = override_src.files[0]
+    assert sources.file_url(override_src, override_file) == \
+        "https://mirror.example/abc123/data/a.tsv"
+    assert sources.file_url(override_src, override_file, commit="def456") == \
+        "https://mirror.example/def456/data/a.tsv"
+
+
+def test_fetch_uses_per_file_url_when_set(tmp_path):
+    body = b"mirrored\tdata\n"
+    lock = sources.load_lock(make_lock(
+        tmp_path, body, url="https://mirror.example/{commit}/{path}"))
+    t = CassetteTransport({"/mirror.example/abc123/data/a.tsv": Response(200, body)})
+    assert sources.fetch(lock, tmp_path, transport=t, log=lambda *_: None) == []
+    assert t.calls == ["https://mirror.example/abc123/data/a.tsv"]
+    cached = tmp_path / "cache" / "demo" / "abc123" / "data" / "a.tsv"
+    assert cached.read_bytes() == body
+
+
+def test_fetch_uses_source_url_when_file_url_is_none(tmp_path):
+    body = b"source\tdata\n"
+    lock = sources.load_lock(make_lock(tmp_path, body))
+    t = CassetteTransport({"/example.org/abc123/data/a.tsv": Response(200, body)})
+    assert sources.fetch(lock, tmp_path, transport=t, log=lambda *_: None) == []
+    assert t.calls == ["https://example.org/abc123/data/a.tsv"]
+
+
+def test_update_rewrites_per_file_url_commit_and_preserves_template(tmp_path):
+    old_commit = "old123"
+    new_commit = "new456"
+    template = "https://mirror.example/{commit}/{path}"
+    lock_path = make_lock(tmp_path, b"old bytes", commit=old_commit, url=template)
+    new_body = b"new upstream bytes\n"
+    calls = []
+
+    def transport(url):
+        calls.append(url)
+        if url == f"https://mirror.example/{new_commit}/data/a.tsv":
+            return Response(200, new_body)
+        return Response(404, b"")
+
+    sources.update(lock_path, "demo", tmp_path, commit=new_commit,
+                   transport=transport, log=lambda *_: None)
+
+    assert calls == [f"https://mirror.example/{new_commit}/data/a.tsv"]
+    assert old_commit not in " ".join(calls)
+
+    written = json.loads(lock_path.read_text(encoding="utf-8"))
+    demo = written["sources"]["demo"]
+    assert demo["commit"] == new_commit
+    assert demo["files"][0]["url"] == template
+    assert demo["files"][0]["sha256"] == hashlib.sha256(new_body).hexdigest()
+    assert demo["files"][0]["bytes"] == len(new_body)
+    assert (tmp_path / "cache" / "demo" / new_commit / "data" / "a.tsv").read_bytes() \
+        == new_body
 
 
 # --- the real lock and the checked-in fixture ------------------------------------
