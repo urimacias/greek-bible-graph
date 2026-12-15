@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import duckdb
 import pytest
 
 from conftest import FIXTURES, ROOT
-from gbg import bridge, db, editions, store
+from gbg import bridge, db, editions, queries, store
 
 PROXIMITY = FIXTURES / "hebrew" / "macula-hebrew" / store.PROXIMITY_PATH
 
@@ -193,3 +195,49 @@ def test_cross_language_proximity_aramaic_pair(fixture_db, hebrew_db_copy, tmp_p
     assert len(match) == 1
     assert match[0][4] == pytest.approx(0.33)
     assert match[0][5:] == ("data", "macula-hebrew")
+
+
+# --- Task 9.4: saved query and edition filtering --------------------------------
+
+def _run_cli(*args: str, otg: bool = False) -> subprocess.CompletedProcess:
+    if otg:
+        code = "import sys; from gbg.cli import otg_main; sys.exit(otg_main(sys.argv[1:]))"
+        cmd = [sys.executable, "-c", code, *args]
+    else:
+        cmd = [sys.executable, "-m", "gbg", *args]
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
+
+
+def test_bridge_saved_query_is_not_listed_for_corpus_databases(fixture_db, hebrew_fixture_db):
+    out = _run_cli("query", "--db", str(fixture_db), "--list")
+    assert out.returncode == 0
+    assert "lxx_equivalents" not in out.stdout
+
+    out = _run_cli("query", "--db", str(hebrew_fixture_db), "--list", otg=True)
+    assert out.returncode == 0
+    assert "lxx_equivalents" not in out.stdout
+
+
+def test_bridge_query_list_shows_only_bridge_queries(bridge_db):
+    out = _run_cli("query", "--db", str(bridge_db), "--list")
+    assert out.returncode == 0
+    assert "lxx_equivalents:" in out.stdout
+    assert "lemma_occurrences" not in out.stdout
+    listed = queries.load_all(ROOT, edition="bridge")
+    assert "lxx_equivalents" in listed
+    assert all(s.edition == "bridge" for s in listed.values())
+
+
+def test_lxx_equivalents_query_returns_citable_rows(bridge_db):
+    out = _run_cli("query", "--db", str(bridge_db), "lxx_equivalents",
+                   "--param", "lemma=אֱלֹהִים", "--json")
+    assert out.returncode == 0, out.stderr
+    env = json.loads(out.stdout)
+    assert env["edition"] == "bridge"
+    assert env["citable"] is True
+    assert {"hebrew_lemma", "greek_lemma"} <= set(env["citable_columns"])
+    assert env["rows"]
+    rows = [dict(zip(env["columns"], r)) for r in env["rows"]]
+    assert all(r["hebrew_lemma"] == "lemma:אֱלֹהִים" for r in rows)
+    assert any(r["greek_lemma"] == "lemma:θεός" and r["greek_strong"] == "2316"
+               and r["n"] == 3 for r in rows)

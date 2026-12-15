@@ -103,6 +103,9 @@ def load_all(root: Path, pgq: bool = False,
     if edition is None:
         return found
     ed_name = edition if isinstance(edition, str) else edition.name
+    if ed_name == "bridge":
+        # "any" queries assume token/verse/lemma tables the bridge does not have.
+        return {k: s for k, s in found.items() if s.edition == "bridge"}
     return {k: s for k, s in found.items() if s.edition in ("any", ed_name)}
 
 
@@ -112,7 +115,8 @@ def _edition_name(edition: Edition | None) -> str:
 
 def _require_edition(saved: Saved, edition: Edition | None) -> None:
     ed_name = _edition_name(edition)
-    if saved.edition not in ("any", ed_name):
+    allowed = ("bridge",) if ed_name == "bridge" else ("any", ed_name)
+    if saved.edition not in allowed:
         raise cli.UsageError(
             f"{saved.name}: query edition {saved.edition} does not match database edition {ed_name}")
 
@@ -126,7 +130,9 @@ def bind(saved: Saved, raw: dict[str, str], db: Path) -> dict:
     try:
         edition = dbmod.edition_of(con)
         _require_edition(saved, edition)
-        max_ord = con.execute("SELECT max(ord) FROM token").fetchone()[0]
+        max_ord = None
+        if any(p.type == "passage" for p in saved.params):
+            max_ord = con.execute("SELECT max(ord) FROM token").fetchone()[0]
         for p in saved.params:
             value = raw.get(p.name, p.default)
             if value is None and not p.optional:
