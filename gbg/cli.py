@@ -39,6 +39,8 @@ COMMANDS: list[tuple[str, str, str]] = [
     ("query", "gbg.queries", "run a saved query from queries/"),
     ("eval", "gbg.evals", "check the NL eval goldens, or score a set of answers"),
     ("analysis", "gbg.analysis", "check or render a thematic analysis (classified passages)"),
+    ("bridge", "gbg.bridge",
+     "build the cross-testament bridge database from built NT and OT graphs"),
 ]
 
 
