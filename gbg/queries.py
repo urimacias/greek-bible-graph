@@ -34,11 +34,10 @@ holds each to the same rows as its SQL original.
 from __future__ import annotations
 
 import re
-import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import cli, db as dbmod, english, ids, refs
+from . import cli, db as dbmod, english, hebrew, ids, refs
 from .editions import SBLGNT, Edition
 from .greek import nfc
 from .resolve import resolve
@@ -194,9 +193,8 @@ def bind(saved: Saved, raw: dict[str, str], db: Path) -> dict:
 
 def _lemma(v: str, edition: Edition | None = None) -> str:
     raw = v[len("lemma:"):] if v.startswith("lemma:") else v
-    # hebrew.py is Phase 2; NFC is the WLC identity form until then.
     if edition is not None and edition.name == "wlc":
-        return unicodedata.normalize("NFC", raw)
+        return hebrew.nfc(raw)
     return nfc(raw)
 
 

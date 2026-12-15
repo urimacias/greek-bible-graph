@@ -38,7 +38,7 @@ from pathlib import Path
 
 import duckdb
 
-from . import (books, cli, english, graphdef, greek, licenses, manifest, parse_lowfat,
+from . import (books, cli, english, graphdef, greek, hebrew, licenses, manifest, parse_lowfat,
                parse_topics, parse_tsv, rows)
 from .editions import SBLGNT, Edition
 from .sources import Lock, load_lock, verify_files
@@ -462,8 +462,12 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
         staging = tmp / "staging"
         staging.mkdir()
         con = duckdb.connect(str(tmp / edition.db))
-        con.execute(greek.SQL_KEY_MACRO)
-        con.execute(greek.SQL_NFC_MACRO)
+        if edition.normalizer == "hebrew":
+            con.execute(hebrew.SQL_KEY_MACRO)
+            con.execute(hebrew.SQL_NFC_MACRO)
+        else:
+            con.execute(greek.SQL_KEY_MACRO)
+            con.execute(greek.SQL_NFC_MACRO)
         for t in graphdef.TABLES:
             con.execute(graphdef.ddl(t))
         log("loading")
