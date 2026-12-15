@@ -233,6 +233,35 @@ def test_fixture_components_match_the_real_lock():
     assert fix["commit"] == real["commit"]
 
 
+def test_hebrew_fixture_matches_its_lock():
+    lock = sources.load_lock(FIXTURES / "hebrew" / "fixture.lock.json")
+    assert sources.verify_files(lock, "macula-hebrew", ROOT) == []
+    assert sources.verify_files(lock, "naves", ROOT) == []
+    assert sources.verify_files(lock, "openbible-topics", ROOT) == []
+
+
+def test_hebrew_fixture_carries_no_sdbh_data():
+    sdbh_attrs = (' sdbh="', ' lexdomain="', ' coredomain="', ' contextualdomain="')
+    sdbh_fields = {"sdbh", "lexdomain", "coredomain", "contextualdomain"}
+    for p in (FIXTURES / "hebrew" / "macula-hebrew").rglob("*"):
+        if not p.is_file():
+            continue
+        text = p.read_text(encoding="utf-8")
+        if p.suffix == ".xml":
+            for attr in sdbh_attrs:
+                assert attr not in text, (p, attr)
+        elif p.suffix == ".tsv":
+            header = text.split("\n", 1)[0].split("\t")
+            assert sdbh_fields.isdisjoint(header), p
+
+
+def test_hebrew_fixture_components_match_the_real_lock():
+    real = json.loads((ROOT / "sources.lock.json").read_text())["sources"]["macula-hebrew"]
+    fix = json.loads((FIXTURES / "hebrew" / "fixture.lock.json").read_text())["sources"]["macula-hebrew"]
+    assert fix["components"] == real["components"]
+    assert fix["commit"] == real["commit"]
+
+
 def test_every_attribution_appears_in_notice():
     notice = (ROOT / "NOTICE.md").read_text(encoding="utf-8")
     lock = sources.load_lock(ROOT / "sources.lock.json")

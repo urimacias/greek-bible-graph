@@ -1,0 +1,514 @@
+xml:id	ref	class	text	transliteration	after	strongnumberx	stronglemma	sensenumber	greek	greekstrong	gloss	english	mandarin	stem	morph	lang	lemma	pos	person	gender	number	state	type	extends	frame	subjref	participantref
+o080010010011	RUT 1:1!1	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010010012	RUT 1:1!1	verb	יְהִ֗י	yəhiy	 	1961	הָיָה		ἐγένετο	1096	it.was	happened	他是	qal	Vqw3ms	H	הָיָה	verb	third	masculine	singular		wayyiqtol				
+o080010010021	RUT 1:1!2	prep	בִּ	bi		0871a	בְּ		ἐν	1722	in	in	在		R	H	בְּ	preposition									
+o080010010022	RUT 1:1!2	noun	ימֵי֙	ymê	 	3117	יוֹם	1			the.days	days	日子		Ncmpc	H	יוֹם	noun		masculine	plural	construct	common				
+o080010010031	RUT 1:1!3	verb	שְׁפֹ֣ט	šəp̄ōṭ	 	8199	שָׁפַט	5	κρίνειν	2919	of.the.judging	ruled	统治	qal	Vqc	H	שָׁפַט	verb					infinitive construct		A0:080010010042;		
+o080010010041	RUT 1:1!4	art	הַ	ha		1886a	הַ		τοὺς	3588	of	the			Td	H	הַ	particle					definite article				
+o080010010042	RUT 1:1!4	verb	שֹּׁפְטִ֔ים	ššōp̄əṭiym	 	8199	שָׁפַט	1	κριτὰς	2923	the.judges	judges	士师	qal	Vqrmpa	H	שָׁפַט	verb		masculine	plural	absolute	participle active				
+o080010010051	RUT 1:1!5	cj	וַ	wa		2050b	וְ		καὶ	2532	and	that			C	H	וְ	conjunction									
+o080010010052	RUT 1:1!5	verb	יְהִ֥י	yəhiy	 	1961	הָיָה		ἐγένετο	1096	it.was	there was	发生	qal	Vqw3ms	H	הָיָה	verb	third	masculine	singular		wayyiqtol		A0:080010010061;		
+o080010010061	RUT 1:1!6	noun	רָעָ֖ב	rāʿāḇ	 	7458	רָעָב	1	λιμὸς	3042	a.famine	famine	饥荒		Ncmsa	H	רָעָב	noun		masculine	singular	absolute	common				
+o080010010071	RUT 1:1!7	prep	בָּ	bā		0871a	בְּ		ἐν	1722	in	in	中		Rd	H	בְּ	preposition									
+o080010010071ה	RUT 1:1!7	art		–		1886a	הַ				the	the			Td	H	הַ	particle					definite article				
+o080010010072	RUT 1:1!7	noun	אָ֑רֶץ	ʾāreṣ	 	0776	אֶרֶץ	1	γῇ	1093	land	land	国		Ncbsa	H	אֶרֶץ	noun		both	singular	absolute	common				
+o080010010081	RUT 1:1!8	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010010082	RUT 1:1!8	verb	יֵּ֨לֶךְ	yyēleḵ	 	1980	הלך	1	ἐπορεύθη	4198	he.went	went	去	qal	Vqw3ms	H	הלך	verb	third	masculine	singular		wayyiqtol		A0:080010010091;080010010162;080010010181;		
+o080010010091	RUT 1:1!9	noun	אִ֜ישׁ	ʾiyš	 	0376	אִישׁ	1	ἀνὴρ	435	a.man	man	人		Ncmsa	H	אִישׁ	noun		masculine	singular	absolute	common				
+o080010010101	RUT 1:1!10	prep	מִ	mi		4480	מִן		ἀπὸ	575	from	of	从		R	H	מִן	preposition									
+o080010010102	RUT 1:1!10	noun	בֵּ֧ית		 	1035	בֵּית לֶחֶם		βαιθλεεμ	965	Bethlehem				Np	H	בֵּית לֶחֶם	noun					proper				
+o080010010111	RUT 1:1!11	noun	לֶ֣חֶם		 	1035	בֵּית לֶחֶם		βαιθλεεμ	965	Bethlehem				Np	H	בֵּית לֶחֶם	noun					proper				
+o080010010121	RUT 1:1!12	noun	יְהוּדָ֗ה	yəhûḏāh	 	3063	יְהוּדָה		ιουδα	2448	Judah	Judah	犹大		Np	H	יְהוּדָה	noun					proper				
+o080010010131	RUT 1:1!13	prep	לָ	lā		3807a	לְ		τοῦ	3588	to	to			R	H	לְ	preposition									
+o080010010132	RUT 1:1!13	verb	גוּר֙	ḡûr	 	1481	גּוּר	1	παροικῆσαι	3939	sojourn	sojourn	寄居	qal	Vqc	H	גּוּר	verb					infinitive construct		A0:080010010091;080010010162;080010010181;	080010010091 080010010162 080010010181	
+o080010010141	RUT 1:1!14	prep	בִּ	bi		0871a	בְּ		ἐν	1722	in	in	往		R	H	בְּ	preposition									
+o080010010142	RUT 1:1!14	noun	שְׂדֵ֣י	śəḏēy	 	7704	שָׂדֶה	3	ἀγρῷ	68	the.region(s)	country	地		Ncmpc	H	שָׂדֶה	noun		masculine	plural	construct	common				
+o080010010151	RUT 1:1!15	noun	מוֹאָ֔ב	môʾāḇ	 	4124	מוֹאָב		μωαβ		of.Moab	Moab	摩押		Np	H	מוֹאָב	noun					proper				
+o080010010161	RUT 1:1!16	pron	ה֥וּא	hûʾ	 	1931	הוּא		αὐτὸς	846	he	he	他		Pp3ms	H	הוּא	pronoun	third	masculine	singular		personal				080010010091
+o080010010171	RUT 1:1!17	cj	וְ	wə		2050b	וְ		καὶ	2532	and	and	和		C	H	וְ	conjunction									
+o080010010172	RUT 1:1!17	noun	אִשְׁתּ֖			0802	אִשָּׁה	1	γυνὴ	1135	wife	wife	妻子		Ncfsc	H	אִשָּׁה	noun		feminine	singular	construct	common				
+o080010010173	RUT 1:1!17	pron	וֹ		 	2050c	הוּא		αὐτοῦ	846	his	his	他		Sp3ms	H	הוּא	suffix	third	masculine	singular		pronominal				080010010091
+o080010010181	RUT 1:1!18	cj	וּ	û		2050b	וְ		καὶ	2532	and	and	和		C	H	וְ	conjunction									
+o080010010182	RUT 1:1!18	num	שְׁנֵ֥י	šənēy	 	8147	שְׁנַיִם				the.two	two	两		Acmdc	H	שְׁנַיִם	adjective		masculine	dual	construct	cardinal number				
+o080010010191	RUT 1:1!19	noun	בָנָֽי			1121	בֵּן	1	υἱοὶ	5207	sons	sons	儿子		Ncmpc	H	בֵּן	noun		masculine	plural	construct	common				
+o080010010192	RUT 1:1!19	pron	ו		׃	2050c	הוּא		αὐτοῦ	846	his	his	他		Sp3ms	H	הוּא	suffix	third	masculine	singular		pronominal				080010010091
+o080010020011	RUT 1:2!1	cj	וְ	wə		2050b	וְ		καὶ	2532	and	now			C	H	וְ	conjunction									
+o080010020012	RUT 1:2!1	noun	שֵׁ֣ם	šēm	 	8034	שֵׁם	1	ὄνομα	3686	the.name	name	名叫		Ncmsc	H	שֵׁם	noun		masculine	singular	construct	common				
+o080010020021	RUT 1:2!2	art	הָ	hā		1886a	הַ		τῷ	3588	of	the	这		Td	H	הַ	particle					definite article				
+o080010020022	RUT 1:2!2	noun	אִ֣ישׁ	ʾiyš	 	0376	אִישׁ	1	ἀνδρὶ	435	the.man	man	人		Ncmsa	H	אִישׁ	noun		masculine	singular	absolute	common				
+o080010020031	RUT 1:2!3	noun	אֱֽלִימֶ֡לֶךְ	ʾĕlîmeleḵ	 	0458	אֱלִימֶלֶךְ		αβιμελεξ		[was].Elimelech	Elimelech	以利米勒		Np	H	אֱלִימֶלֶךְ	noun					proper				
+o080010020041	RUT 1:2!4	cj	וְ	wə		2050b	וְ		καὶ	2532	and	and	和		C	H	וְ	conjunction									
+o080010020042	RUT 1:2!4	noun	שֵׁם֩	šēm	 	8034	שֵׁם	1	ὄνομα	3686	the.name	name	名叫		Ncmsc	H	שֵׁם	noun		masculine	singular	construct	common				
+o080010020051	RUT 1:2!5	noun	אִשְׁתּ֨			0802	אִשָּׁה	1	γυναικὶ	1135	his.wife	wife	妻子		Ncfsc	H	אִשָּׁה	noun		feminine	singular	construct	common				
+o080010020052	RUT 1:2!5	pron	וֹ		 	2050c	הוּא		αὐτοῦ	846	his	his	他		Sp3ms	H	הוּא	suffix	third	masculine	singular		pronominal				080010020022
+o080010020061	RUT 1:2!6	noun	נָעֳמִ֜י	nāʿŏmiy	 	5281	נׇעֳמִי		νωεμιν		[was].Naomi	Naomi	拿俄米		Np	H	נׇעֳמִי	noun					proper				
+o080010020071	RUT 1:2!7	cj	וְ	wə		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010020072	RUT 1:2!7	noun	שֵׁ֥ם	šēm	 	8034	שֵׁם	1	ὄνομα	3686	the.name	names	名叫		Ncmsc	H	שֵׁם	noun		masculine	singular	construct	common				
+o080010020081	RUT 1:2!8	num	שְׁנֵֽי	šənēy-	־	8147	שְׁנַיִם		δυσὶν	1417	of.the.two	two	两		Acmdc	H	שְׁנַיִם	adjective		masculine	dual	construct	cardinal number				
+o080010020091	RUT 1:2!9	noun	בָנָ֣י			1121	בֵּן	1	υἱοῖς	5207	sons	sons	儿子		Ncmpc	H	בֵּן	noun		masculine	plural	construct	common				
+o080010020092	RUT 1:2!9	pron	ו		׀	2050c	הוּא		αὐτοῦ	846	his	his	他		Sp3ms	H	הוּא	suffix	third	masculine	singular		pronominal				080010020022
+o080010020101	RUT 1:2!10	noun	מַחְל֤וֹן	maḥlôn	 	4248	מַחְלוֹן		μααλων		[was].Mahlon	Mahlon	玛伦		Np	H	מַחְלוֹן	noun					proper				
+o080010020111	RUT 1:2!11	cj	וְ	wə		2050b	וְ		καὶ	2532	and	and	和		C	H	וְ	conjunction									
+o080010020112	RUT 1:2!11	noun	כִלְיוֹן֙	ḵilyôn	 	3630	כִּלְיוֹן		ξελαιων		Kilion	Chilion	基连		Np	H	כִּלְיוֹן	noun					proper				
+o080010020121	RUT 1:2!12	noun	אֶפְרָתִ֔ים	ʾep̄rāṯiym	 	0673	אֶפְרָתִי		εφραθαῖοι		Ephrathites	Ephrathites	以法他人		Ngmpa	H	אֶפְרָתִי	noun		masculine	plural	absolute	gentilic				
+o080010020131	RUT 1:2!13	prep	מִ	mi		4480	מִן		ἐκ	1537	from	from			R	H	מִן	preposition									
+o080010020132	RUT 1:2!13	noun	בֵּ֥ית		 	1035	בֵּית לֶחֶם		βαιθλεεμ	965	Bethlehem				Np	H	בֵּית לֶחֶם	noun					proper				
+o080010020141	RUT 1:2!14	noun	לֶ֖חֶם		 	1035	בֵּית לֶחֶם		βαιθλεεμ	965	Bethlehem				Np	H	בֵּית לֶחֶם	noun					proper				
+o080010020151	RUT 1:2!15	noun	יְהוּדָ֑ה	yəhûḏāh	 	3063	יְהוּדָה		ιουδα	2448	Judah	Judah	犹大		Np	H	יְהוּדָה	noun					proper				
+o080010020161	RUT 1:2!16	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010020162	RUT 1:2!16	verb	יָּבֹ֥אוּ	yyāḇōʾû	 	0935	בּוֹא	1	ἤλθοσαν	2064	they.came	went	到	qal	Vqw3mp	H	בּוֹא	verb	third	masculine	plural		wayyiqtol		A0:080010020022;080010020051;080010020091;	080010020022 080010020051 080010020091	
+o080010020171	RUT 1:2!17	noun	שְׂדֵי	śəḏê-	־	7704	שָׂדֶה	3	ἀγρὸν	68	the.region(s)	country	地		Ncmpc	H	שָׂדֶה	noun		masculine	plural	construct	common				
+o080010020181	RUT 1:2!18	noun	מוֹאָ֖ב	môʾāḇ	 	4124	מוֹאָב		μωαβ		of.Moab	Moab	摩押		Np	H	מוֹאָב	noun					proper				
+o080010020191	RUT 1:2!19	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010020192	RUT 1:2!19	verb	יִּֽהְיוּ	yyihəyû-	־	1961	הָיָה		ἦσαν	2258	they.were	remained	住	qal	Vqw3mp	H	הָיָה	verb	third	masculine	plural		wayyiqtol		A0:080010020022;080010020051;080010020091;	080010020022 080010020051 080010020091	
+o080010020201	RUT 1:2!20	adv	שָֽׁם	šām:	׃	8033	שָׁם		ἐκεῖ	1563	there	there	那里		D	H	שָׁם	adverb									
+o080010030011	RUT 1:3!1	cj	וַ	wa		2050b	וְ		καὶ	2532	and	now	在		C	H	וְ	conjunction									
+o080010030012	RUT 1:3!1	verb	יָּ֥מָת	yyāmāṯ	 	4191	מוּת	1	ἀπέθανεν	599	he.died	died	死	qal	Vqw3ms	H	מוּת	verb	third	masculine	singular		wayyiqtol		A0:080010030021;		
+o080010030021	RUT 1:3!2	noun	אֱלִימֶ֖לֶךְ	ʾĕlîmeleḵ	 	0458	אֱלִימֶלֶךְ		αβιμελεξ		Elimelech	Elimelech	以利米勒		Np	H	אֱלִימֶלֶךְ	noun					proper				
+o080010030031	RUT 1:3!3	noun	אִ֣ישׁ	ʾiyš	 	0376	אִישׁ	3	ἀνὴρ	435	the.husband	husband	丈夫		Ncmsc	H	אִישׁ	noun		masculine	singular	construct	common				
+o080010030041	RUT 1:3!4	noun	נָעֳמִ֑י	nāʿŏmiy	 	5281	נׇעֳמִי		νωεμιν		of.Naomi	Naomi’s	拿俄米		Np	H	נׇעֳמִי	noun					proper				
+o080010030051	RUT 1:3!5	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010030052	RUT 1:3!5	verb	תִּשָּׁאֵ֥ר	tiššāʾēr	 	7604	שָׁאַר	1	κατελείφθη	2641	she.was.left	left	剩下	niphal	VNw3fs	H	שָׁאַר	verb	third	feminine	singular		wayyiqtol		A1:080010030061;080010030081;		
+o080010030061	RUT 1:3!6	pron	הִ֖יא	hiyʾ	 	1931a	הִיא		αὐτὴ	846	she	she	她		Pp3fs	H	הִיא	pronoun	third	feminine	singular		personal				080010030041
+o080010030071	RUT 1:3!7	cj	וּ	û		2050b	וְ		καὶ	2532	and	and	和		C	H	וְ	conjunction									
+o080010030072	RUT 1:3!7	num	שְׁנֵ֥י	šənēy	 	8147	שְׁנַיִם		δύο	1417	the.two	two	两		Acmdc	H	שְׁנַיִם	adjective		masculine	dual	construct	cardinal number				
+o080010030081	RUT 1:3!8	noun	בָנֶֽי			1121	בֵּן	1	υἱοὶ	5207	sons	sons	儿子		Ncmpc	H	בֵּן	noun		masculine	plural	construct	common				080010030081
+o080010030082	RUT 1:3!8	pron	הָ		׃	1886d	הוּא		αὐτῆς	846	her	her	她		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010030041
+o080010040011	RUT 1:4!1	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010040012	RUT 1:4!1	verb	יִּשְׂא֣וּ	yyiśʾû	 	5375	נָשָׂא	4	ἐλάβοσαν		they.took	took	娶	qal	Vqw3mp	H	נָשָׂא	verb	third	masculine	plural		wayyiqtol		A0:080010030081; A1:080010040031;	080010030081	
+o080010040021	RUT 1:4!2	prep	לָ			3807a	לְ				for	for	为		R	H	לְ	preposition									
+o080010040022	RUT 1:4!2	pron	הֶ֗ם		 	3963a	הוּא		ἑαυτοῖς	1438	themselves	these	各自		Sp3mp	H	הוּא	suffix	third	masculine	plural		pronominal				080010030081
+o080010040031	RUT 1:4!3	noun	נָשִׁים֙	nāšîm	 	0802	אִשָּׁה	2	γυναῖκας	1135	wives	wives	女子		Ncfpa	H	אִשָּׁה	noun		feminine	plural	absolute	common				
+o080010040041	RUT 1:4!4	noun	מֹֽאֲבִיּ֔וֹת	mōʾăḇiyyôṯ	 	4125	מוֹאָבִי		μωαβίτιδας		Moabites	Moabite	摩押		Ngfpa	H	מוֹאָבִי	noun		feminine	plural	absolute	gentilic				
+o080010040051	RUT 1:4!5	noun	שֵׁ֤ם	šēm	 	8034	שֵׁם	1	ὄνομα	3686	the.name	name	名叫		Ncmsc	H	שֵׁם	noun		masculine	singular	construct	common				
+o080010040061	RUT 1:4!6	art	הָֽ	hā		1886a	הַ		τῇ	3588	of	the			Td	H	הַ	particle					definite article				
+o080010040062	RUT 1:4!6	num	אַחַת֙	ʾaḥaṯ	 	0259	אֶחָד		μιᾷ	3391	the.one	one	一		Acfsa	H	אֶחָד	adjective		feminine	singular	absolute	cardinal number				
+o080010040071	RUT 1:4!7	noun	עָרְפָּ֔ה	ʿorpāh	 	6204	עׇרְפָּה		ορφα		[was].Orpah	Orpah	俄珥巴		Np	H	עׇרְפָּה	noun					proper				
+o080010040081	RUT 1:4!8	cj	וְ	wə		2050b	וְ		καὶ	2532	and	and	和		C	H	וְ	conjunction									
+o080010040082	RUT 1:4!8	noun	שֵׁ֥ם	šēm	 	8034	שֵׁם	1	ὄνομα	3686	the.name	name	名叫		Ncmsc	H	שֵׁם	noun		masculine	singular	construct	common				
+o080010040091	RUT 1:4!9	art	הַ	ha		1886a	הַ		τῇ	3588	of	the			Td	H	הַ	particle					definite article				
+o080010040092	RUT 1:4!9	num	שֵּׁנִ֖ית	ššēniyṯ	 	8145	שֵׁנִי		δευτέρᾳ	1208	the.second	other	另一		Aofsa	H	שֵׁנִי	adjective		feminine	singular	absolute	ordinal number				
+o080010040101	RUT 1:4!10	noun	ר֑וּת	rûṯ	 	7327	רוּת		ρουθ		[was].Ruth	Ruth	路得		Np	H	רוּת	noun					proper				
+o080010040111	RUT 1:4!11	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010040112	RUT 1:4!11	verb	יֵּ֥שְׁבוּ	yyēšəḇû	 	3427	יָשַׁב	1	κατῴκησαν	2730	they.dwelt	lived	住	qal	Vqw3mp	H	יָשַׁב	verb	third	masculine	plural		wayyiqtol		A0:080010030081;	080010030081	
+o080010040121	RUT 1:4!12	adv	שָׁ֖ם	šām	 	8033	שָׁם		ἐκεῖ	1563	there	there	那里		D	H	שָׁם	adverb									
+o080010040131	RUT 1:4!13	prep	כְּ	kə		3509a	כְּ		ὡς	5613	about	about	约		R	H	כְּ	preposition									
+o080010040132	RUT 1:4!13	num	עֶ֥שֶׂר	ʿeśer	 	6235	עֶשֶׂר		δέκα	1176	ten	ten	十		Acfsa	H	עֶשֶׂר	adjective		feminine	singular	absolute	cardinal number				
+o080010040141	RUT 1:4!14	noun	שָׁנִֽים	šāniym:	׃	8141	שָׁנָה	1	ἔτη	2094	years	years	年		Ncfpa	H	שָׁנָה	noun		feminine	plural	absolute	common				
+o080010050011	RUT 1:5!1	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010050012	RUT 1:5!1	verb	יָּמ֥וּתוּ	yyāmûṯû	 	4191	מוּת	1	ἀπέθανον	599	they.died	died	死	qal	Vqw3mp	H	מוּת	verb	third	masculine	plural		wayyiqtol		A0:080010050032;		
+o080010050021	RUT 1:5!2	cj	גַם	ḡam-	־	1571	גַּם		καίγε		also	also	也		D	H	גַּם	adverb									
+o080010050031	RUT 1:5!3	num	שְׁנֵי			8147	שְׁנַיִם				both	both	二		Acmdc	H	שְׁנַיִם	adjective		masculine	dual	construct	cardinal number				
+o080010050032	RUT 1:5!3	pron	הֶ֖ם		 	3963a	הוּא		ἀμφότεροι	297	of.them	them	他们		Sp3mp	H	הוּא	suffix	third	masculine	plural		pronominal				080010030081
+o080010050041	RUT 1:5!4	noun	מַחְל֣וֹן	maḥlôn	 	4248	מַחְלוֹן		μααλων		Mahlon	Mahlon	玛伦		Np	H	מַחְלוֹן	noun					proper				
+o080010050051	RUT 1:5!5	cj	וְ	wə		2050b	וְ		καὶ	2532	and	and	和		C	H	וְ	conjunction									
+o080010050052	RUT 1:5!5	noun	כִלְי֑וֹן	ḵilyôn	 	3630	כִּלְיוֹן		ξελαιων		Kilion	Chilion	基连		Np	H	כִּלְיוֹן	noun					proper				
+o080010050061	RUT 1:5!6	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010050062	RUT 1:5!6	verb	תִּשָּׁאֵר֙	tiššāʾēr	 	7604	שָׁאַר	1	κατελείφθη	2641	she.was.left	left	剩下	niphal	VNw3fs	H	שָׁאַר	verb	third	feminine	singular		wayyiqtol		A1:080010050072;		
+o080010050071	RUT 1:5!7	art	הָֽ	hā		1886a	הַ		ἡ	3588	the	the	那		Td	H	הַ	particle					definite article				
+o080010050072	RUT 1:5!7	noun	אִשָּׁ֔ה	ʾiššāh	 	0802	אִשָּׁה	2	γυνὴ	1135	woman	woman	妇人		Ncfsa	H	אִשָּׁה	noun		feminine	singular	absolute	common				
+o080010050081	RUT 1:5!8	prep	מִ	mi		4480	מִן		ἀπὸ	575	from	without	没有		R	H	מִן	preposition									
+o080010050082	RUT 1:5!8	num	שְּׁנֵ֥י	ššənēy	 	8147	שְׁנַיִם		δύο	1417	both	two	两		Acmdc	H	שְׁנַיִם	adjective		masculine	dual	construct	cardinal number				
+o080010050091	RUT 1:5!9	noun	יְלָדֶ֖י			3206	יֶלֶד	1	υἱῶν	5207	children	sons	儿子		Ncmpc	H	יֶלֶד	noun		masculine	plural	construct	common				
+o080010050092	RUT 1:5!9	pron	הָ		 	1886d	הוּא		αὐτῆς	846	her	her	她		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010050072
+o080010050101	RUT 1:5!10	cj	וּ	û		2050b	וְ		ἀπὸ	575	and	and	且~也		C	H	וְ	conjunction									
+o080010050102	RUT 1:5!10	prep	מֵ	mē		4480	מִן		τοῦ	3588	from	without	没有		R	H	מִן	preposition									
+o080010050103	RUT 1:5!10	noun	אִישָֽׁ			0376	אִישׁ	3	ἀνδρὸς	435	husband	husband	丈夫		Ncmsc	H	אִישׁ	noun		masculine	singular	construct	common				
+o080010050104	RUT 1:5!10	pron	הּ		׃	1886d	הוּא		αὐτῆς	846	her	her	她		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010050072
+o080010060011	RUT 1:6!1	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and	就		C	H	וְ	conjunction									
+o080010060012	RUT 1:6!1	verb	תָּ֤קָם	tāqām	 	6965	קוּם	3	ἀνέστη	450	she.arose	arose	起身	qal	Vqw3fs	H	קוּם	verb	third	feminine	singular		wayyiqtol		A0:080010060021;080010060032;		
+o080010060021	RUT 1:6!2	pron	הִיא֙	hîʾ	 	1931a	הִיא		αὐτὴ	846	she	she	她		Pp3fs	H	הִיא	pronoun	third	feminine	singular		personal				080010050072
+o080010060031	RUT 1:6!3	cj	וְ	wə		2050b	וְ				and	and	和		C	H	וְ	conjunction									
+o080010060032	RUT 1:6!3	noun	כַלֹּתֶ֔י			3618	כַּלָּה	1	νύμφαι		daughters-in-law	daughters-in-law	媳妇		Ncfpc	H	כַּלָּה	noun		feminine	plural	construct	common				
+o080010060033	RUT 1:6!3	pron	הָ		 	1886d	הוּא		αὐτῆς	846	her	her	她		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010050072
+o080010060041	RUT 1:6!4	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010060042	RUT 1:6!4	verb	תָּ֖שָׁב	tāšāḇ	 	7725	שׁוּב	1	ἀπέστρεψαν	654	she.returned	return	回来	qal	Vqw3fs	H	שׁוּב	verb	third	feminine	singular		wayyiqtol		A0:080010050072;	080010050072	
+o080010060051	RUT 1:6!5	prep	מִ	mi		4480	מִן		ἐχ	1537	from	from	从		R	H	מִן	preposition									
+o080010060052	RUT 1:6!5	noun	שְּׂדֵ֣י	śśəḏēy	 	7704	שָׂדֶה	3	ἀγροῦ	68	the.region(s)	country	地		Ncmpc	H	שָׂדֶה	noun		masculine	plural	construct	common				
+o080010060061	RUT 1:6!6	noun	מוֹאָ֑ב	môʾāḇ	 	4124	מוֹאָב		μωαβ		of.Moab	Moab	摩押		Np	H	מוֹאָב	noun					proper				
+o080010060071	RUT 1:6!7	cj	כִּ֤י	kiy	 	3588	כִּי		ὅτι	3754	(dm)	for	因为		C	H	כִּי	conjunction									
+o080010060081	RUT 1:6!8	verb	שָֽׁמְעָה֙	šāməʿāh	 	8085	שָׁמַע	1	ἤκουσαν	191	she.had.heard	heard	听说	qal	Vqp3fs	H	שָׁמַע	verb	third	feminine	singular		qatal		A0:080010050072; A1:080010060121;	080010050072	
+o080010060091	RUT 1:6!9	prep	בִּ	bi		0871a	בְּ		ἐν	1722	in	in	在		R	H	בְּ	preposition									
+o080010060092	RUT 1:6!9	noun	שְׂדֵ֣ה	śəḏēh	 	7704	שָׂדֶה	3	ἀγρῷ	68	the.region	country	地		Ncmsc	H	שָׂדֶה	noun		masculine	singular	construct	common				
+o080010060101	RUT 1:6!10	noun	מוֹאָ֔ב	môʾāḇ	 	4124	מוֹאָב		μωαβ		of.Moab	Moab	摩押		Np	H	מוֹאָב	noun					proper				
+o080010060111	RUT 1:6!11	cj	כִּֽי	kiy-	־	3588	כִּי		ὅτι	3754	(dm).that	that	即		C	H	כִּי	conjunction									
+o080010060121	RUT 1:6!12	verb	פָקַ֤ד	p̄āqaḏ	 	6485	פָּקַד	4	ἐπέσκεπται		he.had.visited	visited	眷顾	qal	Vqp3ms	H	פָּקַד	verb	third	masculine	singular		qatal		A0:080010060131; A1:080010060151;		
+o080010060131	RUT 1:6!13	noun	יְהוָה֙	yhwh	 	3068	יהוה		κύριος	2962	Yahweh	LORD	耶和华		Np	H	יהוה	noun					proper				
+o080010060141	RUT 1:6!14	om	אֶת	ʾeṯ-	־	0853	אֵת				(et)				To	H	אֵת	particle					direct object marker				
+o080010060151	RUT 1:6!15	noun	עַמּ֔			5971	עַם	1	λαὸν	2992	people	people	子民		Ncmsc	H	עַם	noun		masculine	singular	construct	common				
+o080010060152	RUT 1:6!15	pron	וֹ		 	2050c	הוּא		αὐτοῦ	846	his	his	他		Sp3ms	H	הוּא	suffix	third	masculine	singular		pronominal				080010060131
+o080010060161	RUT 1:6!16	prep	לָ	lā		3807a	לְ				by	by			R	H	לְ	preposition									
+o080010060162	RUT 1:6!16	verb	תֵ֥ת	ṯēṯ	 	5414	נָתַן	1	δοῦναι	1325	giving	providing	赐	qal	Vqc	H	נָתַן	verb					infinitive construct		A0:080010060131; A1:080010060181;	080010060131	
+o080010060171	RUT 1:6!17	prep	לָ			3807a	לְ				to	to	给		R	H	לְ	preposition									
+o080010060172	RUT 1:6!17	pron	הֶ֖ם		 	3963a	הוּא		αὐτοῖς	846	them	them	他们		Sp3mp	H	הוּא	suffix	third	masculine	plural		pronominal				080010060151
+o080010060181	RUT 1:6!18	noun	לָֽחֶם	lāḥem:	׃	3899	לֶחֶם	1	ἄρτους	740	food	food	粮食		Ncbsa	H	לֶחֶם	noun		both	singular	absolute	common				
+o080010070011	RUT 1:7!1	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and	就		C	H	וְ	conjunction									
+o080010070012	RUT 1:7!1	verb	תֵּצֵ֗א	tēṣēʾ	 	3318	יָצָא	1	ἐχῆλθεν	1831	she.went.out	set out	离开	qal	Vqw3fs	H	יָצָא	verb	third	feminine	singular		wayyiqtol		A0:080010050072;	080010050072	
+o080010070021	RUT 1:7!2	prep	מִן	min-	־	4480	מִן		ἐκ	1537	from	from	从		R	H	מִן	preposition									
+o080010070031	RUT 1:7!3	art	הַ	ha		1886a	הַ		τοῦ	3588	the	the			Td	H	הַ	particle					definite article				
+o080010070032	RUT 1:7!3	noun	מָּקוֹם֙	mmāqôm	 	4725	מָקוֹם	1	τόπου	5117	place	place	地方		Ncmsa	H	מָקוֹם	noun		masculine	singular	absolute	common				
+o080010070041	RUT 1:7!4	rel	אֲשֶׁ֣ר	ʾăšer	 	0834	אֲשֶׁר		οὗ	3739	where	where	所~的		Tr	H	אֲשֶׁר	particle					relative				
+o080010070051	RUT 1:7!5	verb	הָיְתָה	hāyəṯâ-	־	1961	הָיָה		ἦν	2258	she.had.been	was	住	qal	Vqp3fs	H	הָיָה	verb	third	feminine	singular		qatal		A0:080010050072;	080010050072	
+o080010070061	RUT 1:7!6	adv	שָׁ֔מָּ			8033	שָׁם		ἐκεῖ	1563	there	~there	~那里		D	H	שָׁם	adverb									
+o080010070062	RUT 1:7!6	x	ה		 	1886c	ה				(to)	at	在		Sd	H	ה	suffix					directional he				
+o080010070071	RUT 1:7!7	cj	וּ	û		2050b	וְ		καὶ	2532	and	and	和		C	H	וְ	conjunction									
+o080010070072	RUT 1:7!7	num	שְׁתֵּ֥י	šətēy	 	8147	שְׁנַיִם				the.two	two	两		Acfdc	H	שְׁנַיִם	adjective		feminine	dual	construct	cardinal number				
+o080010070081	RUT 1:7!8	noun	כַלֹּתֶ֖י			3618	כַּלָּה	1	νύμφαι		daughters-in-law	daughters-in-law	媳妇		Ncfpc	H	כַּלָּה	noun		feminine	plural	construct	common				
+o080010070082	RUT 1:7!8	pron	הָ		 	1886d	הוּא		αὐτῆς	846	her	her	她		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010050072
+o080010070091	RUT 1:7!9	prep	עִמָּ֑			5973	עִם		μετ’	3326	[were].with	with	和~同行		R	H	עִם	preposition									
+o080010070092	RUT 1:7!9	pron	הּ		 	1886d	הוּא		αὐτῆς	846	her	her	她		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010050072
+o080010070101	RUT 1:7!10	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010070102	RUT 1:7!10	verb	תֵּלַ֣כְנָה	tēlaḵənâ	 	1980	הלך	1	ἐπορεύοντο	4198	they.went	went	动身	qal	Vqw3fp	H	הלך	verb	third	feminine	plural		wayyiqtol		A0:080010050072;080010070081;	080010050072 080010070081	
+o080010070111	RUT 1:7!11	prep	בַ	ḇa		0871a	בְּ		ἐν	1722	on	on	在		Rd	H	בְּ	preposition									
+o080010070111ה	RUT 1:7!11	art		–		1886a	הַ				the	the			Td	H	הַ	particle					definite article				
+o080010070112	RUT 1:7!11	noun	דֶּ֔רֶךְ	dereḵ	 	1870	דֶּרֶךְ	1	ὁδῷ	3598	way	way	路上		Ncbsa	H	דֶּרֶךְ	noun		both	singular	absolute	common				
+o080010070121	RUT 1:7!12	prep	לָ	lā		3807a	לְ		τοῦ	3588	to	to			R	H	לְ	preposition									
+o080010070122	RUT 1:7!12	verb	שׁ֖וּב	šûḇ	 	7725	שׁוּב	1	ἐπιστρέψαι	1994	return	return	回	qal	Vqc	H	שׁוּב	verb					infinitive construct		A0:080010050072;080010070081;	080010050072 080010070081	
+o080010070131	RUT 1:7!13	prep	אֶל	ʾel-	־	0413	אֶל		εἰς	1519	to	to			R	H	אֶל	preposition									
+o080010070141	RUT 1:7!14	noun	אֶ֥רֶץ	ʾereṣ	 	0776	אֶרֶץ	1	γῆν	1093	the.land	land	地		Ncbsc	H	אֶרֶץ	noun		both	singular	construct	common				
+o080010070151	RUT 1:7!15	noun	יְהוּדָֽה	yəhûḏāh:	׃	3063	יְהוּדָה		ιουδα	2448	of.Judah	Judah	犹大		Np	H	יְהוּדָה	noun					proper				
+o080010080011	RUT 1:8!1	cj	וַ	wa		2050b	וְ		καὶ	2532	and	then	然后		C	H	וְ	conjunction									
+o080010080012	RUT 1:8!1	verb	תֹּ֤אמֶר	tōʾmer	 	0559	אָמַר	1	εἶπεν	2036	she.said	said	说	qal	Vqw3fs	H	אָמַר	verb	third	feminine	singular		wayyiqtol		A0:080010080021;		
+o080010080021	RUT 1:8!2	noun	נָעֳמִי֙	nāʿŏmî	 	5281	נׇעֳמִי		νωεμιν		Naomi	Naomi	拿俄米		Np	H	נׇעֳמִי	noun					proper				
+o080010080031	RUT 1:8!3	prep	לִ	li		3807a	לְ				to	to	对		R	H	לְ	preposition									
+o080010080032	RUT 1:8!3	num	שְׁתֵּ֣י	šətēy	 	8147	שְׁנַיִם		ταῖς	3588	the.two	two	两		Acfdc	H	שְׁנַיִם	adjective		feminine	dual	construct	cardinal number				
+o080010080041	RUT 1:8!4	noun	כַלֹּתֶ֔י			3618	כַּלָּה	1	νύμφαις		daughters-in-law	daughters-in-law	媳妇		Ncfpc	H	כַּלָּה	noun		feminine	plural	construct	common				
+o080010080042	RUT 1:8!4	pron	הָ		 	1886d	הוּא		αὐτῆς	846	her	her	她		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010080021
+o080010080051	RUT 1:8!5	verb	לֵ֣כְנָה	lēḵənâ	 	1980	הלך	3			go	go	去	qal	Vqv2fp	H	הלך	verb	second	feminine	plural		imperative		A0:080010080041;	080010080041	
+o080010080061	RUT 1:8!6	verb	שֹּׁ֔בְנָה	ššōḇənâ	 	7725	שׁוּב	1	ἀποστράφητε		return	return	回	qal	Vqv2fp	H	שׁוּב	verb	second	feminine	plural		imperative		A0:080010080041;	080010080041	
+o080010080071	RUT 1:8!7	noun	אִשָּׁ֖ה	ʾiššāh	 	0802	אִשָּׁה	3	ἑκάστη	1538	[each].woman	each	各自		Ncfsa	H	אִשָּׁה	noun		feminine	singular	absolute	common				080010080041
+o080010080081	RUT 1:8!8	prep	לְ	lə		3807a	לְ		εἰς	1519	to	to	向		R	H	לְ	preposition									
+o080010080082	RUT 1:8!8	noun	בֵ֣ית	ḇēyṯ	 	1004	בַּיִת	3	οἶκον	3624	the.house	house	着家		Ncmsc	H	בַּיִת	noun		masculine	singular	construct	common				
+o080010080091	RUT 1:8!9	noun	אִמָּ֑			0517	אֵם		μητρὸς	3384	her.mother	mother’s	~母亲		Ncfsc	H	אֵם	noun		feminine	singular	construct	common				
+o080010080092	RUT 1:8!9	pron	הּ		 	1886d	הוּא		αὐτῆς	846	her	her	自己		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010080071
+o080010080111	RUT 1:8!11	verb	יַ֣עַשׂ	**yaʿaś	 	6213	עָשָׂה	7	ποιήσαι	4160	may.he.deal	show	@愿他显示	qal	Vqj3ms	H	עָשָׂה	verb	third	masculine	singular		jussive		A0:080010080121; A1:080010080141;		
+o080010080121	RUT 1:8!12	noun	יְהוָ֤ה	yəhwāh	 	3068	יהוה		κύριος	2962	Yahweh	LORD	耶和华		Np	H	יהוה	noun					proper				
+o080010080131	RUT 1:8!13	prep	עִמָּ			5973	עִם		μεθ’	3326	with	to	对		R	H	עִם	preposition									
+o080010080132	RUT 1:8!13	pron	כֶם֙		 	3641b	הוּא		ὑμῶν	5216	you	you	你们		Sp2mp	H	הוּא	suffix	second	masculine	plural		pronominal				080010080041
+o080010080141	RUT 1:8!14	noun	חֶ֔סֶד	ḥeseḏ	 	2617	חֶסֶד	1	ἔλεος	1656	covenant.loyalty	kindness	仁慈		Ncmsa	H	חֶסֶד	noun		masculine	singular	absolute	common				
+o080010080151	RUT 1:8!15	prep	כַּ	ka		3509a	כְּ		καθὼς	2531	just	just as	象~一样		R	H	כְּ	preposition									
+o080010080152	RUT 1:8!15	rel	אֲשֶׁ֧ר	ʾăšer	 	0834	אֲשֶׁר				as		正如		Tr	H	אֲשֶׁר	particle					relative				
+o080010080161	RUT 1:8!16	verb	עֲשִׂיתֶ֛ם	ʿăśîṯem	 	6213	עָשָׂה	8	ἐποιήσατε	4160	you.have.dealt	dealt	恩待	qal	Vqp2mp	H	עָשָׂה	verb	second	masculine	plural		qatal		A0:080010080041; A1:080010080141;	080010080041	
+o080010080171	RUT 1:8!17	prep	עִם	ʿim-	־	5973	עִם		μετὰ	3326	with	with			R	H	עִם	preposition									
+o080010080181	RUT 1:8!18	art	הַ	ha		1886a	הַ		τῶν	3588	the	the			Td	H	הַ	particle					definite article				
+o080010080182	RUT 1:8!18	verb	מֵּתִ֖ים	mmēṯiym	 	4191	מוּת	4	τεθνηκότων		dead	dead	已故	qal	Vqrmpa	H	מוּת	verb		masculine	plural	absolute	participle active		A0:080010050091;	080010050091	
+o080010080191	RUT 1:8!19	cj	וְ	wə		2050b	וְ		καὶ	2532	and	and	和		C	H	וְ	conjunction									
+o080010080192	RUT 1:8!19	prep	עִמָּדִֽ			5978	עִמָּד		μετ’	3326	with	with	对		R	H	עִמָּד	preposition									
+o080010080193	RUT 1:8!19	pron	י		׃	2967a	הוּא		ἐμοῦ	1700	me	me	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010080021
+o080010090011	RUT 1:9!1	verb	יִתֵּ֤ן	yittēn	 	5414	נָתַן	8	δῴη	1325	may.he.give	grant	使	qal	Vqi3ms	H	נָתַן	verb	third	masculine	singular		yiqtol		A0:080010090021;		
+o080010090021	RUT 1:9!2	noun	יְהוָה֙	yhwh	 	3068	יהוה		κύριος	2962	Yahweh	LORD	耶和华		Np	H	יהוה	noun					proper				
+o080010090031	RUT 1:9!3	prep	לָ			3807a	לְ				to	that	你们		R	H	לְ	preposition									
+o080010090032	RUT 1:9!3	pron	כֶ֔ם		 	3641b	הוּא		ὑμῖν	5213	you	you	你们		Sp2mp	H	הוּא	suffix	second	masculine	plural		pronominal				080010080041
+o080010090041	RUT 1:9!4	cj	וּ	û		2050b	וְ		καὶ	2532	and	and	并		C	H	וְ	conjunction									
+o080010090042	RUT 1:9!4	verb	מְצֶ֣אןָ	məṣeʾnā	 	4672	מָצָא	1	εὕροιτε		find	find	得	qal	Vqv2fp	H	מָצָא	verb	second	feminine	plural		imperative		A0:080010080041; A1:080010090051;	080010080041	
+o080010090051	RUT 1:9!5	noun	מְנוּחָ֔ה	mənûḥāh	 	4496	מְנוּחָה	1	ἀνάπαυσιν	372	rest	rest	归宿		Ncbsa	H	מְנוּחָה	noun		both	singular	absolute	common				
+o080010090061	RUT 1:9!6	noun	אִשָּׁ֖ה	ʾiššāh	 	0802	אִשָּׁה	3	ἑκάστη	1538	[each].woman	each	各		Ncfsa	H	אִשָּׁה	noun		feminine	singular	absolute	common				080010080041
+o080010090071	RUT 1:9!7	noun	בֵּ֣ית	bēyṯ	 	1004	בַּיִת	2	οἴκῳ	3624	the.house	house	家		Ncmsc	H	בַּיִת	noun		masculine	singular	construct	common				
+o080010090081	RUT 1:9!8	noun	אִישָׁ֑			0376	אִישׁ	3	ἀνδρὸς	435	her.husband	husband	丈夫		Ncmsc	H	אִישׁ	noun		masculine	singular	construct	common				
+o080010090082	RUT 1:9!8	pron	הּ		 	1886d	הוּא		αὐτῆς	846	her	her	她		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010090061
+o080010090091	RUT 1:9!9	cj	וַ	wa		2050b	וְ		καὶ	2532	and	then	然后		C	H	וְ	conjunction									
+o080010090092	RUT 1:9!9	verb	תִּשַּׁ֣ק	tiššaq	 	5401	נָשַׁק	1	κατεφίλησεν	2705	she.kissed	kissed	亲吻	qal	Vqw3fs	H	נָשַׁק	verb	third	feminine	singular		wayyiqtol		A0:080010080021;	080010080021	
+o080010090101	RUT 1:9!10	prep	לָ			3807a	לְ				(to)	on	和		R	H	לְ	preposition									
+o080010090102	RUT 1:9!10	pron	הֶ֔ן		 	2004	הוּא		αὐτάς	1438	them	them	她们		Sp3fp	H	הוּא	suffix	third	feminine	plural		pronominal				080010080041
+o080010090111	RUT 1:9!11	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010090112	RUT 1:9!11	verb	תִּשֶּׂ֥אנָה	tiśśeʾnâ	 	5375	נָשָׂא	1	ἐπῆραν	1869	they.raised	lifted up	他们扬起	qal	Vqw3fp	H	נָשָׂא	verb	third	feminine	plural		wayyiqtol		A0:080010080041; A1:080010090121;	080010080041	
+o080010090121	RUT 1:9!12	noun	קוֹלָ֖			6963	קוֹל	1	φωνὴν	5456	voice	voices	~的声音		Ncmsc	H	קוֹל	noun		masculine	singular	construct	common				
+o080010090122	RUT 1:9!12	pron	ן		 	4993c	הוּא				their	their	他们		Sp3fp	H	הוּא	suffix	third	feminine	plural		pronominal				080010080041
+o080010090131	RUT 1:9!13	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010090132	RUT 1:9!13	verb	תִּבְכֶּֽינָה	tiḇkeynâ:	׃	1058	בָּכָה	1	ἔκλαυσαν	2799	they.wept	wept	大哭	qal	Vqw3fp	H	בָּכָה	verb	third	feminine	plural		wayyiqtol		A0:080010080041;	080010080041	
+o080010100011	RUT 1:10!1	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010100012	RUT 1:10!1	verb	תֹּאמַ֖רְנָה	tōʾmarənâ-	־	0559	אָמַר	1	εἶπαν	2036	they.said	said	说	qal	Vqw3fp	H	אָמַר	verb	third	feminine	plural		wayyiqtol		A0:080010080041;	080010080041	
+o080010100021	RUT 1:10!2	prep	לָּ֑			3807a	לְ				to	to	对		R	H	לְ	preposition									
+o080010100022	RUT 1:10!2	pron	הּ		 	1886d	הוּא		αὐτῇ	846	her	her	她		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010080021
+o080010100031	RUT 1:10!3	cj	כִּי	kî-	־	3588	כִּי				(dm)	surely	一定		C	H	כִּי	conjunction									
+o080010100041	RUT 1:10!4	prep	אִתָּ֥			0854	אֵת				with	with	与~一同		R	H	אֵת	preposition									
+o080010100042	RUT 1:10!4	pron	ךְ		 	3509c	הוּא		σοῦ	4675	you	you	你		Sp2fs	H	הוּא	suffix	second	feminine	singular		pronominal				080010080021
+o080010100051	RUT 1:10!5	verb	נָשׁ֖וּב	nāšûḇ	 	7725	שׁוּב	1	ἐπιστρέφομεν		we.will.return	return	回	qal	Vqi1cp	H	שׁוּב	verb	first	common	plural		yiqtol		A0:080010080041;	080010080041	
+o080010100061	RUT 1:10!6	prep	לְ	lə		3807a	לְ		εἰς	1519	to	to	到		R	H	לְ	preposition									
+o080010100062	RUT 1:10!6	noun	עַמֵּֽ			5971	עַם	1	λαόν	2992	people	people	族人		Ncmsc	H	עַם	noun		masculine	singular	construct	common				
+o080010100063	RUT 1:10!6	pron	ךְ		׃	3509c	הוּא		σου	4675	your	your	你		Sp2fs	H	הוּא	suffix	second	feminine	singular		pronominal				080010080021
+o080010110011	RUT 1:11!1	cj	וַ	wa		2050b	וְ		καὶ	2532	and	but	但		C	H	וְ	conjunction									
+o080010110012	RUT 1:11!1	verb	תֹּ֤אמֶר	tōʾmer	 	0559	אָמַר	1	εἶπεν	2036	she.said	said	说	qal	Vqw3fs	H	אָמַר	verb	third	feminine	singular		wayyiqtol		A0:080010110021;		
+o080010110021	RUT 1:11!2	noun	נָעֳמִי֙	nāʿŏmî	 	5281	נׇעֳמִי		νωεμιν		Naomi	Naomi	拿俄米		Np	H	נׇעֳמִי	noun					proper				
+o080010110031	RUT 1:11!3	verb	שֹׁ֣בְנָה	šōḇənâ	 	7725	שׁוּב	1			go.back	return	回去	qal	Vqv2fp	H	שׁוּב	verb	second	feminine	plural		imperative		A0:080010110041;	080010110041	
+o080010110041	RUT 1:11!4	noun	בְנֹתַ֔			1323	בַּת	1	θυγατέρες	2364	my.daughters	daughters	女儿		Ncfpc	H	בַּת	noun		feminine	plural	construct	common				
+o080010110042	RUT 1:11!4	pron	י		 	2967a	הוּא		μου	3450	my	my	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010110021
+o080010110051	RUT 1:11!5	prep	לָ֥	lā		3807a	לָמָה								R	H	לָמָה	preposition									
+o080010110052	RUT 1:11!5	pron	מָּה	mmâ	 	4100	מָה		τί	5101	why?	why?	为何		Ti	H	מָה	particle					interrogative				
+o080010110061	RUT 1:11!6	verb	תֵלַ֖כְנָה	ṯēlaḵənâ	 	1980	הלך	1	πορεύεσθε	4198	will.you.go	go	去	qal	Vqi2fp	H	הלך	verb	second	feminine	plural		yiqtol		A0:080010110041;	080010110041	
+o080010110071	RUT 1:11!7	prep	עִמִּ֑			5973	עִם		μετ’	3326	with	with	跟		R	H	עִם	preposition									
+o080010110072	RUT 1:11!7	pron	י		 	2967a	הוּא		ἐμοῦ	1700	me	me	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010110021
+o080010110081	RUT 1:11!8	ptcl	הַֽ	ha		1886b	הֲ		μὴ	3361	?	?	吗		Ti	H	הֲ	particle					interrogative				
+o080010110082	RUT 1:11!8	adv	עֽוֹד	ʿôḏ-	־	5750	עוֹד		ἔτι	2089	still	yet	还		D	H	עוֹד	adverb									
+o080010110091	RUT 1:11!9	prep	לִ֤			3807a	לְ				[belong].to	have	有		R	H	לְ	preposition									
+o080010110092	RUT 1:11!9	pron	י		 	2967a	הוּא		μοι	3427	me	I	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010110021
+o080010110101	RUT 1:11!10	noun	בָנִים֙	ḇānîm	 	1121	בֵּן	1	υἱοὶ	5207	[do].sons	sons	儿子		Ncmpa	H	בֵּן	noun		masculine	plural	absolute	common				
+o080010110111	RUT 1:11!11	prep	בְּֽ	bə		0871a	בְּ		ἐν	1722	in	in	中		R	H	בְּ	preposition									
+o080010110112	RUT 1:11!11	noun	מֵעַ֔			4578	מֵעִים	2			inward.parts	womb	腹		Ncmpc	H	מֵעִים	noun		masculine	plural	construct	common				
+o080010110113	RUT 1:11!11	pron	י		 	2967a	הוּא		μου	3450	my	my	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010110021
+o080010110121	RUT 1:11!12	cj	וְ	wə		2050b	וְ		καὶ	2532	and	that			C	H	וְ	conjunction									
+o080010110122	RUT 1:11!12	verb	הָי֥וּ	hāyû	 	1961	הָיָה		ἔσονται	2071	they.will.become	become	作	qal	Vqq3cp	H	הָיָה	verb	third	common	plural		weqatal		A0:080010110101;	080010110101	
+o080010110131	RUT 1:11!13	prep	לָ			3807a	לְ				for	for			R	H	לְ	preposition									
+o080010110132	RUT 1:11!13	pron	כֶ֖ם		 	3641b	הוּא		ὑμῖν	5213	you	you	你们		Sp2mp	H	הוּא	suffix	second	masculine	plural		pronominal				080010110041
+o080010110141	RUT 1:11!14	prep	לַ	la		3807a	לְ		εἰς	1519	(into)	as			R	H	לְ	preposition									
+o080010110142	RUT 1:11!14	noun	אֲנָשִֽׁים	ʾănāšiym:	׃	0376	אִישׁ	3	ἄνδρας	435	husbands	husbands	丈夫		Ncmpa	H	אִישׁ	noun		masculine	plural	absolute	common				
+o080010120011	RUT 1:12!1	verb	שֹׁ֤בְנָה	šōḇənâ	 	7725	שׁוּב	1			go.back	return	回去	qal	Vqv2fp	H	שׁוּב	verb	second	feminine	plural		imperative		A0:080010120021;	080010120021	
+o080010120021	RUT 1:12!2	noun	בְנֹתַ			1323	בַּת	1	θυγατέρες	2364	my.daughters	daughters	女儿		Ncfpc	H	בַּת	noun		feminine	plural	construct	common				
+o080010120022	RUT 1:12!2	pron	י֙		 	2967a	הוּא		μου	3450	my	my	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010110021
+o080010120031	RUT 1:12!3	verb	לֵ֔כְןָ	lēḵənā	 	1980	הלך	1			go	go	走	qal	Vqv2fp	H	הלך	verb	second	feminine	plural		imperative		A0:080010120021;	080010120021	
+o080010120041	RUT 1:12!4	cj	כִּ֥י	kiy	 	3588	כִּי		διότι	1360	(dm)	for	因为		C	H	כִּי	conjunction									
+o080010120051	RUT 1:12!5	verb	זָקַ֖נְתִּי	zāqanətî	 	2204	זָקֵן	1	γεγήρακα		I.am.[too].old	old	老	qal	Vqp1cs	H	זָקֵן	verb	first	common	singular		qatal		A0:080010110021;	080010110021	
+o080010120061	RUT 1:12!6	prep	מִ	mi		4480	מִן				for	too ~ to	不		R	H	מִן	preposition									
+o080010120062	RUT 1:12!6	verb	הְי֣וֹת	həyôṯ	 	1961	הָיָה				belonging	have	有	qal	Vqc	H	הָיָה	verb					infinitive construct		A0:080010110021;	080010110021	
+o080010120071	RUT 1:12!7	prep	לְ	lə		3807a	לְ				to	to			R	H	לְ	preposition									
+o080010120072	RUT 1:12!7	noun	אִ֑ישׁ	ʾiyš	 	0376	אִישׁ	3	ἀνδρί	435	a.husband	husband	丈夫		Ncmsa	H	אִישׁ	noun		masculine	singular	absolute	common				
+o080010120081	RUT 1:12!8	cj	כִּ֤י	kiy	 	3588	כִּי		ὅτι	3754	(dm)	even if	就算		C	H	כִּי	conjunction									
+o080010120091	RUT 1:12!9	verb	אָמַ֨רְתִּי֙	ʾāmarətî	 	0559	אָמַר	1	εἶπα	2036	I.said	thought	说	qal	Vqp1cs	H	אָמַר	verb	first	common	singular		qatal		A0:080010110021;	080010110021	
+o080010120101	RUT 1:12!10	adv	יֶשׁ	yeš-	־	3426	יֵשׁ		ἔστιν	2076	there.[is]	there was	有		Tm	H	יֵשׁ	particle					demonstrative				
+o080010120111	RUT 1:12!11	prep	לִ֣			3807a	לְ				for	for	我		R	H	לְ	preposition									
+o080010120112	RUT 1:12!11	pron	י		 	2967a	הוּא		μοι	3427	me	me	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010110021
+o080010120121	RUT 1:12!12	noun	תִקְוָ֔ה	ṯiqwāh	 	8615	תִּקְוָה	1	ὑπόστασις	5287	hope	hope	希望		Ncfsa	H	תִּקְוָה	noun		feminine	singular	absolute	common				
+o080010120131	RUT 1:12!13	cj	גַּ֣ם	gam	 	1571	גַּם				also	even if	就算		Ta	H	גַּם	particle					affirmation				
+o080010120141	RUT 1:12!14	verb	הָיִ֤יתִי	hāyiyṯî	 	1961	הָיָה				I.belonged	have	有	qal	Vqp1cs	H	הָיָה	verb	first	common	singular		qatal		A0:080010110021;	080010110021	
+o080010120151	RUT 1:12!15	art	הַ	ha		1886a	הַ				this	the			Td	H	הַ	particle					definite article				
+o080010120152	RUT 1:12!15	noun	לַּ֨יְלָה֙	llayəlāh	 	3915	לַיְלָה	2			night	night	今夜		Ncmsa	H	לַיְלָה	noun		masculine	singular	absolute	common				
+o080010120161	RUT 1:12!16	prep	לְ	lə		3807a	לְ				to	to	有		R	H	לְ	preposition									
+o080010120162	RUT 1:12!16	noun	אִ֔ישׁ	ʾiyš	 	0376	אִישׁ	3	ἀνδρὶ	435	a.husband	husband	丈夫		Ncmsa	H	אִישׁ	noun		masculine	singular	absolute	common				
+o080010120171	RUT 1:12!17	cj	וְ	wə		2050b	וְ		καὶ	2532	and	and	而		C	H	וְ	conjunction									
+o080010120172	RUT 1:12!17	cj	גַ֖ם	ḡam	 	1571	גַּם				also	and	也		Ta	H	גַּם	particle					affirmation				
+o080010120181	RUT 1:12!18	verb	יָלַ֥דְתִּי	yālaḏətî	 	3205	יָלַד	1	τέχομαι		I.bore	bear	生	qal	Vqp1cs	H	יָלַד	verb	first	common	singular		qatal		A0:080010110021; A1:080010120191;	080010110021	
+o080010120191	RUT 1:12!19	noun	בָנִֽים	ḇāniym:	׃	1121	בֵּן	1	υἱούς	5207	sons	sons	儿子		Ncmpa	H	בֵּן	noun		masculine	plural	absolute	common				
+o080010130011	RUT 1:13!1	ptcl	הֲ	hă		1886b	הֲ		μὴ	3361	?	?	难道		Ti	H	הֲ	particle					interrogative				
+o080010130012	RUT 1:13!1	cj	לָהֵ֣ן	lāhēn	׀	3860	לָהֵן		αὐτοὺς	848	therefore	therefore	他们		C	H	לָהֵן	conjunction									
+o080010130021	RUT 1:13!2	verb	תְּשַׂבֵּ֗רְנָה	təśabbērənâ	 	7663	שָׂבַר	3	προσδέχεσθε		will.you.wait	wait	等	piel	Vpi2fp	H	שָׂבַר	verb	second	feminine	plural		yiqtol		A0:080010120021;	080010120021	
+o080010130031	RUT 1:13!3	prep	עַ֚ד	ʿaḏ	 	5704	עַד		ἕως	2193	until	until	一直		D	H	עַד	adverb									
+o080010130041	RUT 1:13!4	rel	אֲשֶׁ֣ר	ʾăšer	 	0834	אֲשֶׁר		οὗ	3739	that	when	即		Tr	H	אֲשֶׁר	particle					relative				
+o080010130051	RUT 1:13!5	verb	יִגְדָּ֔לוּ	yiḡdālû	 	1431	גָּדַל	2	ἁδρυνθῶσιν		they.will.grow.up	grown	长大	qal	Vqi3mp	H	גָּדַל	verb	third	masculine	plural		yiqtol		A0:080010120191;	080010120191	
+o080010130061	RUT 1:13!6	ptcl	הֲ	hă		1886b	הֲ		ἢ	2228	?	?	吗		Ti	H	הֲ	particle					interrogative				
+o080010130062	RUT 1:13!6	cj	לָהֵן֙	lāhēn	 	3860	לָהֵן		αὐτοῖς	846	therefore	therefore	他们		C	H	לָהֵן	conjunction									
+o080010130071	RUT 1:13!7	verb	תֵּֽעָגֵ֔נָה	tēʿāḡēnâ	 	5702	עָגַן	1	κατασξεθήσεσθε		will.you.shut.yourselves.off	refrain	守住	niphal	VNi2fp	H	עָגַן	verb	second	feminine	plural		yiqtol		A0:080010120021;	080010120021	
+o080010130081	RUT 1:13!8	prep	לְ	lə		3807a	לְ		τοῦ	3588	to				R	H	לְ	preposition									
+o080010130082	RUT 1:13!8	prep	בִלְתִּ֖י	ḇiltiy	 	1115	בֵּלֶת		μὴ	3361	not	not	不		C	H	בֵּלֶת	conjunction									
+o080010130091	RUT 1:13!9	verb	הֱי֣וֹת	hĕyôṯ	 	1961	הָיָה		γενέσθαι	1096	to.belong	to become	变成	qal	Vqc	H	הָיָה	verb					infinitive construct		A0:080010120021;	080010120021	
+o080010130101	RUT 1:13!10	prep	לְ	lə		3807a	לְ				to	to	有		R	H	לְ	preposition									
+o080010130102	RUT 1:13!10	noun	אִ֑ישׁ	ʾiyš	 	0376	אִישׁ	3	ἀνδρί	435	a.husband	husband	丈夫		Ncmsa	H	אִישׁ	noun		masculine	singular	absolute	common				
+o080010130111	RUT 1:13!11	adv	אַ֣ל	ʾal	 	0408	אַל		μὴ	3361	no	no	不		Tn	H	אַל	particle					negative				
+o080010130121	RUT 1:13!12	noun	בְּנֹתַ֗			1323	בַּת	1	θυγατέρες	2364	my.daughters	daughters	女儿		Ncfpc	H	בַּת	noun		feminine	plural	construct	common				
+o080010130122	RUT 1:13!12	pron	י		 	2967a	הוּא		μου	3450	my	my	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010110021
+o080010130131	RUT 1:13!13	cj	כִּֽי	kiy-	־	3588	כִּי		ὅτι	3754	(dm)	for	为		C	H	כִּי	conjunction									
+o080010130141	RUT 1:13!14	verb	מַר	mar-	־	4843	מָרַר	1	ἐπικράνθη	4087	it.is.bitter	bitter	苦	qal	Vqp3ms	H	מָרַר	verb	third	masculine	singular		qatal		A0:;		
+o080010130151	RUT 1:13!15	prep	לִ֤			3807a	לְ				to	for	我		R	H	לְ	preposition									
+o080010130152	RUT 1:13!15	pron	י		 	2967a	הוּא		μοι	3427	me	me	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010110021
+o080010130161	RUT 1:13!16	adv	מְאֹד֙	məʾōḏ	 	3966	מְאֹד				very	more	更		D	H	מְאֹד	adverb									
+o080010130171	RUT 1:13!17	prep	מִ			4480	מִן		ὑπὲρ	5228	more	than	比		R	H	מִן	preposition									
+o080010130172	RUT 1:13!17	pron	כֶּ֔ם		 	3641b	מִן		ὑμᾶς	5209	than.you	you	你们		Sp2mp	H	מִן	suffix	second	masculine	plural		pronominal				080010130121
+o080010130181	RUT 1:13!18	cj	כִּֽי	kiy-	־	3588	כִּי		ὅτι	3754	(dm)	because	因为		C	H	כִּי	conjunction									
+o080010130191	RUT 1:13!19	verb	יָצְאָ֥ה	yāṣʾāh	 	3318	יָצָא	1	ἐχῆλθεν	1831	it.has.gone.forth	gone out	伸出	qal	Vqp3fs	H	יָצָא	verb	third	feminine	singular		qatal		A0:080010130211;		
+o080010130201	RUT 1:13!20	prep	בִ֖			0871a	בְּ		ἐν	1722	on	against	攻击		R	H	בְּ	preposition									
+o080010130202	RUT 1:13!20	pron	י		 	2967a	הוּא		ἐμοὶ	1698	me	me	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010110021
+o080010130211	RUT 1:13!21	noun	יַד	yaḏ-	־	3027	יָד	1	ξεὶρ	5495	the.hand	hand	手		Ncbsc	H	יָד	noun		both	singular	construct	common				
+o080010130221	RUT 1:13!22	noun	יְהוָֽה	yəhwāh:	׃	3068	יהוה		κυρίου	2962	of.Yahweh	LORD’s	耶和华		Np	H	יהוה	noun					proper				
+o080010140011	RUT 1:14!1	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010140012	RUT 1:14!1	verb	תִּשֶּׂ֣נָה	tiśśenâ	 	5375	נָשָׂא	1	ἐπῆραν	1869	they.raised	lifted up	他们扬起	qal	Vqw3fp	H	נָשָׂא	verb	third	feminine	plural		wayyiqtol		A0:080010080041; A1:080010140021;	080010080041	
+o080010140021	RUT 1:14!2	noun	קוֹלָ֔			6963	קוֹל	1	φωνὴν	5456	voice	voices	~的声音		Ncmsc	H	קוֹל	noun		masculine	singular	construct	common				
+o080010140022	RUT 1:14!2	pron	ן		 	4993c	הוּא				their	their	他们		Sp3fp	H	הוּא	suffix	third	feminine	plural		pronominal				080010080041
+o080010140031	RUT 1:14!3	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010140032	RUT 1:14!3	verb	תִּבְכֶּ֖ינָה	tiḇkeynâ	 	1058	בָּכָה	1	ἔκλαυσαν	2799	they.wept	wept	哭	qal	Vqw3fp	H	בָּכָה	verb	third	feminine	plural		wayyiqtol		A0:080010080041;	080010080041	
+o080010140041	RUT 1:14!4	adv	ע֑וֹד	ʿôḏ	 	5750	עוֹד		ἔτι	2089	again	again	又		D	H	עוֹד	adverb									
+o080010140051	RUT 1:14!5	cj	וַ	wa		2050b	וְ		καὶ	2532	and	then	然后		C	H	וְ	conjunction									
+o080010140052	RUT 1:14!5	verb	תִּשַּׁ֤ק	tiššaq	 	5401	נָשַׁק	1	κατεφίλησεν	2705	she.kissed	kissed	吻别	qal	Vqw3fs	H	נָשַׁק	verb	third	feminine	singular		wayyiqtol		A0:080010140061;		
+o080010140061	RUT 1:14!6	noun	עָרְפָּה֙	ʿorpāh	 	6204	עׇרְפָּה		ορφα		Orpah	Orpah	俄珥巴		Np	H	עׇרְפָּה	noun					proper				
+o080010140071	RUT 1:14!7	prep	לַ	la		3807a	לְ		τὴν	3588	(to)	on	和		R	H	לְ	preposition									
+o080010140072	RUT 1:14!7	noun	חֲמוֹתָ֔			2545	חֲמוֹת	1	πενθερὰν	3994	mother-in-law	mother-in-law	婆婆		Ncfsc	H	חֲמוֹת	noun		feminine	singular	construct	common				
+o080010140073	RUT 1:14!7	pron	הּ		 	1886d	הוּא		αὐτῆς	846	her	her	她		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010140061
+o080010140081	RUT 1:14!8	cj	וְ	wə		2050b	וְ		δὲ	1161	and	but	但		C	H	וְ	conjunction									
+o080010140082	RUT 1:14!8	noun	ר֖וּת	rûṯ	 	7327	רוּת		ρουθ		Ruth	Ruth	路得		Np	H	רוּת	noun					proper				
+o080010140091	RUT 1:14!9	verb	דָּ֥בְקָה	dāḇəqâ	 	1692	דָּבַק	1	ἠκολούθησεν	190	she.clung	clung	紧跟	qal	Vqp3fs	H	דָּבַק	verb	third	feminine	singular		qatal		A0:080010140082;		
+o080010140101	RUT 1:14!10	prep	בָּֽ			0871a	בְּ				to	to	对		R	H	בְּ	preposition									
+o080010140102	RUT 1:14!10	pron	הּ		׃	1886d	הוּא		αὐτῇ	846	her	her	她		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010140072
+o080010150011	RUT 1:15!1	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010150012	RUT 1:15!1	verb	תֹּ֗אמֶר	tōʾmer	 	0559	אָמַר	1	εἶπεν	2036	she.said	said	说	qal	Vqw3fs	H	אָמַר	verb	third	feminine	singular		wayyiqtol		A0:080010140072;	080010140072	
+o080010150021	RUT 1:15!2	ij	הִנֵּה֙	hinnēh	 	2009	הִנֵּה		ἰδοὺ	2400	there!	look	看		Tm	H	הִנֵּה	particle					demonstrative				
+o080010150031	RUT 1:15!3	verb	שָׁ֣בָה	šāḇâ	 	7725	שׁוּב	1	ἀνέστρεψεν	390	she.has.returned	gone back	回	qal	Vqp3fs	H	שׁוּב	verb	third	feminine	singular		qatal		A0:080010150041;		
+o080010150041	RUT 1:15!4	noun	יְבִמְתֵּ֔			2994	יְבֵמֶת	1			sister-in-law	sister-in-law	嫂子		Ncfsc	H	יְבֵמֶת	noun		feminine	singular	construct	common				
+o080010150042	RUT 1:15!4	pron	ךְ		 	3509c	הוּא		σου	4675	your	your	你		Sp2fs	H	הוּא	suffix	second	feminine	singular		pronominal				080010140082
+o080010150051	RUT 1:15!5	prep	אֶל	ʾel-	־	0413	אֶל		πρὸς	4314	to	to			R	H	אֶל	preposition									
+o080010150061	RUT 1:15!6	noun	עַמָּ֖			5971	עַם	1	λαὸν	2992	people	people	族人		Ncmsc	H	עַם	noun		masculine	singular	construct	common				
+o080010150062	RUT 1:15!6	pron	הּ		 	1886d	הוּא		αὐτῆς	846	her	her	她		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010150041
+o080010150071	RUT 1:15!7	cj	וְ	wə		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010150072	RUT 1:15!7	prep	אֶל	ʾel-	־	0413	אֶל		πρὸς	4314	to	to	那里		R	H	אֶל	preposition									
+o080010150081	RUT 1:15!8	noun	אֱלֹהֶ֑י			0430	אֱלֹהִים	1	θεοὺς	2316	gods	gods	神		Ncmpc	H	אֱלֹהִים	noun		masculine	plural	construct	common				
+o080010150082	RUT 1:15!8	pron	הָ		 	1886d	הוּא		τοὺς	3588	her	her	她		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010150041
+o080010150091	RUT 1:15!9	verb	שׁ֖וּבִי	šûḇî	 	7725	שׁוּב	1	ἐπιστράφητι		go.back	return	回去	qal	Vqv2fs	H	שׁוּב	verb	second	feminine	singular		imperative		A0:080010140082;	080010140082	
+o080010150101	RUT 1:15!10	prep	אַחֲרֵ֥י	ʾaḥărēy	 	0310	אַחַר		ὀπίσω	3694	after	after	跟着		R	H	אַחַר	preposition									
+o080010150111	RUT 1:15!11	noun	יְבִמְתֵּֽ			2994	יְבֵמֶת	1			sister-in-law	sister-in-law	嫂子		Ncfsc	H	יְבֵמֶת	noun		feminine	singular	construct	common				
+o080010150112	RUT 1:15!11	pron	ךְ		׃	3509c	הוּא		σου	4675	your	your	你		Sp2fs	H	הוּא	suffix	second	feminine	singular		pronominal				080010140082
+o080010160011	RUT 1:16!1	cj	וַ	wa		2050b	וְ		δὲ	1161	and	but	但		C	H	וְ	conjunction									
+o080010160012	RUT 1:16!1	verb	תֹּ֤אמֶר	tōʾmer	 	0559	אָמַר	1	εἶπεν	2036	she.said	said	说	qal	Vqw3fs	H	אָמַר	verb	third	feminine	singular		wayyiqtol		A0:080010160021;		
+o080010160021	RUT 1:16!2	noun	רוּת֙	rûṯ	 	7327	רוּת		ρουθ		Ruth	Ruth	路得		Np	H	רוּת	noun					proper				
+o080010160031	RUT 1:16!3	adv	אַל	ʾal-	־	0408	אַל		μὴ	3361	do.not	not	不		Tn	H	אַל	particle					negative				
+o080010160041	RUT 1:16!4	verb	תִּפְגְּעִי	tip̄gəʿî-	־	6293	פָּגַע	7	ἀπαντήσαι	528	entreat	urge	催	qal	Vqj2fs	H	פָּגַע	verb	second	feminine	singular		jussive		A0:080010140072;	080010140072	
+o080010160051	RUT 1:16!5	prep	בִ֔			0871a	בְּ				(on)	to	对		R	H	בְּ	preposition									
+o080010160052	RUT 1:16!5	pron	י		 	2967a	הוּא		ἐμοὶ	1698	me	me	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010160021
+o080010160061	RUT 1:16!6	prep	לְ	lə		3807a	לְ		τοῦ	3588	to	to			R	H	לְ	preposition									
+o080010160062	RUT 1:16!6	verb	עָזְבֵ֖			5800	עָזַב	2	καταλιπεῖν		abandon	leave	离开	qal	Vqc	H	עָזַב	verb					infinitive construct		A0:080010160021; A1:080010160063;	080010160021	
+o080010160063	RUT 1:16!6	pron	ךְ		 	3509c	הוּא		σε	4571	you	you	你		Sp2fs	H	הוּא	suffix	second	feminine	singular		pronominal				080010140072
+o080010160071	RUT 1:16!7	prep	לָ	lā		3807a	לְ		ἢ	2228	to	to			R	H	לְ	preposition									
+o080010160072	RUT 1:16!7	verb	שׁ֣וּב	šûḇ	 	7725	שׁוּב	1	ἀποστρέψαι	654	turn.back	turn back	回去	qal	Vqc	H	שׁוּב	verb					infinitive construct		A0:080010160021;	080010160021	
+o080010160081	RUT 1:16!8	prep	מֵ	mē		4480	מִן				from	from	不		R	H	מִן	preposition									
+o080010160082	RUT 1:16!8	prep	אַחֲרָ֑יִ			0310	אַחַר				after	following	跟随		R	H	אַחַר	preposition									
+o080010160083	RUT 1:16!8	pron	ךְ		 	3509c	הוּא		σου	4675	you	you	你		Sp2fs	H	הוּא	suffix	second	feminine	singular		pronominal				080010140072
+o080010160091	RUT 1:16!9	cj	כִּ֠י	kî	 	3588	כִּי		ὅτι	3754	(dm)	for	因为		C	H	כִּי	conjunction									
+o080010160101	RUT 1:16!10	prep	אֶל	ʾel-	־	0413	אֶל		ὅπου	3699	to	to	往		R	H	אֶל	preposition									
+o080010160111	RUT 1:16!11	rel	אֲשֶׁ֨ר	ʾăšer	 	0834	אֲשֶׁר		ἐὰν	1437	where	where	哪里		Tr	H	אֲשֶׁר	particle					relative				
+o080010160121	RUT 1:16!12	verb	תֵּלְכִ֜י	tēləḵiy	 	1980	הלך	1	πορευθῇς		you.will.go	go	去	qal	Vqi2fs	H	הלך	verb	second	feminine	singular		yiqtol		A0:080010140072;	080010140072	
+o080010160131	RUT 1:16!13	verb	אֵלֵ֗ךְ	ʾēlēḵ	 	1980	הלך	1	πορεύσομαι	4198	I.will.go	go	去	qal	Vqi1cs	H	הלך	verb	first	common	singular		yiqtol		A0:080010160021;	080010160021	
+o080010160141	RUT 1:16!14	cj	וּ	û		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010160142	RUT 1:16!14	prep	בַ	ḇa		0871a	בְּ		οὗ	3739	at	at	在		R	H	בְּ	preposition									
+o080010160143	RUT 1:16!14	rel	אֲשֶׁ֤ר	ʾăšer	 	0834	אֲשֶׁר		ἐὰν	1437	where	where	哪里		Tr	H	אֲשֶׁר	particle					relative				
+o080010160151	RUT 1:16!15	verb	תָּלִ֨ינִי֙	tāliynî	 	3885a	לין	2	αὐλισθῇς	835	you.will.lodge	lodge	住	qal	Vqi2fs	H	לין	verb	second	feminine	singular		yiqtol		A0:080010140072;	080010140072	
+o080010160161	RUT 1:16!16	verb	אָלִ֔ין	ʾāliyn	 	3885a	לין	2	αὐλισθήσομαι	835	I.will.lodge	lodge	住	qal	Vqi1cs	H	לין	verb	first	common	singular		yiqtol		A0:080010160021;	080010160021	
+o080010160171	RUT 1:16!17	noun	עַמֵּ֣			5971	עַם	1	λαός	2992	people	people	同胞		Ncmsc	H	עַם	noun		masculine	singular	construct	common				
+o080010160172	RUT 1:16!17	pron	ךְ		 	3509c	הוּא		σου	4675	your	your	你		Sp2fs	H	הוּא	suffix	second	feminine	singular		pronominal				080010140072
+o080010160181	RUT 1:16!18	noun	עַמִּ֔			5971	עַם	1	λαός	2992	people	people	同胞		Ncmsc	H	עַם	noun		masculine	singular	construct	common				
+o080010160182	RUT 1:16!18	pron	י		 	2967a	הוּא		μου	3450	my	my	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010160021
+o080010160191	RUT 1:16!19	cj	וֵ	wē		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010160192	RUT 1:16!19	noun	אלֹהַ֖יִ			0430	אֱלֹהִים	1	θεός	2316	God	God	神/上帝		Ncmpc	H	אֱלֹהִים	noun		masculine	plural	construct	common				
+o080010160193	RUT 1:16!19	pron	ךְ		 	3509c	הוּא		σου	4675	your	your	你		Sp2fs	H	הוּא	suffix	second	feminine	singular		pronominal				080010140072
+o080010160201	RUT 1:16!20	noun	אֱלֹהָֽ			0430	אֱלֹהִים	1	θεός	2316	God	God	神/上帝		Ncmpc	H	אֱלֹהִים	noun		masculine	plural	construct	common				
+o080010160202	RUT 1:16!20	pron	י		׃	2967a	הוּא		μου	3450	my	my	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010160021
+o080010170011	RUT 1:17!1	prep	בַּ	ba		0871a	בְּ				at	at	在		R	H	בְּ	preposition									
+o080010170012	RUT 1:17!1	rel	אֲשֶׁ֤ר	ʾăšer	 	0834	אֲשֶׁר		οὗ	3739	where	where	哪里		Tr	H	אֲשֶׁר	particle					relative				
+o080010170021	RUT 1:17!2	verb	תָּמ֨וּתִי֙	tāmûṯî	 	4191	מוּת	1	ἀποθάνῃς	599	you.will.die	die	死	qal	Vqi2fs	H	מוּת	verb	second	feminine	singular		yiqtol		A0:080010140072;	080010140072	
+o080010170031	RUT 1:17!3	verb	אָמ֔וּת	ʾāmûṯ	 	4191	מוּת	1	ἀποθανοῦμαι	599	I.will.die	die	死	qal	Vqi1cs	H	מוּת	verb	first	common	singular		yiqtol		A0:080010160021;	080010160021	
+o080010170041	RUT 1:17!4	cj	וְ	wə		2050b	וְ				and	and			C	H	וְ	conjunction									
+o080010170042	RUT 1:17!4	adv	שָׁ֖ם	šām	 	8033	שָׁם		κἀκεῖ	2546	there	there	哪里		D	H	שָׁם	adverb									
+o080010170051	RUT 1:17!5	verb	אֶקָּבֵ֑ר	ʾeqqāḇēr	 	6912	קָבַר	1	ταφήσομαι		I.will.be.buried	buried	葬	niphal	VNi1cs	H	קָבַר	verb	first	common	singular		yiqtol		A1:080010160021;	080010160021	
+o080010170061	RUT 1:17!6	adv	כֹּה֩	kōh	 	3541	כֹּה		τάδε	3592	thus	thus	所以		D	H	כֹּה	adverb									
+o080010170071	RUT 1:17!7	verb	יַעֲשֶׂ֨ה	yaʿăśeh	 	6213	עָשָׂה	1	ποιήσαι	4160	may.he.do	do	惩罚	qal	Vqi3ms	H	עָשָׂה	verb	third	masculine	singular		yiqtol		A0:080010170081;		
+o080010170081	RUT 1:17!8	noun	יְהוָ֥ה	yəhwāh	 	3068	יהוה		μοι	3427	Yahweh	LORD	耶和华		Np	H	יהוה	noun					proper				
+o080010170091	RUT 1:17!9	prep	לִ			3807a	לְ				to	to	于		R	H	לְ	preposition									
+o080010170092	RUT 1:17!9	pron	י֙		 	2967a	הוּא		κύριος	2962	me	me	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010160021
+o080010170101	RUT 1:17!10	cj	וְ	wə		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010170102	RUT 1:17!10	adv	כֹ֣ה	ḵōh	 	3541	כֹּה		τάδε	3592	thus	so	如此		D	H	כֹּה	adverb									
+o080010170111	RUT 1:17!11	verb	יֹסִ֔יף	yōsiyp̄	 	3254	יָסַף	5	προσθείη		may.he.add	more	重重	hiphil	Vhi3ms	H	יָסַף	verb	third	masculine	singular		yiqtol		A0:080010170081;	080010170081	
+o080010170121	RUT 1:17!12	cj	כִּ֣י	kiy	 	3588	כִּי		ὅτι	3754	(dm)	if	只有		C	H	כִּי	conjunction									
+o080010170131	RUT 1:17!13	art	הַ	ha		1886a	הַ				(the)	the			Td	H	הַ	particle					definite article				
+o080010170132	RUT 1:17!13	noun	מָּ֔וֶת	mmāweṯ	 	4194	מָוֶת	1	θάνατος	2288	death	death	死		Ncmsa	H	מָוֶת	noun		masculine	singular	absolute	common				
+o080010170141	RUT 1:17!14	verb	יַפְרִ֖יד	yap̄riyḏ	 	6504	פָּרַד	1	διαστελεῖ	1291	it.will.separate	separates	分离	hiphil	Vhi3ms	H	פָּרַד	verb	third	masculine	singular		yiqtol		A0:080010170132;		
+o080010170151	RUT 1:17!15	prep	בֵּינִ֥			0996	בֵּין		μέσον	3319	between	between	在~之间		R	H	בֵּין	preposition									
+o080010170152	RUT 1:17!15	pron	י		 	2967a	הוּא		ἐμοῦ	1700	me	me	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010160021
+o080010170161	RUT 1:17!16	cj	וּ	û		2050b	וְ		καὶ	2532	and	and	和		C	H	וְ	conjunction									
+o080010170162	RUT 1:17!16	prep	בֵינֵֽ			0996	בֵּין				between	from	在~之间		R	H	בֵּין	preposition									
+o080010170163	RUT 1:17!16	pron	ךְ		׃	3509c	הוּא		σοῦ	4675	you	you	你		Sp2fs	H	הוּא	suffix	second	feminine	singular		pronominal				080010140072
+o080010180011	RUT 1:18!1	cj	וַ	wa		2050b	וְ		δὲ	1161	and	when	当		C	H	וְ	conjunction									
+o080010180012	RUT 1:18!1	verb	תֵּ֕רֶא	tēreʾ	 	7200	רָאָה	1	ἰδοῦσα	1492	she.saw	saw	见	qal	Vqw3fs	H	רָאָה	verb	third	feminine	singular		wayyiqtol		A0:080010140072; A1:080010180031;	080010140072	
+o080010180021	RUT 1:18!2	cj	כִּֽי	kiy-	־	3588	כִּי		ὅτι	3754	(dm).that	that	即		C	H	כִּי	conjunction									
+o080010180031	RUT 1:18!3	verb	מִתְאַמֶּ֥צֶת	miṯʾammeṣeṯ	 	0553	אָמֵץ	7	κραταιοῦται		[was].determined	determined	坚决	hithpael	Vtrfsa	H	אָמֵץ	verb		feminine	singular	absolute	participle active		A0:080010180041;		
+o080010180041	RUT 1:18!4	pron	הִ֖יא	hiyʾ	 	1931a	הִיא		αὐτὴ	846	she	she	她		Pp3fs	H	הִיא	pronoun	third	feminine	singular		personal				080010160021
+o080010180051	RUT 1:18!5	prep	לָ	lā		3807a	לְ		τοῦ	3588	to	to	要		R	H	לְ	preposition									
+o080010180052	RUT 1:18!5	verb	לֶ֣כֶת	leḵeṯ	 	1980	הלך	1	πορεύεσθαι	4198	go	go	走	qal	Vqc	H	הלך	verb					infinitive construct		A0:080010160021;	080010160021	
+o080010180061	RUT 1:18!6	prep	אִתָּ֑			0854	אֵת				with	with	跟		R	H	אֵת	preposition									
+o080010180062	RUT 1:18!6	pron	הּ		 	1886d	הוּא		αὐτῆς	846	her	her	自己		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010140072
+o080010180071	RUT 1:18!7	cj	וַ	wa		2050b	וְ				and	then	然后		C	H	וְ	conjunction									
+o080010180072	RUT 1:18!7	verb	תֶּחְדַּ֖ל	teḥdal	 	2308	חָדַל	4	ἐκόπασεν	2869	she.ceased	no more	不再	qal	Vqw3fs	H	חָדַל	verb	third	feminine	singular		wayyiqtol		A0:080010140072;	080010140072	
+o080010180081	RUT 1:18!8	prep	לְ	lə		3807a	לְ		τοῦ	3588	to	to			R	H	לְ	preposition									
+o080010180082	RUT 1:18!8	verb	דַבֵּ֥ר	ḏabbēr	 	1696	דָבַר	1	λαλῆσαι	2980	speak	said	说	piel	Vpc	H	דָבַר	verb					infinitive construct		A0:080010140072;	080010140072	
+o080010180091	RUT 1:18!9	prep	אֵלֶֽי			0413	אֶל		πρὸς	4314	to	to	对		R	H	אֶל	preposition									
+o080010180092	RUT 1:18!9	pron	הָ		׃	1886d	הוּא		αὐτὴν	848	her	her	她		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010160021
+o080010190011	RUT 1:19!1	cj	וַ	wa		2050b	וְ		δὲ	1161	and	so	所以		C	H	וְ	conjunction									
+o080010190012	RUT 1:19!1	verb	תֵּלַ֣כְנָה	tēlaḵənâ	 	1980	הלך	1	ἐπορεύθησαν	4198	they.went	went on	同行	qal	Vqw3fp	H	הלך	verb	third	feminine	plural		wayyiqtol		A0:080010190022;		
+o080010190021	RUT 1:19!2	num	שְׁתֵּי			8147	שְׁנַיִם				the.two	two	二		Acfdc	H	שְׁנַיִם	adjective		feminine	dual	construct	cardinal number				
+o080010190022	RUT 1:19!2	pron	הֶ֔ם		 	3963a	הוּא		ἀμφότεραι	297	of.them	them	她们		Sp3mp	H	הוּא	suffix	third	masculine	plural		pronominal				080010140072 080010160021
+o080010190031	RUT 1:19!3	prep	עַד	ʿaḏ-	־	5704	עַד		ἕως	2193	until	until	一直		R	H	עַד	preposition									
+o080010190041	RUT 1:19!4	verb	בֹּאָ֖			0935	בּוֹא	1			came	came	来到	qal	Vqc	H	בּוֹא	verb					infinitive construct		A0:080010190042;		
+o080010190042	RUT 1:19!4	pron	נָה		 	2004	הוּא				they	they	他们		Sp3fp	H	הוּא	suffix	third	feminine	plural		pronominal				080010140072 080010160021
+o080010190051	RUT 1:19!5	noun	בֵּ֣ית		 	1035	בֵּית לֶחֶם		βαιθλεεμ	965	Bethlehem				Np	H	בֵּית לֶחֶם	noun					proper				
+o080010190061	RUT 1:19!6	noun	לָ֑חֶם		 	1035	בֵּית לֶחֶם		βαιθλεεμ	965	Bethlehem				Np	H	בֵּית לֶחֶם	noun					proper				
+o080010190071	RUT 1:19!7	cj	וַ	wa		2050b	וְ				and	and			C	H	וְ	conjunction									
+o080010190072	RUT 1:19!7	verb	יְהִ֗י	yəhiy	 	1961	הָיָה				it.was	he was	他是	qal	Vqw3ms	H	הָיָה	verb	third	masculine	singular		wayyiqtol				
+o080010190081	RUT 1:19!8	prep	כְּ	kə		3509a	כְּ				just	when	时候		R	H	כְּ	preposition									
+o080010190082	RUT 1:19!8	verb	בֹאָ֨			0935	בּוֹא	1			as	came	到	qal	Vqc	H	בּוֹא	verb					infinitive construct		A0:080010190073;		
+o080010190083	RUT 1:19!8	pron	נָה֙		 	2004	הוּא				they.came	they	她们		Sp3fp	H	הוּא	suffix	third	feminine	plural		pronominal				080010140072 080010160021
+o080010190091	RUT 1:19!9	noun	בֵּ֣ית		 	1035	בֵּית לֶחֶם				Bethlehem				Np	H	בֵּית לֶחֶם	noun					proper				
+o080010190101	RUT 1:19!10	noun	לֶ֔חֶם		 	1035	בֵּית לֶחֶם				Bethlehem				Np	H	בֵּית לֶחֶם	noun					proper				
+o080010190111	RUT 1:19!11	cj	וַ	wa		2050b	וְ		καὶ	2532	and	then			C	H	וְ	conjunction									
+o080010190112	RUT 1:19!11	verb	תֵּהֹ֤ם	tēhōm	 	1949	הוּם	1	ἤξησεν		it.was.stirred	stirred	骚动	niphal	VNw3fs	H	הוּם	verb	third	feminine	singular		wayyiqtol		A0:080010190112;		
+o080010190121	RUT 1:19!12	noun	כָּל	kol-	־	3605	כֹּל		πᾶσα	3956	all	whole	全		Ncmsc	H	כֹּל	noun		masculine	singular	construct	common				
+o080010190131	RUT 1:19!13	art	הָ	hā		1886a	הַ		ἡ	3588	the	the			Td	H	הַ	particle					definite article				
+o080010190132	RUT 1:19!13	noun	עִיר֙	ʿîr	 	5892	עִיר	1	πόλις	4172	city	town	城		Ncfsa	H	עִיר	noun		feminine	singular	absolute	common				
+o080010190141	RUT 1:19!14	prep	עֲלֵי			5921	עַל		ἐπ’	1909	on	because of	因		R	H	עַל	preposition									
+o080010190142	RUT 1:19!14	pron	הֶ֔ן		 	2004	הוּא		αὐταῖς	846	them	them	她们		Sp3fp	H	הוּא	suffix	third	feminine	plural		pronominal				080010140072 080010160021
+o080010190151	RUT 1:19!15	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010190152	RUT 1:19!15	verb	תֹּאמַ֖רְנָה	tōʾmarənâ	 	0559	אָמַר	1	εἶπον	2036	they.[fem].said	said	说	qal	Vqw3fp	H	אָמַר	verb	third	feminine	plural		wayyiqtol		A0:080010190112;	080010190112	
+o080010190161	RUT 1:19!16	ptcl	הֲ	hă		1886b	הֲ		αὕτη	3778	[is]	?	吗		Ti	H	הֲ	particle					interrogative				
+o080010190162	RUT 1:19!16	adj	זֹ֥את	zōʾṯ	 	2063	זֹאת		ἐστὶν	2076	this?	this	这		Pdxfs	H	זֹאת	pronoun	unknown: x	feminine	singular		demonstrative				080010140072
+o080010190171	RUT 1:19!17	noun	נָעֳמִֽי	nāʿŏmiy:	׃	5281	נׇעֳמִי		νωεμιν		Naomi	Naomi	拿俄米		Np	H	נׇעֳמִי	noun					proper				
+o080010200011	RUT 1:20!1	cj	וַ	wa		2050b	וְ		καὶ	2532	and	and			C	H	וְ	conjunction									
+o080010200012	RUT 1:20!1	verb	תֹּ֣אמֶר	tōʾmer	 	0559	אָמַר	1	εἶπεν	2036	she.said	said	说	qal	Vqw3fs	H	אָמַר	verb	third	feminine	singular		wayyiqtol		A0:080010140072;	080010140072	
+o080010200021	RUT 1:20!2	prep	אֲלֵי			0413	אֶל		πρὸς	4314	to	to	对		R	H	אֶל	preposition									
+o080010200022	RUT 1:20!2	pron	הֶ֔ן		 	2004	הוּא		αὐτάς	1438	them	them	她们		Sp3fp	H	הוּא	suffix	third	feminine	plural		pronominal				080010190112
+o080010200031	RUT 1:20!3	adv	אַל	ʾal-	־	0408	אַל		μὴ	3361	do.not	not	不要		Tn	H	אַל	particle					negative				
+o080010200041	RUT 1:20!4	verb	תִּקְרֶ֥אנָה	tiqreʾnâ	 	7121	קָרָא	1	καλεῖτέ		call	call	叫	qal	Vqj2fp	H	קָרָא	verb	second	feminine	plural		jussive		A0:080010190112; A1:080010200061;	080010190112	
+o080010200051	RUT 1:20!5	prep	לִ֖			3807a	לְ				(to)	to	对		R	H	לְ	preposition									
+o080010200052	RUT 1:20!5	pron	י		 	2967a	הוּא		με	3165	me	me	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010140072
+o080010200061	RUT 1:20!6	noun	נָעֳמִ֑י	nāʿŏmiy	 	5281	נׇעֳמִי		νωεμιν		Naomi	Naomi	拿俄米		Np	H	נׇעֳמִי	noun					proper				
+o080010200071	RUT 1:20!7	verb	קְרֶ֤אןָ	qəreʾnā	 	7121	קָרָא	1	καλέσατέ	2564	call	call	叫	qal	Vqv2fp	H	קָרָא	verb	second	feminine	plural		imperative		A0:080010190112; A1:080010200091;	080010190112	
+o080010200081	RUT 1:20!8	prep	לִ			3807a	לְ				(to)	to	对		R	H	לְ	preposition									
+o080010200082	RUT 1:20!8	pron	י֙		 	2967a	הוּא		με	3165	me	me	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010140072
+o080010200091	RUT 1:20!9	adj	מָרָ֔א	mārāʾ	 	4755	מַר	1	πικράν		Mara	mara	玛拉		Np	H	מַר	noun					proper				
+o080010200101	RUT 1:20!10	cj	כִּי	kî-	־	3588	כִּי		ὅτι	3754	(dm)	for	因为		C	H	כִּי	conjunction									
+o080010200111	RUT 1:20!11	verb	הֵמַ֥ר	hēmar	 	4843	מָרַר	1	ἐπικράνθη	4087	he.has.caused.bitterness	made ~ bitter	使~凄惨	hiphil	Vhp3ms	H	מָרַר	verb	third	masculine	singular		qatal		A0:080010200121;		
+o080010200121	RUT 1:20!12	noun	שַׁדַּ֛י	šadday	 	7706	שַׁדַּי				[the].Almighty	Almighty	全能者		Np	H	שַׁדַּי	noun					proper				
+o080010200131	RUT 1:20!13	prep	לִ֖			3807a	לְ		ὁ	3588	to	with	为		R	H	לְ	preposition									
+o080010200132	RUT 1:20!13	pron	י		 	2967a	הוּא		ἱκανὸς	2425	me	me	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010140072
+o080010200141	RUT 1:20!14	adv	מְאֹֽד	məʾōḏ:	׃	3966	מְאֹד		σφόδρα	4970	exceedingly	very	极		D	H	מְאֹד	adverb									
+o080010210011	RUT 1:21!1	pron	אֲנִי֙	ʾănî	 	0589	אֲנִי		ἐγὼ	1473	I	I	我		Pp1cs	H	אֲנִי	pronoun	first	common	singular		personal				080010200091
+o080010210021	RUT 1:21!2	adj	מְלֵאָ֣ה	məlēʾāh	 	4392	מָלֵא	2	πλήρης	4134	full	full	满满		Aafsa	H	מָלֵא	adjective		feminine	singular	absolute	adjective				
+o080010210031	RUT 1:21!3	verb	הָלַ֔כְתִּי	hālaḵətî	 	1980	הָלַךְ	12	ἐπορεύθην	4198	I.went	went away	出去	qal	Vqp1cs	H	הָלַךְ	verb	first	common	singular		qatal		A0:080010210011;		
+o080010210041	RUT 1:21!4	cj	וְ	wə		2050b	וְ		καὶ	2532	and	but	但		C	H	וְ	conjunction									
+o080010210042	RUT 1:21!4	adv	רֵיקָ֖ם	rêqām	 	7387	רֵיקָם		κενὴν		empty	empty	空空		D	H	רֵיקָם	adverb									
+o080010210051	RUT 1:21!5	verb	הֱשִׁיבַ֣			7725	שׁוּב	3	ἀπέστρεψέν	654	bring back	brought ~ back	回来	hiphil	Vhp3ms	H	שׁוּב	verb	third	masculine	singular		qatal		A0:080010210052; AA:080010210061;		
+o080010210052	RUT 1:21!5	pron	נִי		 	5204a	הוּא		με	3165	me	me	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010200091
+o080010210061	RUT 1:21!6	noun	יְהוָ֑ה	yəhwāh	 	3068	יהוה				Yahweh	LORD	耶和华		Np	H	יהוה	noun					proper				
+o080010210071	RUT 1:21!7	prep	לָ֣	lā		3807a	לָמָה								R	H	לָמָה	preposition									
+o080010210072	RUT 1:21!7	pron	מָּה	mmâ	 	4100	מָה		τί	5101	why?	why?	为何		Ti	H	מָה	particle					interrogative				
+o080010210081	RUT 1:21!8	verb	תִקְרֶ֤אנָה	ṯiqreʾnâ	 	7121	קָרָא	1	καλεῖτέ		do.you.call	call	叫	qal	Vqi2fp	H	קָרָא	verb	second	feminine	plural		yiqtol		A0:080010190112; A1:080010210101;	080010190112	
+o080010210091	RUT 1:21!9	prep	לִ			3807a	לְ				(to)	to	对		R	H	לְ	preposition									
+o080010210092	RUT 1:21!9	pron	י֙		 	2967a	הוּא		με	3165	me	me	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010200091
+o080010210101	RUT 1:21!10	noun	נָעֳמִ֔י	nāʿŏmiy	 	5281	נׇעֳמִי		νωεμιν		Naomi	Naomi	拿俄米		Np	H	נׇעֳמִי	noun					proper				
+o080010210111	RUT 1:21!11	cj	וַֽ	wa		2050b	וְ		καὶ	2532	and	now	今		C	H	וְ	conjunction									
+o080010210112	RUT 1:21!11	noun	יהוָה֙	yhwāh	 	3068	יהוה		κύριος	2962	Yahweh	LORD	耶和华		Np	H	יהוה	noun					proper				
+o080010210121	RUT 1:21!12	verb	עָ֣נָה	ʿānâ	 	6030	עָנָה	2	ἐταπείνωσέν		he.has.testified	testified	受苦	qal	Vqp3ms	H	עָנָה	verb	third	masculine	singular		qatal		A0:080010210112;		
+o080010210131	RUT 1:21!13	prep	בִ֔			0871a	בְּ				against	against			R	H	בְּ	preposition									
+o080010210132	RUT 1:21!13	pron	י		 	2967a	הוּא		με	3165	me	me	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010210101
+o080010210141	RUT 1:21!14	cj	וְ	wə		2050b	וְ		καὶ	2532	and.[the]	and			C	H	וְ	conjunction									
+o080010210142	RUT 1:21!14	noun	שַׁדַּ֖י	šadday	 	7706	שַׁדַּי				Almighty	Almighty	全能者		Np	H	שַׁדַּי	noun					proper				
+o080010210151	RUT 1:21!15	verb	הֵ֥רַֽע	hēraʿ		7489	רָעַע	6	ἐκάκωσέν		he.has.done.harm	brought calamity	降祸	hiphil	Vhp3ms	H	רָעַע	verb	third	masculine	singular		qatal		A0:080010210142;		
+o080010210161	RUT 1:21!16	prep	לִֽ			3807a	לְ				to	upon	于		R	H	לְ	preposition									
+o080010210162	RUT 1:21!16	pron	י		׃	2967a	הוּא		με	3165	me	me	我		Sp1cs	H	הוּא	suffix	first	common	singular		pronominal				080010210101
+o080010220011	RUT 1:22!1	cj	וַ	wa		2050b	וְ		καὶ	2532	and	so	所以		C	H	וְ	conjunction									
+o080010220012	RUT 1:22!1	verb	תָּ֣שָׁב	tāšāḇ	 	7725	שׁוּב	1	ἐπέστρεψεν	1994	she.returned	returned	回来	qal	Vqw3fs	H	שׁוּב	verb	third	feminine	singular		wayyiqtol		A0:080010220021;		
+o080010220021	RUT 1:22!2	noun	נָעֳמִ֗י	nāʿŏmiy	 	5281	נׇעֳמִי		νωεμιν		Naomi	Naomi	拿俄米		Np	H	נׇעֳמִי	noun					proper				
+o080010220031	RUT 1:22!3	cj	וְ	wə		2050b	וְ		καὶ	2532	and	and	和		C	H	וְ	conjunction									
+o080010220032	RUT 1:22!3	noun	ר֨וּת	rûṯ	 	7327	רוּת		ρουθ		Ruth	Ruth	路得		Np	H	רוּת	noun					proper				
+o080010220041	RUT 1:22!4	art	הַ	ha		1886a	הַ		ἡ	3588	the.Moabite	the			Td	H	הַ	particle					definite article				
+o080010220042	RUT 1:22!4	noun	מּוֹאֲבִיָּ֤ה	mmôʾăḇiyyāh	 	4125	מוֹאָבִי		μωαβῖτις		[woman]	Moabitess	摩押		Ngfsa	H	מוֹאָבִי	noun		feminine	singular	absolute	gentilic				
+o080010220051	RUT 1:22!5	noun	כַלָּתָ			3618	כַּלָּה	1	νύμφη	3565	daughter-in-law	daughter-in-law	媳妇		Ncfsc	H	כַּלָּה	noun		feminine	singular	construct	common				
+o080010220052	RUT 1:22!5	pron	הּ֙		 	1886d	הוּא		ἡ	3588	her	her	她		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010220021
+o080010220061	RUT 1:22!6	prep	עִמָּ֔			5973	עִם				with	with	和~一同		R	H	עִם	preposition									
+o080010220062	RUT 1:22!6	pron	הּ		 	1886d	הוּא				her	her	她		Sp3fs	H	הוּא	suffix	third	feminine	singular		pronominal				080010220021
+o080010220071	RUT 1:22!7	art	הַ	ha		1886a	הַ				who				Td	H	הַ	particle					definite article				
+o080010220072	RUT 1:22!7	verb	שָּׁ֖בָה	ššāḇâ	 	7725	שׁוּב	1	ἐπιστρέφουσα		she.returned	came back	回来	qal	Vqp3fs	H	שׁוּב	verb	third	feminine	singular		qatal		A0:080010220021;	080010220021	
+o080010220081	RUT 1:22!8	prep	מִ	mi		4480	מִן		ἐχ	1537	from	from	从		R	H	מִן	preposition									
+o080010220082	RUT 1:22!8	noun	שְּׂדֵ֣י	śśəḏēy	 	7704	שָׂדֶה	3	ἀγροῦ	68	the.region(s)	country	地		Ncmpc	H	שָׂדֶה	noun		masculine	plural	construct	common				
+o080010220091	RUT 1:22!9	noun	מוֹאָ֑ב	môʾāḇ	 	4124	מוֹאָב		μωαβ		of.Moab	Moab	摩押		Np	H	מוֹאָב	noun					proper				
+o080010220101	RUT 1:22!10	cj	וְ	wə		2050b	וְ		δὲ	1161	and	and			C	H	וְ	conjunction									
+o080010220102	RUT 1:22!10	pron	הֵ֗מָּה	hēmmâ	 	1992	הֵמָּה		αὐταὶ	846	they	they	她们		Pp3mp	H	הֵמָּה	pronoun	third	masculine	plural		personal				080010220021 080010220032
+o080010220111	RUT 1:22!11	verb	בָּ֚אוּ	bāʾû	 	0935	בּוֹא	1	παρεγενήθησαν	3854	they.came	came	到达	qal	Vqp3cp	H	בּוֹא	verb	third	common	plural		qatal		A0:080010220102;		
+o080010220121	RUT 1:22!12	noun	בֵּ֣ית		 	1035	בֵּית לֶחֶם		βαιθλεεμ	965	Bethlehem				Np	H	בֵּית לֶחֶם	noun					proper				
+o080010220131	RUT 1:22!13	noun	לֶ֔חֶם		 	1035	בֵּית לֶחֶם		βαιθλεεμ	965	Bethlehem				Np	H	בֵּית לֶחֶם	noun					proper				
+o080010220141	RUT 1:22!14	prep	בִּ	bi		0871a	בְּ		ἐν	1722	at.[the]	at	时候		R	H	בְּ	preposition									
+o080010220142	RUT 1:22!14	noun	תְחִלַּ֖ת	ṯəḥillaṯ	 	8462	תְּחִלָּה	1	ἀρξῇ	746	beginning	beginning	开始		Ncfsc	H	תְּחִלָּה	noun		feminine	singular	construct	common				
+o080010220151	RUT 1:22!15	noun	קְצִ֥יר	qəṣiyr	 	7105	קָצִיר	1	θερισμοῦ	2326	of.[the].harvest	harvest	收割		Ncmsc	H	קָצִיר	noun		masculine	singular	construct	common				
+o080010220161	RUT 1:22!16	noun	שְׂעֹרִֽים	śəʿōriym:	׃	8184	שְׂעֹרָה	1	κριθῶν	2915	of.barley(s)	barley	大麦		Ncfpa	H	שְׂעֹרָה	noun		feminine	plural	absolute	common				
