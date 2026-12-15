@@ -61,9 +61,18 @@ def walk_sentence(sentence: ET.Element, book: str, edition: Edition, res: Lowfat
         raise LowfatError(f"{book}: a sentence has {len(roots)} root nodes, expected 1")
 
     # Pass 1: every word under each node, to find leftmost tokens (ids sort in
-    # surface order: fixed-width digits).
+    # surface order: fixed-width digits). WLC <c> is a compound word, not a group.
     leftmost: dict[int, str] = {}
     words: list[ET.Element] = []
+    hebrew = edition.name == "wlc"
+
+    def take_word(node: ET.Element, word: ET.Element, firsts: dict[int, str]) -> None:
+        words.append(word)
+        x = word.attrib.get(XML_ID)
+        if not x:
+            raise LowfatError(f"{book}: a word without xml:id")
+        if id(node) not in firsts or x < firsts[id(node)]:
+            firsts[id(node)] = x
 
     def collect(el: ET.Element) -> str:
         stack = [(el, iter(el))]
@@ -86,14 +95,15 @@ def walk_sentence(sentence: ET.Element, book: str, edition: Edition, res: Lowfat
                         firsts[id(parent)] = first
                 continue
             if child.tag == "w":
-                words.append(child)
-                x = child.attrib.get(XML_ID)
-                if not x:
-                    raise LowfatError(f"{book}: a word without xml:id")
-                if id(node) not in firsts or x < firsts[id(node)]:
-                    firsts[id(node)] = x
+                take_word(node, child, firsts)
             elif child.tag == "wg":
                 stack.append((child, iter(child)))
+            elif hebrew and child.tag == "c":
+                c_words = list(child)
+                if not c_words or any(w.tag != "w" for w in c_words):
+                    raise LowfatError(f"{book}: <c> must contain one or more <w> elements")
+                for w in c_words:
+                    take_word(node, w, firsts)
             else:
                 raise LowfatError(f"{book}: unexpected <{child.tag}> inside a word group")
         return leftmost[id(el)]
@@ -104,14 +114,14 @@ def walk_sentence(sentence: ET.Element, book: str, edition: Edition, res: Lowfat
     res.sentences.append({"id": sid, "book": book, "root_wg": root_wg})
 
     # Pass 2: preorder walk emitting groups, token tree facts and dominance.
+    # WLC stack items also carry a compound <c> role for words that have none.
     wg_ord = 0
     tok_ord = 0
-    hebrew = edition.name == "wlc"
     wg_attrs = WG_ATTRS_HE if hebrew else WG_ATTRS
-    # stack items: (element, depth, parent_wg_id, ancestors[list of wg ids], child_ord)
-    stack = [(roots[0], 0, None, [], 1)]
+    # stack items: (element, depth, parent_wg_id, ancestors[list of wg ids], child_ord, c_role)
+    stack = [(roots[0], 0, None, [], 1, None)]
     while stack:
-        el, depth, parent, ancestors, child_ord = stack.pop()
+        el, depth, parent, ancestors, child_ord, c_role = stack.pop()
         if el.tag == "w":
             x = el.attrib[XML_ID]
             tok_ord += 1
@@ -124,6 +134,8 @@ def walk_sentence(sentence: ET.Element, book: str, edition: Edition, res: Lowfat
                     res.anomalies["token.after_empty"] += 1
                 for a, col in W_TREE_ATTRS_HE.items():
                     tree[col] = el.attrib.get(a)
+                if c_role and el.attrib.get("role") in (None, ""):
+                    tree["role"] = c_role
             else:
                 tree["discontinuous"] = el.attrib.get("discontinuous") == "true"
                 for a, col in W_TREE_ATTRS.items():
@@ -161,7 +173,16 @@ def walk_sentence(sentence: ET.Element, book: str, edition: Edition, res: Lowfat
             # manifest shows when upstream fixes them.
             res.anomalies["wg.role_is_upstream_error_note"] += 1
         res.wgs.append(row)
-        kids = [c for c in el if c.tag in ("wg", "w")]
+        # (element, role inherited from a parent <c>, or None)
+        kids: list[tuple[ET.Element, str | None]] = []
+        for child in el:
+            if child.tag in ("wg", "w"):
+                kids.append((child, None))
+            elif hebrew and child.tag == "c":
+                res.anomalies["wg.compound_c"] += 1
+                role = child.attrib.get("role") or None
+                for w in child:
+                    kids.append((w, role))
         # Push in reverse so the first child is processed first (preorder).
-        for k, child in reversed(list(enumerate(kids, 1))):
-            stack.append((child, depth + 1, wid, ancestors + [wid], k))
+        for k, (child, role) in reversed(list(enumerate(kids, 1))):
+            stack.append((child, depth + 1, wid, ancestors + [wid], k, role))

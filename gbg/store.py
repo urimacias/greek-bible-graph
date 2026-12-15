@@ -107,7 +107,8 @@ def license_problems(lock: Lock, edition: Edition = SBLGNT) -> list[cli.Violatio
 
 # --- source agreement -----------------------------------------------------------
 
-def agreement(tsv: dict[str, dict], tree: dict[str, dict]) -> tuple[list[str], Counter]:
+def agreement(tsv: dict[str, dict], tree: dict[str, dict],
+              edition: Edition = SBLGNT) -> tuple[list[str], Counter]:
     """Cross-check the TSV's copy of every word against the tree's.
 
     Coverage must match exactly (fatal otherwise). Field disagreements are
@@ -122,12 +123,15 @@ def agreement(tsv: dict[str, dict], tree: dict[str, dict]) -> tuple[list[str], C
         fatal.append(f"TSV and lowfat cover different tokens: only in TSV {only_tsv}, "
                      f"only in lowfat {only_tree}")
         return fatal, counts
+    fields = rows.tsv_fields_for(edition)
+    nfc_set = rows.nfc_fields(edition)
+    nfc = hebrew.nfc if edition.normalizer == "hebrew" else greek.nfc
     for xml_id, t in tree.items():
         other = tsv[xml_id]
-        for f in rows.FIELDS:
+        for f in fields:
             a, b = t[f], other[f]
-            if f in rows.NFC_FIELDS:
-                a, b = (greek.nfc(a) if a else a), (greek.nfc(b) if b else b)
+            if f in nfc_set:
+                a, b = (nfc(a) if a else a), (nfc(b) if b else b)
             if a != b:
                 counts[f"tsv_lowfat_mismatch.{f}"] += 1
     return fatal, counts
@@ -438,10 +442,10 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
     base = lock.source_dir(edition.source, root)
     excluded = src.excluded_fields()
     log(f"parsing {edition.source} @ {src.commit[:12]}")
-    tsv, ignored = parse_tsv.read(base / edition.tsv_path, excluded)
+    tsv, ignored = parse_tsv.read(base / edition.tsv_path, excluded, edition=edition)
     lowfat_files = [base / f.path for f in src.files if f.path.startswith(edition.lowfat_prefix)]
     lf = parse_lowfat.parse(lowfat_files, edition)
-    fatal, mismatches = agreement(tsv, lf.token_attrs)
+    fatal, mismatches = agreement(tsv, lf.token_attrs, edition=edition)
     if fatal:
         raise BuildError(fatal)
     rw = rows.build(lf.token_attrs, edition)
