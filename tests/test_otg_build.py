@@ -156,6 +156,19 @@ def test_hebrew_fixture_wlc_anomaly_counts(hebrew_fixture_build):
     assert {key: anomalies[key] for key in expected} == expected
 
 
+def test_hebrew_fixture_pins_all_required_wlc_anomaly_keys(hebrew_fixture_build):
+    fixture_manifest = json.loads(
+        (FIXTURES / "hebrew" / "build-manifest-otg.json").read_text(encoding="utf-8"))
+    summary_keys = {
+        key for key in fixture_manifest["anomalies"]
+        if key.startswith(("lemma_proximity.", "naves.", "openbible."))
+    }
+    required = set(store._WLC_ANOMALY_KEYS) | summary_keys
+    anomalies = hebrew_fixture_build[1]["anomalies"]
+    missing = required - anomalies.keys()
+    assert not missing, sorted(missing)
+
+
 def test_hebrew_fixture_elided_article_tokens(hebrew_fixture_db):
     con = duckdb.connect(str(hebrew_fixture_db), read_only=True)
     try:

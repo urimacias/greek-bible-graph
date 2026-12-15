@@ -2,9 +2,12 @@
   "anomalies": {
     "frame_arg.dangling_dst_dropped": 3,
     "frame_arg.empty_targets_dropped": 111,
+    "frame_arg.malformed": 0,
+    "frame_arg.malformed_target": 0,
     "frame_arg.self_reference": 1,
     "has_subject.dangling_dst_dropped": 1,
     "has_subject.first_target_cycles": 0,
+    "has_subject.implicit": 0,
     "input_not_nfc.lemma": 132,
     "input_not_nfc.text": 171,
     "lemma.cgj_rows": 0,

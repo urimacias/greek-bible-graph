@@ -215,6 +215,9 @@ _WLC_ANOMALY_KEYS = (
     "token.after_absent", "token.key_collision", "wg.compound_c",
     "frame_arg.dangling_dst_dropped", "has_subject.dangling_dst_dropped",
     "refers_to.dangling_dst_dropped", "verse.word_gaps",
+    "frame_arg.self_reference", "frame_arg.empty_targets_dropped",
+    "frame_arg.malformed", "frame_arg.malformed_target",
+    "has_subject.first_target_cycles", "has_subject.implicit",
 )
 
 
