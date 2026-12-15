@@ -66,7 +66,28 @@ def id_format(con, edition: Edition = SBLGNT):
 
 def id_ref_mismatch(con, edition: Edition = SBLGNT):
     name = edition.name
-    return _v("token", "id-ref-mismatch", _rows(con, f"""
+    if name == "wlc":
+        # A morph id is o + book + chapter + verse + word + morph_no. An elided
+        # article appends ה, and that token has an empty surface and class art.
+        sql = """
+        WITH tok AS (
+            SELECT t.id, t.xml_id, t.ref, t.verse_id, t.surface, t.class,
+                   t.chapter, t.verse, t.word, b.code,
+                   'o' || lpad(b.num::VARCHAR, 2, '0')
+                       || lpad(t.chapter::VARCHAR, 3, '0')
+                       || lpad(t.verse::VARCHAR, 3, '0')
+                       || lpad(t.word::VARCHAR, 3, '0')
+                       || t.morph_no::VARCHAR AS base
+            FROM token t JOIN book b ON b.id = t.book_id)
+        SELECT id FROM tok
+        WHERE id <> 'wlc:' || xml_id
+           OR NOT (xml_id = base
+                OR (xml_id = base || 'ה' AND surface = '' AND class = 'art'))
+           OR ref <> code || ' ' || chapter || ':' || verse || '!' || word
+           OR verse_id <> 'wlc:' || code || '.' || chapter || '.' || verse
+        ORDER BY id"""
+    else:
+        sql = f"""
         SELECT t.id FROM token t JOIN book b ON b.id = t.book_id
         WHERE t.id <> '{name}:' || t.xml_id
            OR t.xml_id <> 'n' || lpad(b.num::VARCHAR, 2, '0')
@@ -74,19 +95,24 @@ def id_ref_mismatch(con, edition: Edition = SBLGNT):
                             || lpad(t.verse::VARCHAR, 3, '0') || lpad(t.word::VARCHAR, 3, '0')
            OR t.ref <> b.code || ' ' || t.chapter || ':' || t.verse || '!' || t.word
            OR t.verse_id <> '{name}:' || b.code || '.' || t.chapter || '.' || t.verse
-        ORDER BY t.id"""), "tokens whose id, xml_id, ref and verse disagree")
+        ORDER BY t.id"""
+    return _v("token", "id-ref-mismatch", _rows(con, sql),
+              "tokens whose id, xml_id, ref and verse disagree")
 
 
-def token_order(con):
+def token_order(con, edition: Edition = SBLGNT):
     out = _v("token", "token-order", _rows(con, """
         SELECT id FROM (SELECT id, ord, row_number() OVER (ORDER BY id) AS expect,
                                next_id, lead(id) OVER (PARTITION BY book_id ORDER BY ord) AS nxt
                         FROM token)
         WHERE ord <> expect OR next_id IS DISTINCT FROM nxt ORDER BY id"""),
         "tokens out of surface order or with a broken next_id chain")
-    out += _v("verse", "token-order", _rows(con, """
+    # WLC word numbers repeat: one word can have several morphs.
+    having = ("min(word) <> 1 OR max(word) <> count(DISTINCT word)" if edition.name == "wlc"
+              else "min(word) <> 1 OR max(word) <> count(*) OR count(DISTINCT word) <> count(*)")
+    out += _v("verse", "token-order", _rows(con, f"""
         SELECT verse_id FROM token GROUP BY verse_id
-        HAVING min(word) <> 1 OR max(word) <> count(*) OR count(DISTINCT word) <> count(*)
+        HAVING {having}
         ORDER BY verse_id"""), "verses whose word numbers are not 1..n")
     return out
 
@@ -208,8 +234,31 @@ def forest(con):
 
 # --- normalisation -----------------------------------------------------------------
 
-def normalisation(con):
+def normalisation(con, edition: Edition = SBLGNT):
     out = []
+    if edition.name == "wlc":
+        # lemma is nullable; normalized is not, so it is always compared.
+        out += _v("token", "not-nfc", _rows(con, """
+            SELECT id FROM token
+            WHERE surface <> otg_nfc(surface)
+               OR normalized <> otg_nfc(normalized)
+               OR (lemma IS NOT NULL AND lemma <> otg_nfc(lemma))
+            ORDER BY id"""), "rows with a non-NFC identity string")
+        out += _v("lemma", "not-nfc", _rows(con, """
+            SELECT id FROM lemma WHERE lemma <> otg_nfc(lemma) ORDER BY id"""),
+            "rows with a non-NFC identity string")
+        out += _v("token", "lemma-key", _rows(con, """
+            SELECT id FROM token
+            WHERE surface_key <> otg_key(surface)
+               OR (lemma IS NULL) <> (lemma_key IS NULL)
+               OR (lemma IS NULL) <> (lemma_id IS NULL)
+               OR (lemma IS NOT NULL AND lemma_key <> otg_key(lemma))
+            ORDER BY id"""), "tokens whose stored key is not otg_key() of the value")
+        out += _v("lemma", "lemma-key", _rows(con, """
+            SELECT id FROM lemma
+            WHERE key <> otg_key(lemma) OR id <> 'lemma:' || lemma ORDER BY id"""),
+            "lemmas whose id or key does not derive from the lemma")
+        return out
     for table, cols in (("token", ("surface", "lemma", "normalized")), ("lemma", ("lemma",))):
         cond = " OR ".join(f'"{c}" <> nfc_normalize("{c}")' for c in cols)
         out += _v(table, "not-nfc", _rows(con, f'SELECT id FROM "{table}" WHERE {cond} ORDER BY id'),
@@ -287,8 +336,9 @@ def add_arguments(p) -> None:
 
 
 def run(args) -> int:
+    edition = getattr(args, "_edition", SBLGNT)
     db = cli.db_of(args)
     if not db.is_file():
-        print(f"error: no database at {db} (run `gbg build`)", file=sys.stderr)
+        print(f"error: no database at {db} (run `{edition.prog} build`)", file=sys.stderr)
         return cli.EXIT_USAGE
-    return cli.report(lint(db), "gbg lint")
+    return cli.report(lint(db), f"{edition.prog} lint")
