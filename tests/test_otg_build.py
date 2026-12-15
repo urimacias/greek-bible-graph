@@ -7,13 +7,19 @@ from pathlib import Path
 import duckdb
 
 from conftest import FIXTURES
-from gbg import books, editions, graphdef, licenses, manifest, sources
+from gbg import books, editions, graphdef, licenses, manifest, queries, sources
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 def _column_map(table):
     return {c.name: c for c in table.columns}
+
+
+def _run_query(db, name, **params):
+    res = queries.run_saved(ROOT, db, name, {k: str(v) for k, v in params.items()},
+                            limit=10_000)
+    return [dict(zip(res.columns, r)) for r in res.rows]
 
 
 def test_wlc_token_columns_and_nullability():
@@ -171,3 +177,27 @@ def test_hebrew_fixture_topic_verses_resolve_to_rut_1(hebrew_fixture_db):
             assert all(dst.startswith("wlc:RUT.1.") for dst in dsts), table
     finally:
         con.close()
+
+
+def test_queries_load_all_filters_by_edition():
+    wlc = queries.load_all(ROOT, edition=editions.WLC)
+    assert "subject_lemma_tree_ot" in wlc
+    assert "subject_lemma_tree" not in wlc
+
+    sblgnt = queries.load_all(ROOT, edition=editions.SBLGNT)
+    assert "subject_lemma_tree" in sblgnt
+    assert "subject_lemma_tree_ot" not in sblgnt
+
+
+def test_subject_lemma_tree_ot_runs_on_hebrew_fixture(hebrew_fixture_db):
+    rows = _run_query(hebrew_fixture_db, "subject_lemma_tree_ot", lemma="נׇעֳמִי")
+    assert rows
+    assert all(r["verb_id"].startswith("wlc:") for r in rows)
+    assert all(r["subject_id"].startswith("wlc:") for r in rows)
+
+    scoped = _run_query(hebrew_fixture_db, "subject_lemma_tree_ot",
+                        lemma="נׇעֳמִי", scope="Ruth 1:8-11")
+    assert scoped == [r for r in rows
+                      if r["verb_ref"].split("!")[0] in
+                      ("RUT 1:8", "RUT 1:9", "RUT 1:10", "RUT 1:11")]
+    assert scoped and len(scoped) < len(rows)
