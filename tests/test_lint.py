@@ -62,7 +62,8 @@ PLANTS = {
            'fields', ['gloss']), 'cherith', json_object('license', 'LicenseRef-UsedWithPermission',
            'fields', ['english']), 'clear-synonyms', json_object('license', 'CC-BY-4.0',
            'fields', ['Distance']), 'naves', json_object('license', 'CC-BY-4.0', 'fields',
-           ['entry']), 'openbible', json_object('license', 'CC-BY-4.0', 'fields', ['OSIS']))
+           ['entry']), 'openbible', json_object('license', 'CC-BY-4.0', 'fields', ['OSIS']),
+           'sblgnt-apparatus', json_object('license', 'CC-BY-4.0', 'fields', ['unit_type']))
            WHERE key = 'components'"""],
     "license-unmapped": ["ALTER TABLE token ADD COLUMN mystery VARCHAR"],
     "schema-mismatch": ["ALTER TABLE token DROP COLUMN english"],

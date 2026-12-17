@@ -30,7 +30,7 @@ LEMMA_RE = re.compile(r"^lemma:\S.*$")
 #: Topical-index nodes: upstream curation, keyed by source. Not citable -- a
 #: topic is a reason to look at a verse; the verse is what gets cited.
 TOPIC_RE = re.compile(r"^topic:(naves|openbible):[a-z0-9-]+(/\d+)?$")
-CITABLE = ("token", "verse", "book", "lemma")
+CITABLE = ("token", "verse", "book", "lemma", "variant_unit", "variant_reading")
 
 
 def token_re(edition: Edition = SBLGNT) -> re.Pattern:
@@ -44,7 +44,7 @@ def xmlid_re(edition: Edition = SBLGNT) -> re.Pattern:
 def kinds(edition: Edition = SBLGNT) -> dict[str, re.Pattern]:
     name = edition.name
     xmlid = edition.xmlid_pattern
-    return {
+    out = {
         "token": token_re(edition),
         "verse": re.compile(rf"^{name}:([1-4A-Z][A-Z0-9]{{2}})\.(\d+)\.(\d+)$"),
         "book": re.compile(rf"^{name}:([1-4A-Z][A-Z0-9]{{2}})$"),
@@ -53,6 +53,15 @@ def kinds(edition: Edition = SBLGNT) -> dict[str, re.Pattern]:
         "lemma": LEMMA_RE,
         "topic": TOPIC_RE,
     }
+    if name == "sblgnt":
+        # SBLGNT critical-apparatus ids: sblgnt:vu:<USFM>.<ch>.<v>.<ord> and
+        # sblgnt:vr:<USFM>.<ch>.<v>.<unit_ord>.<reading_ord>.  The apparatus is
+        # SBLGNT-only; WLC has no variant_unit / variant_reading tables.
+        out["variant_unit"] = re.compile(
+            rf"^{name}:vu:([1-4A-Z][A-Z0-9]{{2}})\.(\d+)\.(\d+)\.(\d+)$")
+        out["variant_reading"] = re.compile(
+            rf"^{name}:vr:([1-4A-Z][A-Z0-9]{{2}})\.(\d+)\.(\d+)\.(\d+)\.(\d+)$")
+    return out
 
 
 def token_id(xml_id: str, edition: Edition = SBLGNT) -> str:

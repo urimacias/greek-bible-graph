@@ -45,8 +45,13 @@ PITFALLS = [
     "across sentences; never assume one contains the other.",
     "**Cite tokens, verses and lemmas -- never word groups or sentences.** `wg` and "
     "`sentence` ids are build-local and change when upstream re-brackets.",
-    "**Not in this build:** Louw-Nida semantic domains (not openly licensed), textual "
-    "variants, and the Septuagint. Say so rather than answering from memory.",
+    "**Not in this build:** Louw-Nida semantic domains (not openly licensed) and the "
+    "Septuagint. Say so rather than answering from memory.",
+    "**`variant_witness` records printed edition comparisons, never manuscript collations.** "
+    "The SBLGNT apparatus compares the SBLGNT with printed editions (SBL, WH, WHmarg, WHapp, "
+    "Treg, Tregmarg, NA28, NA27, NIV, RP, TR, Greeven, Holmes). `witness_kind` is always "
+    "`edition`; no papyri, uncials, minuscules, versions or fathers are loaded. Never present "
+    "an edition siglum as a manuscript witness.",
     "**Meaning comes from two open, imperfect layers -- use both.** `token.english_terms` "
     "are stems of a translator's gloss (saved query `lemmas_by_gloss`: type plain English); "
     "`lemma_proximity` is Clear's Strong's-keyed synonym distance, LOWER = closer, each pair "
@@ -188,6 +193,10 @@ def static_doc(edition: Edition = SBLGNT) -> str:
             f"| sentence | `{name}:s:<leftmost token>` | `{name}:s:n57001001001` | no |",
             f"| word group | `{name}:wg:<leftmost token>.<depth>` | "
             f"`{name}:wg:n57001001001.1` | no |",
+            f"| variant unit | `{name}:vu:<USFM>.<ch>.<v>.<ord>` | "
+            f"`{name}:vu:PHM.1.2.1` | yes |",
+            f"| variant reading | `{name}:vr:<USFM>.<ch>.<v>.<unit_ord>.<reading_ord>` | "
+            f"`{name}:vr:PHM.1.2.1.2` | yes |",
             "", "`gbg resolve \"Phlm 10\"` turns a reference into ids; `gbg ref` shows a passage.",
             "", "## Macros (stored in the database)", "",
             "- `gbg_key(s)` -- accent-, breathing-, case- and punctuation-free lookup key.",

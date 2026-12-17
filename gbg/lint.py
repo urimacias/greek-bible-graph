@@ -23,7 +23,7 @@ import sys
 
 import duckdb
 
-from . import cli, db as dbmod, graphdef, ids, licenses
+from . import cli, db as dbmod, graphdef, ids, licenses, parse_apparatus
 from .editions import SBLGNT, Edition
 
 MAX_SHOWN = 20
@@ -365,8 +365,67 @@ def license_rules(con, edition: Edition = SBLGNT):
     return out
 
 
+# --- SBLGNT critical apparatus ----------------------------------------------------
+
+def variant_base_reading(con, edition: Edition = SBLGNT):
+    """Every variation unit has exactly one base reading, and it is reading 1."""
+    if edition.name != "sblgnt":
+        return []
+    return _v("variant_unit", "variant-base-reading", _rows(con, """
+        SELECT u.id FROM variant_unit u
+        LEFT JOIN (
+            SELECT unit_id,
+                   count(*) FILTER (WHERE is_base) AS n_base,
+                   count(*) FILTER (WHERE is_base AND reading_ord = 1) AS n_base_first
+            FROM variant_reading GROUP BY unit_id) r ON r.unit_id = u.id
+        WHERE coalesce(r.n_base, 0) <> 1 OR coalesce(r.n_base_first, 0) <> 1
+        ORDER BY u.id"""), "variation units without exactly one base reading at reading 1")
+
+
+def variant_witness_present(con, edition: Edition = SBLGNT):
+    """Every reading has at least one supporting edition witness."""
+    if edition.name != "sblgnt":
+        return []
+    return _v("variant_reading", "variant-witness-present", _rows(con, """
+        SELECT r.id FROM variant_reading r
+        LEFT JOIN variant_witness w ON w.reading_id = r.id
+        WHERE w.reading_id IS NULL ORDER BY r.id"""),
+        "variant readings with no witness")
+
+
+def variant_span_order(con, edition: Edition = SBLGNT):
+    """A unit's start/end token span is ordered and matches anchor_pos."""
+    if edition.name != "sblgnt":
+        return []
+    return _v("variant_unit", "variant-span-order", _rows(con, """
+        SELECT DISTINCT u.id FROM variant_unit u
+        JOIN token s ON s.id = u.start_token_id
+        LEFT JOIN token e ON e.id = u.end_token_id
+        WHERE s.verse_id <> u.verse_id
+           OR (e.id IS NOT NULL AND (e.ord < s.ord OR e.book_id <> s.book_id))
+           OR (u.anchor_pos = 'at' AND u.end_token_id IS NULL)
+           OR (u.anchor_pos <> 'at' AND u.end_token_id IS NOT NULL)
+        ORDER BY u.id"""), "variation units with a reversed, misplaced or anchor-inconsistent span")
+
+
+def variant_witness_kind(con, edition: Edition = SBLGNT):
+    """Witnesses are edition comparisons with a known siglum and support type."""
+    if edition.name != "sblgnt":
+        return []
+    sigla = ", ".join(f"'{s}'" for s in parse_apparatus.SIGLA)
+    supports = ", ".join(f"'{s}'" for s in parse_apparatus.SUPPORT_TYPES)
+    return _v("variant_witness", "variant-witness-kind", _rows(con, f"""
+        SELECT reading_id || ':' || witness_id FROM variant_witness
+        WHERE witness_kind <> '{parse_apparatus.WITNESS_KIND}'
+           OR siglum NOT IN ({sigla})
+           OR support_type NOT IN ({supports})
+        ORDER BY 1"""), "witnesses that are not edition comparisons with a known siglum/support")
+
+
 RULES = (id_format, id_ref_mismatch, token_order, morph_order, lang_value, spans,
-         dangling_edges, implicit_target, tiers, forest, normalisation, license_rules)
+         dangling_edges, implicit_target, tiers, forest, normalisation, license_rules,
+         variant_base_reading, variant_witness_present, variant_span_order,
+         variant_witness_kind)
 
 
 def lint(db_path) -> list[cli.Violation]:

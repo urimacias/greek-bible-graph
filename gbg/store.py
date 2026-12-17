@@ -38,19 +38,22 @@ from pathlib import Path
 
 import duckdb
 
-from . import (books, cli, english, graphdef, greek, hebrew, licenses, manifest, parse_hebrew,
-               parse_lowfat, parse_topics, parse_tsv, rows)
+from . import (books, cli, english, graphdef, greek, hebrew, licenses, manifest, parse_apparatus,
+               parse_hebrew, parse_lowfat, parse_topics, parse_tsv, rows)
 from .editions import SBLGNT, Edition
 from .sources import Lock, load_lock, verify_files
 
 SOURCE = SBLGNT.source
+APPARATUS = parse_apparatus.SOURCE
 NAVES, NAVES_PATH = "naves", "NavesTopicalDictionary.csv"
 OPENBIBLE, OPENBIBLE_PATH = "openbible-topics", "topic-scores.zip"
 
 
 def sources_for(edition: Edition = SBLGNT) -> tuple[str, ...]:
     """Every source a build reads, in the order their attributions are listed."""
-    return (edition.source, NAVES, OPENBIBLE)
+    if edition.name == "wlc":
+        return (edition.source, NAVES, OPENBIBLE)
+    return (edition.source, APPARATUS, NAVES, OPENBIBLE)
 
 
 #: SBLGNT list, kept for callers that still read the constant.
@@ -414,6 +417,66 @@ def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
     return out
 
 
+def load_apparatus(con, staging: Path, parsed: parse_apparatus.Apparatus | None,
+                   edition: Edition = SBLGNT) -> Counter:
+    """Load the SBLGNT apparatus tables and compute syntax_impact_flag in SQL.
+
+    WLC has no apparatus tables: return without touching the database.
+    """
+    if edition.name != "sblgnt" or parsed is None:
+        return Counter()
+    V, I, B = "VARCHAR", "INTEGER", "BOOLEAN"
+    stage(con, staging, "_variant_unit", parsed.units, {
+        "id": V, "edition": V, "verse_id": V, "start_token_id": V, "end_token_id": V,
+        "anchor_pos": V, "unit_type": V, "base_text": V, "source_dataset": V, "license": V,
+    })
+    stage(con, staging, "_variant_reading", parsed.readings, {
+        "id": V, "unit_id": V, "reading_ord": I, "is_base": B, "reading_text": V,
+        "normalized_text": V, "lemma_impact": B, "morph_impact": B,
+        "syntax_impact_flag": B,
+    })
+    stage(con, staging, "_variant_witness", parsed.witnesses, {
+        "reading_id": V, "witness_id": V, "witness_kind": V, "siglum": V,
+        "date_range": V, "support_type": V,
+    })
+    for table, temp in (("variant_unit", "_variant_unit"),
+                        ("variant_reading", "_variant_reading"),
+                        ("variant_witness", "_variant_witness")):
+        cols = [c.name for c in graphdef.by_name(edition)[table].columns]
+        insert(con, table, {c: c for c in cols}, f'FROM "{temp}"', edition)
+    # syntax_impact_flag: does any token in the base span touch a clause role,
+    # a word-group clause role, a frame argument, coreference or a subject?
+    con.execute("""
+        UPDATE variant_reading AS vr
+        SET syntax_impact_flag = TRUE
+        WHERE EXISTS (
+            SELECT 1
+            FROM variant_unit vu
+            JOIN token s ON s.id = vu.start_token_id
+            JOIN token e ON e.id = coalesce(vu.end_token_id, vu.start_token_id)
+            JOIN token t ON t.ord BETWEEN s.ord AND e.ord
+            WHERE vu.id = vr.unit_id
+              AND (
+                t.role IN ('s', 'v', 'o', 'io', 'o2')
+                OR EXISTS (SELECT 1 FROM dominance d
+                           JOIN wg w ON w.id = d.wg_id
+                           WHERE d.token_id = t.id
+                             AND w.role IN ('s', 'v', 'o', 'io', 'o2'))
+                OR EXISTS (SELECT 1 FROM frame_arg f
+                           WHERE f.src = t.id OR f.dst = t.id)
+                OR EXISTS (SELECT 1 FROM refers_to r
+                           WHERE r.src = t.id OR r.dst = t.id)
+                OR EXISTS (SELECT 1 FROM has_subject h
+                           WHERE h.src = t.id OR h.dst = t.id)
+              )
+        )
+    """)
+    out = Counter(parsed.anomalies)
+    out["apparatus.units"] = len(parsed.units)
+    out.setdefault("apparatus.unaligned_units", 0)
+    return out
+
+
 def load_topics(con, staging: Path, name: str, parsed: parse_topics.Topics,
                 edition: Edition = SBLGNT) -> Counter:
     """One topical source -> <name>_topic + <name>_topic_verse, spans resolved in SQL.
@@ -615,6 +678,7 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
     src = lock.source(edition.source)
     ref_prefixes = None
     only_paths = None
+    apparatus_only = None
     lowfat_entries = [f for f in src.files if f.path.startswith(edition.lowfat_prefix)]
     if books is not None:
         codes = {c.strip().upper() for c in books}
@@ -628,10 +692,25 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
                           if Path(f.path).name.startswith(name_prefixes)]
         only_paths = {f.path for f in lowfat_entries} | {edition.tsv_path, PROXIMITY_PATH}
         ref_prefixes = tuple(f"{c} " for c in sorted(codes))
+        if edition.name == "sblgnt":
+            wanted = {parse_apparatus.BOOK_FILE[c] for c in codes
+                      if c in parse_apparatus.BOOK_FILE}
+            apparatus_only = {f.path for f in lock.source(APPARATUS).files
+                              if Path(f.path).name in wanted}
+    apparatus_entries = []
+    if edition.name == "sblgnt":
+        apparatus_entries = [
+            f for f in lock.source(APPARATUS).files
+            if f.path.startswith("data/sblgntapp/xml/")
+            and (apparatus_only is None or f.path in apparatus_only)]
     problems = []
     for name in sources:
-        problems += verify_files(
-            lock, name, root, only_paths=only_paths if name == edition.source else None)
+        paths = None
+        if name == edition.source:
+            paths = only_paths
+        elif name == APPARATUS and edition.name == "sblgnt":
+            paths = apparatus_only
+        problems += verify_files(lock, name, root, only_paths=paths)
     if problems:
         raise BuildError(problems)
     lic = license_problems(lock, edition)
@@ -652,6 +731,11 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
     if fatal:
         raise BuildError(fatal)
     rw = rows.build(lf.token_attrs, edition)
+    apparatus = None
+    if edition.name == "sblgnt":
+        app_base = lock.source_dir(APPARATUS, root)
+        apparatus = parse_apparatus.parse(
+            [app_base / f.path for f in apparatus_entries], rw.tokens, edition)
     naves = parse_topics.parse_naves(lock.source_dir(NAVES, root) / NAVES_PATH)
     openbible = parse_topics.parse_openbible(lock.source_dir(OPENBIBLE, root) / OPENBIBLE_PATH)
 
@@ -682,6 +766,8 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
         log("loading")
         # update(), not +=: a Counter sum drops zero counts, and a pinned zero is a finding
         anomalies.update(load(con, staging, rw, lf, base / PROXIMITY_PATH, edition))
+        if edition.name == "sblgnt":
+            anomalies.update(load_apparatus(con, staging, apparatus, edition))
         anomalies.update(load_topics(con, staging, "naves", naves, edition))
         anomalies.update(load_topics(con, staging, "openbible", openbible, edition))
         if edition.name == "wlc":

@@ -1,5 +1,7 @@
 {
   "anomalies": {
+    "apparatus.unaligned_units": 0,
+    "apparatus.units": 41,
     "frame_arg.implicit": 11,
     "lemma_proximity.edges_beyond_rows": 0,
     "lemma_proximity.rows_greek_unmapped": 5397,
@@ -43,6 +45,14 @@
       "commit": "2026-09-21",
       "files": {
         "topic-scores.zip": "9c7eaea5f7a6ee1d1b85dc5a3a9063e6edb41a8593c57999c4310b2f951a8641"
+      }
+    },
+    "sblgnt-apparatus": {
+      "commit": "489e9591fcb25c7d13c953247376aec4e3b5f431",
+      "files": {
+        "data/sblgntapp/xml/2John.xml": "be181bbc21d25415543b9e2f809ae7e4803e44fc8709b4695481e0047eee3af3",
+        "data/sblgntapp/xml/3John.xml": "c269bf3705e06f96ac907fc2d81433272f4e472972d3c2de0e8ac993404f5e6b",
+        "data/sblgntapp/xml/Phlm.xml": "2406a25632e7971cf0a033d1d2bca5534e343ca6f5828b99ca9cc302014c80f1"
       }
     }
   },
@@ -111,6 +121,21 @@
       "content_sha256": "94173d4a42f30e9449d54b10c00e387aeb4c1ea08ba35eb12ede6797079a408b",
       "rows": 798,
       "schema_sha256": "d358b7dfc040277e337da44910a909cc2db702a55e8c8e782e33b5383db617e9"
+    },
+    "variant_reading": {
+      "content_sha256": "df8bf6c275759b6f60f36822b3057950e16ded210e33dcce2d12a5645f327673",
+      "rows": 82,
+      "schema_sha256": "c7564132eae74ceadb453ea8759a870bdeb73b3d6f34bcebef891b683d796942"
+    },
+    "variant_unit": {
+      "content_sha256": "c5911ebe06b8f8bd64929ec7a74058e72a1481737d3ac06a6ab70492fd7bd7a8",
+      "rows": 41,
+      "schema_sha256": "916337aad12a171975f307144b11a573b5cea59f324da590ab2be27bcde0a0d8"
+    },
+    "variant_witness": {
+      "content_sha256": "2d6e92bfbdc17e9bf43c355e203f8ea6dac9a88084c0d844e08a84d045b80af8",
+      "rows": 209,
+      "schema_sha256": "fb6666e524d3ff6071e584f034e41427aed51418cbfb92e090f7399cd74fd5cf"
     },
     "verse": {
       "content_sha256": "c1aa2e30cdbd4ae0e59c137cca70a03e87e5bd4ac1446e8b4d3e63f53532df4f",

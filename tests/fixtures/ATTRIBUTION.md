@@ -18,3 +18,8 @@ and the OpenBible topics that cite Philemon, 2 John or 3 John.
 
 - Nave's Topical Bible (Orville J. Nave, 1896), as structured data in BibleData by Brady Stephenson, https://github.com/BradyStephenson/bible-data (CC BY 4.0) (CC-BY-4.0), naves @ 8799b409c82a5d4acebba3be5107d6eff7c85d78
 - Topical Bible data from OpenBible.info, https://www.openbible.info/topics (CC BY) (CC-BY-4.0), openbible-topics @ 2026-09-21
+
+`tests/fixtures/sblgnt-apparatus/` is a verbatim subset of the SBLGNT critical
+apparatus XML (Philemon, 2 John and 3 John only):
+
+- SBL Greek New Testament (SBLGNT), copyright 2010 by the Society of Biblical Literature and Logos Bible Software, https://github.com/Faithlife/SBLGNT (CC-BY-4.0), sblgnt-apparatus @ 489e9591fcb25c7d13c953247376aec4e3b5f431

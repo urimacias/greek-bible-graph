@@ -10,6 +10,8 @@ from gbg import editions, ids
     ("sblgnt:PHM", "book"),
     ("sblgnt:s:n57001001001", "sentence"),
     ("sblgnt:wg:n57001001001.2", "wg"),
+    ("sblgnt:vu:PHM.1.2.1", "variant_unit"),
+    ("sblgnt:vr:PHM.1.2.1.2", "variant_reading"),
     ("lemma:θεός", "lemma"),
     ("n57001001001", None),          # bare MACULA id: no edition, not citable
     ("sblgnt:n5700100100", None),    # wrong width
@@ -27,7 +29,8 @@ def test_minting_round_trips():
 
 
 def test_only_stable_kinds_are_citable():
-    assert set(ids.CITABLE) == {"token", "verse", "book", "lemma"}
+    assert set(ids.CITABLE) == {
+        "token", "verse", "book", "lemma", "variant_unit", "variant_reading"}
 
 
 def test_wlc_token_parts():

@@ -210,6 +210,63 @@
           "topic-scores.zip": "db301bfc4f9e2e27ec9bb098e86acfe11cf0dbefe3009df3e1c1532ac8281a9a"
         }
       }
+    },
+    "sblgnt-apparatus": {
+      "repo": "https://github.com/Faithlife/SBLGNT",
+      "raw_url": "https://raw.githubusercontent.com/Faithlife/SBLGNT/{commit}/{path}",
+      "commit": "489e9591fcb25c7d13c953247376aec4e3b5f431",
+      "license": "CC-BY-4.0",
+      "attribution": "SBL Greek New Testament (SBLGNT), copyright 2010 by the Society of Biblical Literature and Logos Bible Software, https://github.com/Faithlife/SBLGNT",
+      "files": [
+        {
+          "path": "data/sblgntapp/xml/Phlm.xml",
+          "sha256": "2406a25632e7971cf0a033d1d2bca5534e343ca6f5828b99ca9cc302014c80f1",
+          "bytes": 1679
+        },
+        {
+          "path": "data/sblgntapp/xml/2John.xml",
+          "sha256": "be181bbc21d25415543b9e2f809ae7e4803e44fc8709b4695481e0047eee3af3",
+          "bytes": 1404
+        },
+        {
+          "path": "data/sblgntapp/xml/3John.xml",
+          "sha256": "c269bf3705e06f96ac907fc2d81433272f4e472972d3c2de0e8ac993404f5e6b",
+          "bytes": 921
+        }
+      ],
+      "components": {
+        "sblgnt-apparatus": {
+          "fields": [
+            "unit_type",
+            "base_text",
+            "source_dataset",
+            "license",
+            "reading_text",
+            "normalized_text",
+            "witness_id",
+            "witness_kind",
+            "siglum",
+            "date_range",
+            "support_type"
+          ],
+          "license": "CC-BY-4.0",
+          "attribution": "SBL Greek New Testament (SBLGNT), copyright 2010 by the Society of Biblical Literature and Logos Bible Software, https://github.com/Faithlife/SBLGNT"
+        }
+      },
+      "local_dir": "sblgnt-apparatus",
+      "derived": {
+        "tool": "tools/make_fixture.py",
+        "books": [
+          "2JN",
+          "3JN",
+          "PHM"
+        ],
+        "inputs": {
+          "data/sblgntapp/xml/Phlm.xml": "2406a25632e7971cf0a033d1d2bca5534e343ca6f5828b99ca9cc302014c80f1",
+          "data/sblgntapp/xml/2John.xml": "be181bbc21d25415543b9e2f809ae7e4803e44fc8709b4695481e0047eee3af3",
+          "data/sblgntapp/xml/3John.xml": "c269bf3705e06f96ac907fc2d81433272f4e472972d3c2de0e8ac993404f5e6b"
+        }
+      }
     }
   }
 }

@@ -26,6 +26,16 @@ the United Bible Societies MARBLE project and are "used with permission", not
 under an open license. They are removed at parse time and from the test
 fixtures, and no built artifact contains them.
 
+## SBLGNT critical apparatus -- CC BY 4.0
+
+The SBLGNT critical apparatus XML from Faithlife/SBLGNT is pinned by commit in
+`sources.lock.json`. It records printed edition comparisons (`variant_unit`,
+`variant_reading`, `variant_witness`) and never primary manuscript collations.
+
+| Component | Fields used | License | Attribution |
+|---|---|---|---|
+| SBLGNT apparatus | `variant_unit`, `variant_reading`, `variant_witness` fields | CC BY 4.0 | SBL Greek New Testament (SBLGNT), copyright 2010 by the Society of Biblical Literature and Logos Bible Software, https://github.com/Faithlife/SBLGNT |
+
 ## MACULA Hebrew Linguistic Datasets -- CC BY 4.0
 
 MACULA Hebrew Linguistic Datasets, available at https://github.com/Clear-Bible/macula-hebrew/

@@ -53,7 +53,7 @@ pass "committed fixture manifest reproduces"
 BAD="$WORK/badfix"
 mkdir -p "$BAD"
 cp -r "$ROOT/tests/fixtures/macula" "$ROOT/tests/fixtures/naves" \
-      "$ROOT/tests/fixtures/openbible" "$BAD/"
+      "$ROOT/tests/fixtures/openbible" "$ROOT/tests/fixtures/sblgnt-apparatus" "$BAD/"
 cp "$FXLOCK" "$BAD/"
 "$PY" - "$BAD" <<'PYEOF'
 import hashlib, json, sys

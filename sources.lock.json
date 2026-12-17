@@ -5039,6 +5039,169 @@
           "attribution": "Topical Bible data from OpenBible.info, https://www.openbible.info/topics (CC BY)"
         }
       }
+    },
+    "sblgnt-apparatus": {
+      "repo": "https://github.com/Faithlife/SBLGNT",
+      "raw_url": "https://raw.githubusercontent.com/Faithlife/SBLGNT/{commit}/{path}",
+      "commit": "489e9591fcb25c7d13c953247376aec4e3b5f431",
+      "license": "CC-BY-4.0",
+      "attribution": "SBL Greek New Testament (SBLGNT), copyright 2010 by the Society of Biblical Literature and Logos Bible Software, https://github.com/Faithlife/SBLGNT",
+      "files": [
+        {
+          "path": "data/sblgntapp/xml/1Cor.xml",
+          "sha256": "07f4396a925927605eb1eb583aa979ecfa28866ce7a69b0346c6555a74a7f253",
+          "bytes": 33262
+        },
+        {
+          "path": "data/sblgntapp/xml/1John.xml",
+          "sha256": "d9af0024a9722dba8c61d3fc60fc44155db7bd3fb40f5f3b4230db62f8ec47ec",
+          "bytes": 6302
+        },
+        {
+          "path": "data/sblgntapp/xml/1Pet.xml",
+          "sha256": "638eb96c192f70019bad44bb53b90ae62fc096886cf6a6923ba96b6fc5b50e6e",
+          "bytes": 8195
+        },
+        {
+          "path": "data/sblgntapp/xml/1Thess.xml",
+          "sha256": "bdec88c3fed39c87abf01d310f8dd1cc7c6fc5bd515b8e2cc0d998a5259c5fab",
+          "bytes": 4920
+        },
+        {
+          "path": "data/sblgntapp/xml/1Tim.xml",
+          "sha256": "21ef281fb93639a1b4a4772e91d986c9cc6df7355837040e57343bb6b8f38e2f",
+          "bytes": 4540
+        },
+        {
+          "path": "data/sblgntapp/xml/2Cor.xml",
+          "sha256": "ef5bbfc060859968c78398abbedfe0b69b21ea4e0d4d8b21744ce6045e984b5d",
+          "bytes": 17050
+        },
+        {
+          "path": "data/sblgntapp/xml/2John.xml",
+          "sha256": "be181bbc21d25415543b9e2f809ae7e4803e44fc8709b4695481e0047eee3af3",
+          "bytes": 1404
+        },
+        {
+          "path": "data/sblgntapp/xml/2Pet.xml",
+          "sha256": "015085123c3052124c8140bef4a90dc021911d155852ecb7f94ccf42305c63fa",
+          "bytes": 4797
+        },
+        {
+          "path": "data/sblgntapp/xml/2Thess.xml",
+          "sha256": "fa01c818c621b62c73d88b738bbe37b4b5e70e942779b2d5dd619792fe2e664b",
+          "bytes": 3107
+        },
+        {
+          "path": "data/sblgntapp/xml/2Tim.xml",
+          "sha256": "81c8c82ca62c375adcc1334483f879b9894b6bc9afc1b0dfcdd130f836bc38dc",
+          "bytes": 4093
+        },
+        {
+          "path": "data/sblgntapp/xml/3John.xml",
+          "sha256": "c269bf3705e06f96ac907fc2d81433272f4e472972d3c2de0e8ac993404f5e6b",
+          "bytes": 921
+        },
+        {
+          "path": "data/sblgntapp/xml/Acts.xml",
+          "sha256": "d7f74cc019eecacdaf349e6a125de89dbabc713a7d444890c7598761ef261fbe",
+          "bytes": 100556
+        },
+        {
+          "path": "data/sblgntapp/xml/Col.xml",
+          "sha256": "56aabef0572d4bc4481e245c2f8b42e30eadf0bd7506c39f9b559dc9a56f86cd",
+          "bytes": 6618
+        },
+        {
+          "path": "data/sblgntapp/xml/Eph.xml",
+          "sha256": "a1db24ac35b9e6594be26c0564ccf942d5703ca6aa75633af3a605ce87b696ea",
+          "bytes": 8950
+        },
+        {
+          "path": "data/sblgntapp/xml/Gal.xml",
+          "sha256": "634a02a334c8a039e5ab24311836d903ef8768eb07d086589ecc3d1fabd2d4e5",
+          "bytes": 8500
+        },
+        {
+          "path": "data/sblgntapp/xml/Heb.xml",
+          "sha256": "b4222054f4adfeca8751f927f33200cc1344c8189ba455db24053a2575129a59",
+          "bytes": 15120
+        },
+        {
+          "path": "data/sblgntapp/xml/Jas.xml",
+          "sha256": "0548050efc98e5daab506c0743f86df20bc5a3ff2dc4e241152645a6facf6dbf",
+          "bytes": 8346
+        },
+        {
+          "path": "data/sblgntapp/xml/John.xml",
+          "sha256": "9be56ef52ab655bcb0abf8880db529232f800d592623226b322ae06d4d074baa",
+          "bytes": 73234
+        },
+        {
+          "path": "data/sblgntapp/xml/Jude.xml",
+          "sha256": "930d0f648963cb13282c14d9b1d9fae030a509016c83cfd244311eefbad45a8c",
+          "bytes": 2547
+        },
+        {
+          "path": "data/sblgntapp/xml/Luke.xml",
+          "sha256": "392b3aefbefd625f35cf437d59ab07cc139992352435e8c0dc770b3642cf27f4",
+          "bytes": 109267
+        },
+        {
+          "path": "data/sblgntapp/xml/Mark.xml",
+          "sha256": "119360f19dfafe085c5aa11e869087eaac84d710b72520813977e25d24b1c433",
+          "bytes": 92189
+        },
+        {
+          "path": "data/sblgntapp/xml/Matt.xml",
+          "sha256": "c10a68e83f2506f974d7b5b450416fa10cc9acff3c64adee136349449881d40e",
+          "bytes": 82492
+        },
+        {
+          "path": "data/sblgntapp/xml/Phil.xml",
+          "sha256": "e75c419a71c89b9e77730875d725e4531a444bde307363b2f3fd2871b88d989a",
+          "bytes": 5114
+        },
+        {
+          "path": "data/sblgntapp/xml/Phlm.xml",
+          "sha256": "2406a25632e7971cf0a033d1d2bca5534e343ca6f5828b99ca9cc302014c80f1",
+          "bytes": 1679
+        },
+        {
+          "path": "data/sblgntapp/xml/Rev.xml",
+          "sha256": "dee80ff5c402f74c08c853431ec03c4dd101ed203e86033bbf96fd716e88ff87",
+          "bytes": 41406
+        },
+        {
+          "path": "data/sblgntapp/xml/Rom.xml",
+          "sha256": "fa7542d22d9ac14a5d94162aa1747258ccd2e957b252f013cbd871c608258140",
+          "bytes": 23221
+        },
+        {
+          "path": "data/sblgntapp/xml/Titus.xml",
+          "sha256": "d9b937f57271c59dba745d9daa316e9e8ae87dc614a6e0f0193c5f87b999a997",
+          "bytes": 2265
+        }
+      ],
+      "components": {
+        "sblgnt-apparatus": {
+          "fields": [
+            "unit_type",
+            "base_text",
+            "source_dataset",
+            "license",
+            "reading_text",
+            "normalized_text",
+            "witness_id",
+            "witness_kind",
+            "siglum",
+            "date_range",
+            "support_type"
+          ],
+          "license": "CC-BY-4.0",
+          "attribution": "SBL Greek New Testament (SBLGNT), copyright 2010 by the Society of Biblical Literature and Logos Bible Software, https://github.com/Faithlife/SBLGNT"
+        }
+      }
     }
   }
 }

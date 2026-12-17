@@ -83,6 +83,7 @@ def C(name, type_, doc, component=GBG, **kw) -> Column:
 
 MC = "macula-clear"
 TXT = "sblgnt-text"
+APPARATUS = "sblgnt-apparatus"
 WLC_TXT = "wlc-text"
 MC_HE = "macula-hebrew-clear"
 CHERITH_HE = "cherith-gloss"
@@ -381,6 +382,79 @@ TABLES_GR: tuple[Table, ...] = (
           nullable=False),
         C("dist", "INTEGER", "Levels between them (1 = parent).", nullable=False),
     ), ("wg_id", "token_id")),
+
+    Table("variant_unit", "node",
+          "One variation unit of the SBLGNT critical apparatus: the SBLGNT base reading "
+          "aligned to the tokens it spans, with the variant readings of the compared "
+          "printed editions. Ids are deterministic from the verse and unit order.", (
+        C("id", "VARCHAR", "Variation-unit id, e.g. sblgnt:vu:PHM.1.2.1 "
+          "(sblgnt:vu:<USFM>.<ch>.<v>.<ord>, ord 1-based within verse). Citable.",
+          nullable=False),
+        C("edition", "VARCHAR", "Edition whose tokens the unit is aligned to (sblgnt).",
+          nullable=False),
+        C("verse_id", "VARCHAR", "Verse containing the unit's start token.", ref="verse",
+          label="IN_VERSE", nullable=False),
+        C("start_token_id", "VARCHAR", "First SBLGNT token of the base reading (or the "
+          "adjacent anchor token for an addition).", ref="token", label="STARTS_AT",
+          nullable=False),
+        C("end_token_id", "VARCHAR", "Last SBLGNT token of the base reading; NULL for an "
+          "addition anchored after its token.", ref="token", label="ENDS_AT"),
+        C("anchor_pos", "VARCHAR", "Where the unit sits relative to its token anchor: "
+          "at | before | after.", nullable=False, enum=True),
+        C("unit_type", "VARCHAR", "Kind of difference between base and variant readings: "
+          "substitution | omission | addition | transposition | orthography | edition_diff.",
+          APPARATUS, nullable=False, enum=True),
+        C("base_text", "VARCHAR", "The SBLGNT base reading as printed in the apparatus (NFC).",
+          APPARATUS, nullable=False),
+        C("source_dataset", "VARCHAR", "Upstream dataset name (sblgnt-apparatus).",
+          APPARATUS, nullable=False, enum=True),
+        C("license", "VARCHAR", "License of the apparatus data (CC-BY-4.0).", APPARATUS,
+          nullable=False, enum=True),
+    ), ("id",)),
+
+    Table("variant_reading", "node",
+          "One reading of a variation unit. Reading order 1 is always the SBLGNT base "
+          "reading. Lemma, morphology and syntax impact flags mark what the reading "
+          "changes relative to the base.", (
+        C("id", "VARCHAR", "Reading id, e.g. sblgnt:vr:PHM.1.2.1.2 "
+          "(sblgnt:vr:<USFM>.<ch>.<v>.<unit_ord>.<reading_ord>). Citable.",
+          nullable=False),
+        C("unit_id", "VARCHAR", "Variation unit.", ref="variant_unit", label="IN_UNIT",
+          nullable=False),
+        C("reading_ord", "INTEGER", "Position among the unit's readings, 1-based "
+          "(1 = SBLGNT base).", nullable=False),
+        C("is_base", "BOOLEAN", "True for the SBLGNT base reading.", nullable=False),
+        C("reading_text", "VARCHAR", "Reading text without apparatus markers or sigla "
+          "(NFC); empty for an omission.", APPARATUS, nullable=False),
+        C("normalized_text", "VARCHAR", "NFC/whitespace-normalised reading text.", APPARATUS,
+          nullable=False),
+        C("lemma_impact", "BOOLEAN", "True when the reading differs from the base in its "
+          "lemma-level word keys.", nullable=False),
+        C("morph_impact", "BOOLEAN", "True when the reading's word forms differ from the "
+          "base's word forms.", nullable=False),
+        C("syntax_impact_flag", "BOOLEAN", "True when the base span touches syntax or "
+          "participant data: token.role, dominance+wg.role (s, v, o, io, o2), frame_arg, "
+          "refers_to or has_subject.", nullable=False),
+    ), ("id",)),
+
+    Table("variant_witness", "index",
+          "An edition supporting a variant reading. SBLGNT apparatus witnesses are printed "
+          "edition comparisons only (SBL, WH, WHmarg, WHapp, Treg, Tregmarg, NA28, NA27, "
+          "NIV, RP, TR, Greeven, Holmes) -- never primary manuscript collations.", (
+        C("reading_id", "VARCHAR", "Variant reading attested by this witness.",
+          ref="variant_reading", label="ATTESTS", nullable=False),
+        C("witness_id", "VARCHAR", "Witness id, e.g. sblgnt-apparatus:WH.", APPARATUS,
+          nullable=False),
+        C("witness_kind", "VARCHAR", "Kind of witness; always edition.", APPARATUS,
+          nullable=False, enum=True),
+        C("siglum", "VARCHAR", "Edition siglum as printed: SBL, WH, WHmarg, WHapp, Treg, "
+          "Tregmarg, NA28, NA27, NIV, RP, TR, Greeven, Holmes.", APPARATUS, nullable=False,
+          enum=True),
+        C("date_range", "VARCHAR", "Date range where the source states one; NULL for "
+          "printed editions.", APPARATUS),
+        C("support_type", "VARCHAR", "How the edition supports the reading: "
+          "direct | margin | bracketed.", APPARATUS, nullable=False, enum=True),
+    ), ("reading_id", "witness_id")),
 )
 
 BOOK_HE = Table("book", "node", "The 39 books of the WLC.", (

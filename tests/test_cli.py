@@ -25,7 +25,8 @@ def test_otg_parser_sets_edition_and_prog():
 
 def test_store_sources_for_and_build_entries():
     assert store.sources_for(editions.WLC) == ("macula-hebrew", "naves", "openbible-topics")
-    assert store.sources_for(editions.SBLGNT) == ("macula-greek", "naves", "openbible-topics")
+    assert store.sources_for(editions.SBLGNT) == (
+        "macula-greek", "sblgnt-apparatus", "naves", "openbible-topics")
     assert store.build_entries(editions.WLC) == {
         "otg.duckdb", "otg.duckdb.wal", "otg-parquet", "manifest.json", "staging"}
     assert store.build_entries(editions.SBLGNT) == {
