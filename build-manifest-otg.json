@@ -1,5 +1,8 @@
 {
   "anomalies": {
+    "apparatus.bhk_pages_mapped": 1320,
+    "apparatus.unaligned_units": 0,
+    "apparatus.units": 1260,
     "frame_arg.dangling_dst_dropped": 1387,
     "frame_arg.empty_targets_dropped": 100508,
     "frame_arg.malformed": 0,
@@ -60,6 +63,12 @@
     "transliteration"
   ],
   "sources": {
+    "bhk-1909-pages": {
+      "commit": "1909",
+      "files": {
+        "bhk_1909_pages.tsv": "9a2183fb602c915c972284331e602e4be4de68f05185eacf88e6c63a7e1bcec9"
+      }
+    },
     "macula-hebrew": {
       "commit": "47db250bd55d0d8577f2a94fba114ef16c35b23c",
       "files": {
@@ -1008,9 +1017,58 @@
       "files": {
         "topic-scores.zip": "db301bfc4f9e2e27ec9bb098e86acfe11cf0dbefe3009df3e1c1532ac8281a9a"
       }
+    },
+    "oshb-morphhb": {
+      "commit": "db6c5c9b46b8f39346f10915ddb1a70dcd429901",
+      "files": {
+        "wlc/1Chr.xml": "8b59992b6607c6ca0fc423813be8cc244f011c1da32bc8485c0c0f581a897ed4",
+        "wlc/1Kgs.xml": "832ba10f605dce34c4888ee0a795d91edc2b293391d6ae9c36c36c6350761a3e",
+        "wlc/1Sam.xml": "960432732c22286b82d80b6b25af8d10dc5f2e82a4e5e48b2e3a1b1eea17f3cb",
+        "wlc/2Chr.xml": "507294e8ca0fcf31ec25fe62fa24a7f2581f53116519bf08cfe96ff85e9c99fb",
+        "wlc/2Kgs.xml": "056db5393beaef0a1159d9bcaac7dfd865df9bab2eb240ea90e9fa3f0c0e7449",
+        "wlc/2Sam.xml": "e7793e141ed94eadbd2dfb23936abbb4062e81a7dcd41114a6e36644f50b8333",
+        "wlc/Amos.xml": "6ad94c6a18076762f1a458720c62156d354e5111ee25719b7792b70792d0084d",
+        "wlc/Dan.xml": "bc69d0fa9708dacb11ea6d587509250bf1bcc1b4343eac2d6e97f8b41518fc0d",
+        "wlc/Deut.xml": "04f8087442a1e67a631cd70f2ac4e42fe0a780ae132edb165a3a29f3f290358f",
+        "wlc/Eccl.xml": "2dfc858d19048f6479eca33b9fe781c2d7e9059e9ae3ab0b37b802d3afec02bb",
+        "wlc/Esth.xml": "f9b5b8adaf504dcac409bb6a27c9328967f47eeb4e920070cd53ef5301299019",
+        "wlc/Exod.xml": "04868367cdacb6ccdc61488e923e20f918172042e6437842a0621f63ac5b847f",
+        "wlc/Ezek.xml": "90bf8adfa66b2f6695c702263fe668755c99c6afc386202c12de4f704f5d4e46",
+        "wlc/Ezra.xml": "fb28ff697d0ee17eba5b4db47fb7261ee1870cea0d5701bfc77c9e28d4138129",
+        "wlc/Gen.xml": "0526e5c9a5fb4d907847645f954ed3d1268fa69decbd872056cedd2668d86449",
+        "wlc/Hab.xml": "2592b212d816775adc8dac46bd0c46263982c308a186dde64dfb8239c57bd2d1",
+        "wlc/Hag.xml": "26ebbae4fe491cf89ce70e1264cbcbf66a562b497cb214b677e67a9a43ad545c",
+        "wlc/Hos.xml": "f38ae44a3a97d142768bd5f4d40e77b69265184f9a5aec9e6af1b9b226e8daae",
+        "wlc/Isa.xml": "0807678de609bdef284bed5400b94ddab570d101b593c7f59ae1939015572fa2",
+        "wlc/Jer.xml": "1a7ad7bc26a2cae1d3964230e8eb73043bc1f32505cb86cd69a25261dc39f493",
+        "wlc/Job.xml": "7db3311184122f37a8fd52f3c7c0c4a6d2da7b77ee82f4fdb26bcba9171d297f",
+        "wlc/Joel.xml": "c0fefc6881afe949b023968106cdccc05a690734b8bb6e9aa48914d77e5369af",
+        "wlc/Jonah.xml": "1e1afcc3aaba1399d5c884ee106894c6bfca87c8c81fa57783ab75a923eee17d",
+        "wlc/Josh.xml": "a066200ab2269c0a86a2e9ba119a3d0fce8c5f7ecc44bb53ec134b83dffc6006",
+        "wlc/Judg.xml": "3b3a909f04041dbd52dc6b7293a96ce75d94db8a90fdeda878943db7b8fac57f",
+        "wlc/Lam.xml": "be68fc6a913313367280c2596e28733ee8cf877c12a65227237733b40d0248c4",
+        "wlc/Lev.xml": "e21e70265c9ef500182f8ccb4f4e1186e5a79e1169d24cef23cc479baf07b191",
+        "wlc/Mal.xml": "1583e6a701406dce7b8c2bf85e3522ec31383756de130685fc7c2eb6df8964b2",
+        "wlc/Mic.xml": "267e111adc1b941e32444816af07aa136ecde02cb315cd42597f78b393e67a01",
+        "wlc/Nah.xml": "5993b28bdbee3c922e3e93002d343a655493e8bd45e3472f3b62d77beadcb62c",
+        "wlc/Neh.xml": "be082e95c206469122455b9849d4dd08da50c817732d8198c1beece90402801a",
+        "wlc/Num.xml": "02e4febfcc027d10b3e35e4f091eae67a40d26f37b6254faac6b4af053fe4896",
+        "wlc/Obad.xml": "1e893e552a7ed7e2e6d4048637ff5da8a2853a9e4432f4095cede80b959d850c",
+        "wlc/Prov.xml": "964f99c00239b53b854c4686c99490c8d1ac7664784a30afdfc23781a3abb161",
+        "wlc/Ps.xml": "f8ca52eb40aff5bbcc69f5d9a4e6a668d93a5756d616e233986fa6602abec334",
+        "wlc/Ruth.xml": "fb6a2660383c7176941cb87b2be182ef634b66d49d057635869f4d9cb1f0a11e",
+        "wlc/Song.xml": "5cd6ae36d32c059aaf794af5a5eaed914ac643486db3e412eb0b969760db82ca",
+        "wlc/Zech.xml": "2e287c8d0e0abd3bf601eb8ef9b4ee6ca3ae12cf36c0ed1612a7dcca54a2e777",
+        "wlc/Zeph.xml": "eb5bd2a745fba1ffeed31dfafd834ce7c290929c992390be1a2b9451d22dea2e"
+      }
     }
   },
   "tables": {
+    "apparatus_page": {
+      "content_sha256": "b3f640358f93f771e7bdd4a3ccda3ae264215d474b5a97ef9d26271594a42d03",
+      "rows": 23218,
+      "schema_sha256": "786d228f044f31d9f4d061202e345c9d3c1f72dae033e7ae198eb02324094406"
+    },
     "book": {
       "content_sha256": "95dca85f167226e2e3d9269fefba0abc43146f5c2a9d5200dca5c2ab2905c17d",
       "rows": 39,
@@ -1075,6 +1133,21 @@
       "content_sha256": "fe9e8d279e7c6609818e342b260aceb6fa4705fe360c86ea643d1c556f44f64f",
       "rows": 475911,
       "schema_sha256": "5cef63e564f0e3d53bc8243f3bfffba5e3c9fbf266ad56ff089fc006c8817969"
+    },
+    "variant_reading": {
+      "content_sha256": "f732f3b0f3dcd18246944e98cf18362cc467c7789de2200fd6e26988f5e8d11e",
+      "rows": 2520,
+      "schema_sha256": "c7564132eae74ceadb453ea8759a870bdeb73b3d6f34bcebef891b683d796942"
+    },
+    "variant_unit": {
+      "content_sha256": "bff230264226a425932939a7d22fe8812b5e7f8f082fad5f9d914d6f3f0d6020",
+      "rows": 1260,
+      "schema_sha256": "916337aad12a171975f307144b11a573b5cea59f324da590ab2be27bcde0a0d8"
+    },
+    "variant_witness": {
+      "content_sha256": "698af26ef1e5026311b686a83327316b8433c6c9c7f50c1591640e0a971f539a",
+      "rows": 2520,
+      "schema_sha256": "fb6666e524d3ff6071e584f034e41427aed51418cbfb92e090f7399cd74fd5cf"
     },
     "verse": {
       "content_sha256": "e45d813fbb941c3ad59a23a70ed31f46811c78be57d4118a59998197362a49c7",

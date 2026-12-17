@@ -69,6 +69,10 @@ def search_key(s: str) -> str:
     return " ".join(s.split())
 
 
+#: Short alias used by apparatus comparisons and tests.
+key = search_key
+
+
 def _class(chars: list[str]) -> str:
     return "[" + "".join(chars) + "]"
 

@@ -227,20 +227,27 @@ def test_fixture_apparatus_counts_and_ids(fixture_build, fixture_db):
         con.close()
 
 
-def test_wlc_skips_apparatus_and_has_no_variant_kinds(hebrew_fixture_build, hebrew_fixture_db):
+def test_wlc_carries_ketiv_qere_apparatus_and_apparatus_page(
+        hebrew_fixture_build, hebrew_fixture_db):
     _, manifest = hebrew_fixture_build
-    assert "apparatus.units" not in manifest["anomalies"]
+    assert manifest["anomalies"]["apparatus.units"] == 1
+    assert manifest["anomalies"]["apparatus.unaligned_units"] == 0
+    assert manifest["anomalies"]["apparatus.bhk_pages_mapped"] == 2
     con = duckdb.connect(str(hebrew_fixture_db), read_only=True)
     try:
         tables = {r[0] for r in con.execute(
             "SELECT table_name FROM information_schema.tables").fetchall()}
-        assert not ({"variant_unit", "variant_reading", "variant_witness"} & tables)
+        assert {"variant_unit", "variant_reading", "variant_witness",
+                "apparatus_page"} <= tables
+        assert _count(con, "SELECT count(*) FROM variant_unit") == 1
+        assert _count(con, "SELECT count(*) FROM variant_reading") == 2
+        assert _count(con, "SELECT count(*) FROM variant_witness") == 2
+        assert _count(con, "SELECT count(*) FROM apparatus_page") == 22
     finally:
         con.close()
-    assert "variant_unit" not in ids.kinds(editions.WLC)
-    assert "variant_reading" not in ids.kinds(editions.WLC)
+    assert ids.kind_of("wlc:vu:RUT.1.8.1", editions.WLC) == "variant_unit"
+    assert ids.kind_of("wlc:vr:RUT.1.8.1.2", editions.WLC) == "variant_reading"
     assert ids.kind_of("sblgnt:vu:PHM.1.2.1", editions.WLC) is None
-    assert ids.kind_of("sblgnt:vu:PHM.1.2.1", editions.SBLGNT) == "variant_unit"
 
 
 # --- saved queries ----------------------------------------------------------------
@@ -252,14 +259,18 @@ def _run(fixture_db, name, **params):
 
 
 def test_variant_saved_queries_headers_and_edition():
-    saved = queries.load_all(ROOT, edition=editions.SBLGNT)
+    sblgnt = queries.load_all(ROOT, edition=editions.SBLGNT)
+    wlc = queries.load_all(ROOT, edition=editions.WLC)
     for name in ("variants_in_passage", "variants_affecting_syntax",
                  "variants_affecting_participants"):
-        q = saved[name]
-        assert q.edition == "sblgnt" and q.cites == "variant_unit"
+        q = sblgnt[name]
+        assert q.edition == "any" and q.cites == "variant_unit"
         assert any(p.name == "scope" and p.type == "passage" and p.optional
                    for p in q.params)
-        assert name not in queries.load_all(ROOT, edition=editions.WLC)
+        assert name in wlc
+    pages = wlc["apparatus_pages_in_passage"]
+    assert pages.edition == "wlc" and pages.cites == "verse"
+    assert "apparatus_pages_in_passage" not in sblgnt
 
 
 def test_variants_in_passage_query(fixture_db):

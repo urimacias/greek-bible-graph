@@ -24,7 +24,8 @@ def test_otg_parser_sets_edition_and_prog():
 
 
 def test_store_sources_for_and_build_entries():
-    assert store.sources_for(editions.WLC) == ("macula-hebrew", "naves", "openbible-topics")
+    assert store.sources_for(editions.WLC) == (
+        "macula-hebrew", "oshb-morphhb", "bhk-1909-pages", "naves", "openbible-topics")
     assert store.sources_for(editions.SBLGNT) == (
         "macula-greek", "sblgnt-apparatus", "naves", "openbible-topics")
     assert store.build_entries(editions.WLC) == {

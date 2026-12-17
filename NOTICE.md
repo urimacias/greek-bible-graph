@@ -36,6 +36,26 @@ The SBLGNT critical apparatus XML from Faithlife/SBLGNT is pinned by commit in
 |---|---|---|---|
 | SBLGNT apparatus | `variant_unit`, `variant_reading`, `variant_witness` fields | CC BY 4.0 | SBL Greek New Testament (SBLGNT), copyright 2010 by the Society of Biblical Literature and Logos Bible Software, https://github.com/Faithlife/SBLGNT |
 
+## Open Scriptures Hebrew Bible (OSHB / morphhb) -- CC BY 4.0
+
+The OSHB WLC XML files from Open Scriptures (morphhb) are pinned by commit in
+`sources.lock.json`. They supply the Ketiv-Qere apparatus (`variant_unit`,
+`variant_reading`, `variant_witness`) for the Hebrew OT.
+
+| Component | Fields used | License | Attribution |
+|---|---|---|---|
+| OSHB Ketiv-Qere | `unit_type`, `base_text`, `source_dataset`, `license`, `reading_text`, `normalized_text`, `witness_id`, `witness_kind`, `siglum`, `date_range`, `support_type` | CC BY 4.0 | Open Scriptures Hebrew Bible (OSHB / morphhb), CC BY 4.0, https://github.com/openscriptures/morphhb |
+
+## Kittel Biblia Hebraica 1909 page index -- public domain
+
+The Kittel BHK 1909 page index is a public-domain page index vendored under
+`vendor/bhk-1909-pages/` and pinned by sha256. It supplies `apparatus_page`
+verse-to-PDF-page pointers.
+
+| Component | Fields used | License | Attribution |
+|---|---|---|---|
+| BHK 1909 pages | `work_key`, `title`, `page_num`, `source_url`, `license` | public domain | Rudolf Kittel, Biblia Hebraica (2nd ed., 1909), public domain page index |
+
 ## MACULA Hebrew Linguistic Datasets -- CC BY 4.0
 
 MACULA Hebrew Linguistic Datasets, available at https://github.com/Clear-Bible/macula-hebrew/
@@ -68,4 +88,7 @@ regenerated weekly without version history, so a dated snapshot is committed und
 
 The fixture under `tests/fixtures/macula/` is a subset of the above (Philemon,
 2 John, 3 John) with the excluded fields removed; see
-`tests/fixtures/ATTRIBUTION.md`.
+`tests/fixtures/ATTRIBUTION.md`. The Hebrew fixture under
+`tests/fixtures/hebrew/` is a Ruth 1 subset of MACULA Hebrew, the OSHB Ruth XML,
+the Kittel BHK 1909 page index and the topical indexes; see
+`tests/fixtures/hebrew/ATTRIBUTION.md`.

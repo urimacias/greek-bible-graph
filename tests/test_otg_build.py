@@ -96,7 +96,7 @@ def test_wlc_wg_columns():
 def test_wlc_components_are_open_and_declared():
     lock = sources.load_lock(ROOT / "sources.lock.json")
     declared = {graphdef.GBG}
-    for source_name in ("macula-hebrew", "naves", "openbible-topics"):
+    for source_name in store.sources_for(editions.WLC):
         src = lock.source(source_name)
         declared.update(c.name for c in src.components if licenses.is_open(c.license))
 

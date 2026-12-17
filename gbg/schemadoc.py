@@ -114,6 +114,12 @@ PITFALLS_HE = [
     "it can cite a verse for wording the WLC lacks. `openbible_topic` comes from readers' "
     "votes: broad and noisy, so weigh `openbible_topic_verse.votes`. Topic ids are not "
     "citable; cite the verses.",
+    "**`otg` base tokens follow the Masoretic Qere, not the Ketiv.** `token` rows follow "
+    "the read text, so a word number can skip where a Ketiv was dropped (Ruth 1:8 skips "
+    "word 10). `variant_unit` stores the OSHB Ketiv-Qere apparatus: reading 1 is the Qere "
+    "base and reading 2 is the Ketiv; a unit can have an empty Qere (Ketiv velo Qere) or "
+    "an empty Ketiv (Qere velo Ketiv). `apparatus_page` maps verses to public-domain "
+    "Kittel BHK 1909 PDF page numbers; the BHK is not the same edition as the WLC text.",
 ]
 
 
@@ -143,6 +149,10 @@ def _static_doc_he(edition: Edition) -> str:
             f"| sentence | `{name}:s:<leftmost token>` | `{name}:s:o080010010011` | no |",
             f"| word group | `{name}:wg:<leftmost token>.<depth>` | "
             f"`{name}:wg:o080010010011.1` | no |",
+            f"| variant unit | `{name}:vu:<USFM>.<ch>.<v>.<ord>` | "
+            f"`{name}:vu:RUT.1.8.1` | yes |",
+            f"| variant reading | `{name}:vr:<USFM>.<ch>.<v>.<unit_ord>.<reading_ord>` | "
+            f"`{name}:vr:RUT.1.8.1.2` | yes |",
             "", '`otg resolve "Ruth 1:1"` turns a reference into ids; `otg ref` shows a passage.',
             "", "## Macros (stored in the database)", "",
             "- `otg_key(s)` -- point-free lookup key (drops vowel points and cantillation).",

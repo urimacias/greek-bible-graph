@@ -53,10 +53,10 @@ def kinds(edition: Edition = SBLGNT) -> dict[str, re.Pattern]:
         "lemma": LEMMA_RE,
         "topic": TOPIC_RE,
     }
-    if name == "sblgnt":
-        # SBLGNT critical-apparatus ids: sblgnt:vu:<USFM>.<ch>.<v>.<ord> and
-        # sblgnt:vr:<USFM>.<ch>.<v>.<unit_ord>.<reading_ord>.  The apparatus is
-        # SBLGNT-only; WLC has no variant_unit / variant_reading tables.
+    if name in ("sblgnt", "wlc"):
+        # Critical-apparatus ids, shared by both editions:
+        # <name>:vu:<USFM>.<ch>.<v>.<ord> and
+        # <name>:vr:<USFM>.<ch>.<v>.<unit_ord>.<reading_ord>.
         out["variant_unit"] = re.compile(
             rf"^{name}:vu:([1-4A-Z][A-Z0-9]{{2}})\.(\d+)\.(\d+)\.(\d+)$")
         out["variant_reading"] = re.compile(

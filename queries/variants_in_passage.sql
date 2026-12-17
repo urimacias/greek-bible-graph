@@ -1,8 +1,10 @@
 -- name: variants_in_passage
--- edition: sblgnt
--- description: Every SBLGNT apparatus variation unit in a passage with its base
--- description: reading, alternative readings and supporting printed editions.
--- description: Witnesses are edition comparisons, never manuscript collations.
+-- edition: any
+-- description: Every apparatus variation unit in a passage with its base
+-- description: reading, alternative readings and supporting witnesses.
+-- description: Witnesses come from the edition's apparatus (printed edition
+-- description: comparisons in the Greek NT, Masoretic Qere/Ketiv notes in the
+-- description: Hebrew OT), never manuscript collations.
 -- param: scope passage optional -- limit to a passage
 -- cites: variant_unit
 SELECT u.id AS variant_unit_id, u.verse_id, u.unit_type, u.anchor_pos,

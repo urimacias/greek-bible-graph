@@ -23,7 +23,7 @@ import sys
 
 import duckdb
 
-from . import cli, db as dbmod, graphdef, ids, licenses, parse_apparatus
+from . import cli, db as dbmod, graphdef, ids, licenses, parse_apparatus, parse_ketiv_qere
 from .editions import SBLGNT, Edition
 
 MAX_SHOWN = 20
@@ -365,11 +365,11 @@ def license_rules(con, edition: Edition = SBLGNT):
     return out
 
 
-# --- SBLGNT critical apparatus ----------------------------------------------------
+# --- critical apparatus -----------------------------------------------------------
 
 def variant_base_reading(con, edition: Edition = SBLGNT):
     """Every variation unit has exactly one base reading, and it is reading 1."""
-    if edition.name != "sblgnt":
+    if edition.name not in ("sblgnt", "wlc"):
         return []
     return _v("variant_unit", "variant-base-reading", _rows(con, """
         SELECT u.id FROM variant_unit u
@@ -383,8 +383,8 @@ def variant_base_reading(con, edition: Edition = SBLGNT):
 
 
 def variant_witness_present(con, edition: Edition = SBLGNT):
-    """Every reading has at least one supporting edition witness."""
-    if edition.name != "sblgnt":
+    """Every reading has at least one supporting witness."""
+    if edition.name not in ("sblgnt", "wlc"):
         return []
     return _v("variant_reading", "variant-witness-present", _rows(con, """
         SELECT r.id FROM variant_reading r
@@ -395,7 +395,7 @@ def variant_witness_present(con, edition: Edition = SBLGNT):
 
 def variant_span_order(con, edition: Edition = SBLGNT):
     """A unit's start/end token span is ordered and matches anchor_pos."""
-    if edition.name != "sblgnt":
+    if edition.name not in ("sblgnt", "wlc"):
         return []
     return _v("variant_unit", "variant-span-order", _rows(con, """
         SELECT DISTINCT u.id FROM variant_unit u
@@ -409,23 +409,43 @@ def variant_span_order(con, edition: Edition = SBLGNT):
 
 
 def variant_witness_kind(con, edition: Edition = SBLGNT):
-    """Witnesses are edition comparisons with a known siglum and support type."""
-    if edition.name != "sblgnt":
+    """Witnesses carry the edition's own witness kind, known sigla and support types."""
+    if edition.name == "sblgnt":
+        kind = parse_apparatus.WITNESS_KIND
+        sigla = parse_apparatus.SIGLA
+        supports = parse_apparatus.SUPPORT_TYPES
+    elif edition.name == "wlc":
+        kind = parse_ketiv_qere.WITNESS_KIND
+        sigla = parse_ketiv_qere.SIGLA
+        supports = parse_ketiv_qere.SUPPORT_TYPES
+    else:
         return []
-    sigla = ", ".join(f"'{s}'" for s in parse_apparatus.SIGLA)
-    supports = ", ".join(f"'{s}'" for s in parse_apparatus.SUPPORT_TYPES)
+    sigla_sql = ", ".join(f"'{s}'" for s in sigla)
+    supports_sql = ", ".join(f"'{s}'" for s in supports)
     return _v("variant_witness", "variant-witness-kind", _rows(con, f"""
         SELECT reading_id || ':' || witness_id FROM variant_witness
-        WHERE witness_kind <> '{parse_apparatus.WITNESS_KIND}'
-           OR siglum NOT IN ({sigla})
-           OR support_type NOT IN ({supports})
-        ORDER BY 1"""), "witnesses that are not edition comparisons with a known siglum/support")
+        WHERE witness_kind <> '{kind}'
+           OR siglum NOT IN ({sigla_sql})
+           OR support_type NOT IN ({supports_sql})
+        ORDER BY 1"""), "witnesses with an unknown kind, siglum or support type")
+
+
+def apparatus_page_valid(con, edition: Edition = SBLGNT):
+    """BHK 1909 page pointers have a valid page, work key and public-domain license."""
+    if edition.name != "wlc":
+        return []
+    return _v("apparatus_page", "apparatus-page-valid", _rows(con, """
+        SELECT work_key || ':' || verse_id || ':' || page_num FROM apparatus_page
+        WHERE page_num IS NULL OR page_num < 1
+           OR work_key IS NULL OR work_key = ''
+           OR license IS DISTINCT FROM 'LicenseRef-PublicDomain'
+        ORDER BY 1"""), "page pointers with an invalid page, work key or license")
 
 
 RULES = (id_format, id_ref_mismatch, token_order, morph_order, lang_value, spans,
          dangling_edges, implicit_target, tiers, forest, normalisation, license_rules,
          variant_base_reading, variant_witness_present, variant_span_order,
-         variant_witness_kind)
+         variant_witness_kind, apparatus_page_valid)
 
 
 def lint(db_path) -> list[cli.Violation]:

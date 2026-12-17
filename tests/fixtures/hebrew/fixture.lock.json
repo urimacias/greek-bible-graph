@@ -125,6 +125,86 @@
         }
       }
     },
+    "oshb-morphhb": {
+      "repo": "https://github.com/openscriptures/morphhb",
+      "raw_url": "https://raw.githubusercontent.com/openscriptures/morphhb/{commit}/{path}",
+      "commit": "db6c5c9b46b8f39346f10915ddb1a70dcd429901",
+      "license": "CC-BY-4.0",
+      "attribution": "Open Scriptures Hebrew Bible (OSHB / morphhb), CC BY 4.0, https://github.com/openscriptures/morphhb",
+      "local_dir": "oshb-morphhb",
+      "files": [
+        {
+          "path": "wlc/Ruth.xml",
+          "sha256": "fb6a2660383c7176941cb87b2be182ef634b66d49d057635869f4d9cb1f0a11e",
+          "bytes": 136188
+        }
+      ],
+      "components": {
+        "oshb-ketiv-qere": {
+          "fields": [
+            "unit_type",
+            "base_text",
+            "source_dataset",
+            "license",
+            "reading_text",
+            "normalized_text",
+            "witness_id",
+            "witness_kind",
+            "siglum",
+            "date_range",
+            "support_type"
+          ],
+          "license": "CC-BY-4.0",
+          "attribution": "Open Scriptures Hebrew Bible (OSHB / morphhb), CC BY 4.0, https://github.com/openscriptures/morphhb"
+        }
+      },
+      "derived": {
+        "tool": "tools/make_hebrew_fixture.py",
+        "books": [
+          "RUT"
+        ],
+        "inputs": {
+          "wlc/Ruth.xml": "fb6a2660383c7176941cb87b2be182ef634b66d49d057635869f4d9cb1f0a11e"
+        }
+      }
+    },
+    "bhk-1909-pages": {
+      "repo": "https://archive.org/details/bibliahebraica01kitt",
+      "raw_url": "https://archive.org/download/bibliahebraica01kitt/{path}",
+      "commit": "1909",
+      "license": "LicenseRef-PublicDomain",
+      "attribution": "Rudolf Kittel, Biblia Hebraica (2nd ed., 1909), public domain page index",
+      "local_dir": "bhk-1909-pages",
+      "files": [
+        {
+          "path": "bhk_1909_pages.tsv",
+          "sha256": "3bcd27dac634b58edb4ceb8296eff04d234075a43518adcee5465846667ffb38",
+          "bytes": 391
+        }
+      ],
+      "components": {
+        "bhk-1909-pages": {
+          "fields": [
+            "work_key",
+            "title",
+            "page_num",
+            "source_url",
+            "license"
+          ],
+          "license": "LicenseRef-PublicDomain",
+          "attribution": "Rudolf Kittel, Biblia Hebraica (2nd ed., 1909), public domain page index"
+        }
+      },
+      "derived": {
+        "tool": "tools/make_hebrew_fixture.py",
+        "books": [
+          "RUT"
+        ],
+        "inputs": {
+          "bhk_1909_pages.tsv": "9a2183fb602c915c972284331e602e4be4de68f05185eacf88e6c63a7e1bcec9"
+        }
+      }
+    },
     "naves": {
       "repo": "https://github.com/BradyStephenson/bible-data",
       "raw_url": "https://raw.githubusercontent.com/BradyStephenson/bible-data/{commit}/{path}",

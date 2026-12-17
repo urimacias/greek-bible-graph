@@ -1,5 +1,8 @@
 {
   "anomalies": {
+    "apparatus.bhk_pages_mapped": 2,
+    "apparatus.unaligned_units": 0,
+    "apparatus.units": 1,
     "frame_arg.dangling_dst_dropped": 3,
     "frame_arg.empty_targets_dropped": 111,
     "frame_arg.malformed": 0,
@@ -56,6 +59,12 @@
     "transliteration"
   ],
   "sources": {
+    "bhk-1909-pages": {
+      "commit": "1909",
+      "files": {
+        "bhk_1909_pages.tsv": "3bcd27dac634b58edb4ceb8296eff04d234075a43518adcee5465846667ffb38"
+      }
+    },
     "macula-hebrew": {
       "commit": "47db250bd55d0d8577f2a94fba114ef16c35b23c",
       "files": {
@@ -75,9 +84,20 @@
       "files": {
         "topic-scores.zip": "e4ba265678f1b2e0d70f66603328838653b8e3a9c489436b96e7337d755595b0"
       }
+    },
+    "oshb-morphhb": {
+      "commit": "db6c5c9b46b8f39346f10915ddb1a70dcd429901",
+      "files": {
+        "wlc/Ruth.xml": "fb6a2660383c7176941cb87b2be182ef634b66d49d057635869f4d9cb1f0a11e"
+      }
     }
   },
   "tables": {
+    "apparatus_page": {
+      "content_sha256": "7ad56a7a09f2ca71d2a24e4491dd27b5ffa9b5c3c941b74903bf81110494f705",
+      "rows": 22,
+      "schema_sha256": "786d228f044f31d9f4d061202e345c9d3c1f72dae033e7ae198eb02324094406"
+    },
     "book": {
       "content_sha256": "27eb8e011c087405e70f46f8d62ed2bb31d997fbcd98350235d2afbfcdee54d0",
       "rows": 1,
@@ -142,6 +162,21 @@
       "content_sha256": "e585af22a95e29e68460d380cf56f065a4406786c576cd44cf39cd0f41e6c052",
       "rows": 513,
       "schema_sha256": "5cef63e564f0e3d53bc8243f3bfffba5e3c9fbf266ad56ff089fc006c8817969"
+    },
+    "variant_reading": {
+      "content_sha256": "b701cdc5918b67bcb335f0cbab637210a7efb4b3be51478d33ee6de26297dea8",
+      "rows": 2,
+      "schema_sha256": "c7564132eae74ceadb453ea8759a870bdeb73b3d6f34bcebef891b683d796942"
+    },
+    "variant_unit": {
+      "content_sha256": "c20011aa96dd03633436f6102befecaf1bf7ee618cf34f74ca3e16b4678d5f38",
+      "rows": 1,
+      "schema_sha256": "916337aad12a171975f307144b11a573b5cea59f324da590ab2be27bcde0a0d8"
+    },
+    "variant_witness": {
+      "content_sha256": "d466f228666acc91670b96b0eb6b3b30b57f08a497ddd222db49c844e2629114",
+      "rows": 2,
+      "schema_sha256": "fb6666e524d3ff6071e584f034e41427aed51418cbfb92e090f7399cd74fd5cf"
     },
     "verse": {
       "content_sha256": "7b8172f2042fba45f7c21b2991f0061a31dc77156639a88ad16f98a4c190cf2f",

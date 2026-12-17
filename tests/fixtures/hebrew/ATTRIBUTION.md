@@ -14,6 +14,16 @@ Semantic Dictionary of Biblical Hebrew (SDBH) attributes.
 - `clear-synonyms` (CC-BY-4.0): Clear synonyms (MACULA Hebrew), CC BY 4.0
 - `sdbh` (excluded): Semantic Dictionary of Biblical Hebrew, UBS, used with permission
 
+`oshb-morphhb/` is a verbatim subset of the Open Scriptures Hebrew Bible (commit `db6c5c9b46b8f39346f10915ddb1a70dcd429901`): the WLC XML book for Ruth.
+
+- Open Scriptures Hebrew Bible (OSHB / morphhb), CC BY 4.0, https://github.com/openscriptures/morphhb (CC-BY-4.0)
+- `oshb-ketiv-qere` (CC-BY-4.0): Open Scriptures Hebrew Bible (OSHB / morphhb), CC BY 4.0, https://github.com/openscriptures/morphhb
+
+`bhk-1909-pages/` is a Ruth 1 subset of the public-domain Kittel BHK 1909 page index (commit `1909`).
+
+- Rudolf Kittel, Biblia Hebraica (2nd ed., 1909), public domain page index (LicenseRef-PublicDomain)
+- `bhk-1909-pages` (LicenseRef-PublicDomain): Rudolf Kittel, Biblia Hebraica (2nd ed., 1909), public domain page index
+
 `naves/` and `openbible/` are subsets of the topical indexes: the Nave's entries
 and the OpenBible topics that cite Ruth.
 

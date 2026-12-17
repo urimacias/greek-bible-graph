@@ -84,11 +84,13 @@ def C(name, type_, doc, component=GBG, **kw) -> Column:
 MC = "macula-clear"
 TXT = "sblgnt-text"
 APPARATUS = "sblgnt-apparatus"
+OSHB_KQ = "oshb-ketiv-qere"
 WLC_TXT = "wlc-text"
 MC_HE = "macula-hebrew-clear"
 CHERITH_HE = "cherith-gloss"
 LXX_EQ = "septuagint-equivalents"
 SYN = "clear-synonyms"
+BHK_PAGES = "bhk-1909-pages"
 
 EDGE_COLS = (
     C("tier", "VARCHAR", "Where the edge came from: data | asserted | computed.",
@@ -741,10 +743,103 @@ DOMINANCE_HE = Table(
         C("dist", "INTEGER", "Levels between them (1 = parent).", nullable=False),
     ), ("wg_id", "token_id"))
 
+VARIANT_UNIT_HE = Table(
+    "variant_unit", "node",
+    "One variation unit of the OSHB Ketiv-Qere apparatus: the WLC Qere base reading "
+    "aligned to the tokens it spans, with the Ketiv reading recorded alongside it. "
+    "Ids are deterministic from the verse and unit order.", (
+        C("id", "VARCHAR", "Variation-unit id, e.g. wlc:vu:RUT.1.8.1 "
+          "(wlc:vu:<USFM>.<ch>.<v>.<ord>, ord 1-based within verse). Citable.",
+          nullable=False),
+        C("edition", "VARCHAR", "Edition whose tokens the unit is aligned to (wlc).",
+          nullable=False),
+        C("verse_id", "VARCHAR", "Verse containing the unit's anchor token.",
+          ref="verse", label="IN_VERSE", nullable=False),
+        C("start_token_id", "VARCHAR", "First WLC token of the base reading (or the "
+          "adjacent anchor token for a Ketiv with no Qere).", ref="token",
+          label="STARTS_AT", nullable=False),
+        C("end_token_id", "VARCHAR", "Last WLC token of the base reading; NULL for a "
+          "Ketiv with no Qere anchored before or after its token.", ref="token",
+          label="ENDS_AT"),
+        C("anchor_pos", "VARCHAR", "Where the unit sits relative to its token anchor: "
+          "at | before | after.", nullable=False, enum=True),
+        C("unit_type", "VARCHAR", "Kind of Ketiv-Qere unit: ketiv_qere.",
+          OSHB_KQ, nullable=False, enum=True),
+        C("base_text", "VARCHAR", "The WLC Qere base reading as printed in the OSHB "
+          "apparatus (NFC); empty for Ketiv velo Qere.", OSHB_KQ, nullable=False),
+        C("source_dataset", "VARCHAR", "Upstream dataset name (oshb-morphhb).",
+          OSHB_KQ, nullable=False, enum=True),
+        C("license", "VARCHAR", "License of the apparatus data (CC-BY-4.0).", OSHB_KQ,
+          nullable=False, enum=True),
+    ), ("id",))
+
+VARIANT_READING_HE = Table(
+    "variant_reading", "node",
+    "One reading of a Ketiv-Qere variation unit. Reading order 1 is the WLC Qere "
+    "base reading; reading order 2 is the Ketiv reading. Lemma, morphology and syntax "
+    "impact flags mark what the reading changes relative to the base.", (
+        C("id", "VARCHAR", "Reading id, e.g. wlc:vr:RUT.1.8.1.2 "
+          "(wlc:vr:<USFM>.<ch>.<v>.<unit_ord>.<reading_ord>). Citable.",
+          nullable=False),
+        C("unit_id", "VARCHAR", "Variation unit.", ref="variant_unit", label="IN_UNIT",
+          nullable=False),
+        C("reading_ord", "INTEGER", "Position among the unit's readings, 1-based "
+          "(1 = Qere base, 2 = Ketiv).", nullable=False),
+        C("is_base", "BOOLEAN", "True for the Qere base reading.", nullable=False),
+        C("reading_text", "VARCHAR", "Reading text without apparatus markers or "
+          "morpheme slashes (NFC); empty when the reading has no written word.",
+          OSHB_KQ, nullable=False),
+        C("normalized_text", "VARCHAR", "NFC/whitespace-normalised reading text.",
+          OSHB_KQ, nullable=False),
+        C("lemma_impact", "BOOLEAN", "True when the reading differs from the base in "
+          "its lemma-level word keys.", nullable=False),
+        C("morph_impact", "BOOLEAN", "True when the reading's word forms differ from "
+          "the base's word forms.", nullable=False),
+        C("syntax_impact_flag", "BOOLEAN", "True when the base span touches syntax or "
+          "participant data: token.role, dominance+wg.role (s, v, o, io, o2), "
+          "frame_arg, refers_to or has_subject.", nullable=False),
+    ), ("id",))
+
+VARIANT_WITNESS_HE = Table(
+    "variant_witness", "index",
+    "A Masoretic note supporting a Ketiv-Qere reading. The witnesses are the OSHB "
+    "Qere and Ketiv notes themselves, not manuscript collations.", (
+        C("reading_id", "VARCHAR", "Variant reading attested by this witness.",
+          ref="variant_reading", label="ATTESTS", nullable=False),
+        C("witness_id", "VARCHAR", "Witness id: oshb-morphhb:Qere or "
+          "oshb-morphhb:Ketiv.", OSHB_KQ, nullable=False),
+        C("witness_kind", "VARCHAR", "Kind of witness; always masoretic_note.",
+          OSHB_KQ, nullable=False, enum=True),
+        C("siglum", "VARCHAR", "Masoretic note siglum as given: Qere or Ketiv.",
+          OSHB_KQ, nullable=False, enum=True),
+        C("date_range", "VARCHAR", "Date range where the source states one; NULL for "
+          "these notes.", OSHB_KQ),
+        C("support_type", "VARCHAR", "How the note supports the reading: "
+          "direct | margin | bracketed.", OSHB_KQ, nullable=False, enum=True),
+    ), ("reading_id", "witness_id"))
+
+APPARATUS_PAGE_HE = Table(
+    "apparatus_page", "index",
+    "Public-domain page pointers from Kittel's Biblia Hebraica (2nd ed., 1909): "
+    "each row maps one verse of this edition to a PDF page in the scanned volume.", (
+        C("work_key", "VARCHAR", "Work key of the Kittel BHK 1909 volume, e.g. "
+          "kittel_bhk_1909_vol2.", BHK_PAGES, nullable=False, enum=True),
+        C("verse_id", "VARCHAR", "Verse on this page.", ref="verse", label="ON_PAGE",
+          nullable=False),
+        C("page_num", "INTEGER", "PDF page number in the public-domain Kittel BHK "
+          "1909 scan.", BHK_PAGES, nullable=False),
+        C("title", "VARCHAR", "Title of the volume, e.g. Biblia Hebraica, Vol. II "
+          "(Kittel, 1909).", BHK_PAGES, nullable=False),
+        C("source_url", "VARCHAR", "Public-domain scan URL.", BHK_PAGES),
+        C("license", "VARCHAR", "License of the page index "
+          "(LicenseRef-PublicDomain).", BHK_PAGES, nullable=False, enum=True),
+    ), ("work_key", "verse_id", "page_num"))
+
 TABLES_HE: tuple[Table, ...] = (
     BOOK_HE, VERSE_HE, SENTENCE_HE, WG_HE, TOKEN_HE, LEMMA_HE, REFERS_TO_HE,
     HAS_SUBJECT_HE, FRAME_ARG_HE, LEMMA_PROXIMITY_HE, NAVES_TOPIC_HE,
     NAVES_TOPIC_VERSE_HE, OPENBIBLE_TOPIC_HE, OPENBIBLE_TOPIC_VERSE_HE, DOMINANCE_HE,
+    VARIANT_UNIT_HE, VARIANT_READING_HE, VARIANT_WITNESS_HE, APPARATUS_PAGE_HE,
 )
 
 

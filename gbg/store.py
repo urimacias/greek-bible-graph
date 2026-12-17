@@ -38,13 +38,17 @@ from pathlib import Path
 
 import duckdb
 
-from . import (books, cli, english, graphdef, greek, hebrew, licenses, manifest, parse_apparatus,
-               parse_hebrew, parse_lowfat, parse_topics, parse_tsv, rows)
-from .editions import SBLGNT, Edition
+from . import (books as books_mod, cli, english, graphdef, greek, hebrew, licenses, manifest,
+               parse_apparatus, parse_hebrew, parse_ketiv_qere, parse_lowfat, parse_topics,
+               parse_tsv, rows)
+from .editions import SBLGNT, WLC, Edition
 from .sources import Lock, load_lock, verify_files
 
 SOURCE = SBLGNT.source
 APPARATUS = parse_apparatus.SOURCE
+OSHB = parse_ketiv_qere.SOURCE
+BHK_PAGES = parse_ketiv_qere.PAGE_SOURCE
+BHK_PAGES_PATH = "bhk_1909_pages.tsv"
 NAVES, NAVES_PATH = "naves", "NavesTopicalDictionary.csv"
 OPENBIBLE, OPENBIBLE_PATH = "openbible-topics", "topic-scores.zip"
 
@@ -52,7 +56,7 @@ OPENBIBLE, OPENBIBLE_PATH = "openbible-topics", "topic-scores.zip"
 def sources_for(edition: Edition = SBLGNT) -> tuple[str, ...]:
     """Every source a build reads, in the order their attributions are listed."""
     if edition.name == "wlc":
-        return (edition.source, NAVES, OPENBIBLE)
+        return (edition.source, OSHB, BHK_PAGES, NAVES, OPENBIBLE)
     return (edition.source, APPARATUS, NAVES, OPENBIBLE)
 
 
@@ -221,6 +225,7 @@ _WLC_ANOMALY_KEYS = (
     "frame_arg.self_reference", "frame_arg.empty_targets_dropped",
     "frame_arg.malformed", "frame_arg.malformed_target",
     "has_subject.first_target_cycles", "has_subject.implicit",
+    "apparatus.units", "apparatus.unaligned_units", "apparatus.bhk_pages_mapped",
 )
 
 
@@ -282,9 +287,9 @@ def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
         terms, negated = english.gloss_terms(source)
         eng_rows.append({"english": g, "terms": "|".join(terms), "negated": negated})
     stage(con, staging, "_eng", eng_rows, {"english": V, "terms": V, "negated": B})
-    present = sorted({t["book"] for t in rw.tokens}, key=lambda c: books.BY_CODE[c].num)
-    stage(con, staging, "_book", [{"code": c, "num": books.BY_CODE[c].num,
-                                   "name": books.BY_CODE[c].name, "sbl": books.BY_CODE[c].sbl}
+    present = sorted({t["book"] for t in rw.tokens}, key=lambda c: books_mod.BY_CODE[c].num)
+    stage(con, staging, "_book", [{"code": c, "num": books_mod.BY_CODE[c].num,
+                                   "name": books_mod.BY_CODE[c].name, "sbl": books_mod.BY_CODE[c].sbl}
                                   for c in present],
           {"code": V, "num": I, "name": V, "sbl": V})
 
@@ -417,35 +422,10 @@ def load(con, staging: Path, rw: rows.Rows, lf: parse_lowfat.LowfatResult,
     return out
 
 
-def load_apparatus(con, staging: Path, parsed: parse_apparatus.Apparatus | None,
-                   edition: Edition = SBLGNT) -> Counter:
-    """Load the SBLGNT apparatus tables and compute syntax_impact_flag in SQL.
-
-    WLC has no apparatus tables: return without touching the database.
-    """
-    if edition.name != "sblgnt" or parsed is None:
-        return Counter()
-    V, I, B = "VARCHAR", "INTEGER", "BOOLEAN"
-    stage(con, staging, "_variant_unit", parsed.units, {
-        "id": V, "edition": V, "verse_id": V, "start_token_id": V, "end_token_id": V,
-        "anchor_pos": V, "unit_type": V, "base_text": V, "source_dataset": V, "license": V,
-    })
-    stage(con, staging, "_variant_reading", parsed.readings, {
-        "id": V, "unit_id": V, "reading_ord": I, "is_base": B, "reading_text": V,
-        "normalized_text": V, "lemma_impact": B, "morph_impact": B,
-        "syntax_impact_flag": B,
-    })
-    stage(con, staging, "_variant_witness", parsed.witnesses, {
-        "reading_id": V, "witness_id": V, "witness_kind": V, "siglum": V,
-        "date_range": V, "support_type": V,
-    })
-    for table, temp in (("variant_unit", "_variant_unit"),
-                        ("variant_reading", "_variant_reading"),
-                        ("variant_witness", "_variant_witness")):
-        cols = [c.name for c in graphdef.by_name(edition)[table].columns]
-        insert(con, table, {c: c for c in cols}, f'FROM "{temp}"', edition)
-    # syntax_impact_flag: does any token in the base span touch a clause role,
-    # a word-group clause role, a frame argument, coreference or a subject?
+def _update_variant_syntax(con) -> None:
+    """Set syntax_impact_flag on readings whose base span touches syntax/participants."""
+    # Does any token in the base span touch a clause role, a word-group clause
+    # role, a frame argument, coreference or a subject?
     con.execute("""
         UPDATE variant_reading AS vr
         SET syntax_impact_flag = TRUE
@@ -471,9 +451,94 @@ def load_apparatus(con, staging: Path, parsed: parse_apparatus.Apparatus | None,
               )
         )
     """)
+
+
+def _stage_variant_tables(con, staging: Path, parsed, edition: Edition) -> None:
+    V, I, B = "VARCHAR", "INTEGER", "BOOLEAN"
+    stage(con, staging, "_variant_unit", parsed.units, {
+        "id": V, "edition": V, "verse_id": V, "start_token_id": V, "end_token_id": V,
+        "anchor_pos": V, "unit_type": V, "base_text": V, "source_dataset": V, "license": V,
+    })
+    stage(con, staging, "_variant_reading", parsed.readings, {
+        "id": V, "unit_id": V, "reading_ord": I, "is_base": B, "reading_text": V,
+        "normalized_text": V, "lemma_impact": B, "morph_impact": B,
+        "syntax_impact_flag": B,
+    })
+    stage(con, staging, "_variant_witness", parsed.witnesses, {
+        "reading_id": V, "witness_id": V, "witness_kind": V, "siglum": V,
+        "date_range": V, "support_type": V,
+    })
+    for table, temp in (("variant_unit", "_variant_unit"),
+                        ("variant_reading", "_variant_reading"),
+                        ("variant_witness", "_variant_witness")):
+        cols = [c.name for c in graphdef.by_name(edition)[table].columns]
+        insert(con, table, {c: c for c in cols}, f'FROM "{temp}"', edition)
+
+
+def load_apparatus(con, staging: Path, parsed: parse_apparatus.Apparatus | None,
+                   edition: Edition = SBLGNT) -> Counter:
+    """Load the SBLGNT apparatus tables and compute syntax_impact_flag in SQL."""
+    if edition.name != "sblgnt" or parsed is None:
+        return Counter()
+    _stage_variant_tables(con, staging, parsed, edition)
+    _update_variant_syntax(con)
     out = Counter(parsed.anomalies)
     out["apparatus.units"] = len(parsed.units)
     out.setdefault("apparatus.unaligned_units", 0)
+    return out
+
+
+def _read_bhk_pages(path: Path) -> list[dict]:
+    rows = []
+    with open(path, encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh, delimiter="\t"):
+            rows.append({
+                "work_key": r["work_key"],
+                "title": r["title"],
+                "canon": r["canon"],
+                "c1": int(r["chapter_start"]),
+                "v1": int(r["verse_start"]),
+                "c2": int(r["chapter_end"]),
+                "v2": int(r["verse_end"]),
+                "page_num": int(r["page_num"]),
+                "source_url": r.get("source_url") or None,
+            })
+    return rows
+
+
+def load_apparatus_he(con, staging: Path, parsed: parse_ketiv_qere.Apparatus | None,
+                      pages_path: Path, edition: Edition = WLC) -> Counter:
+    """Load OSHB Ketiv-Qere tables and Kittel BHK 1909 page pointers."""
+    if edition.name != "wlc" or parsed is None:
+        return Counter()
+    _stage_variant_tables(con, staging, parsed, edition)
+    _update_variant_syntax(con)
+    out = Counter(parsed.anomalies)
+    out["apparatus.units"] = len(parsed.units)
+    out.setdefault("apparatus.unaligned_units", 0)
+
+    V, I = "VARCHAR", "INTEGER"
+    stage(con, staging, "_bhk_page", _read_bhk_pages(pages_path), {
+        "work_key": V, "title": V, "canon": V, "c1": I, "v1": I, "c2": I, "v2": I,
+        "page_num": I, "source_url": V,
+    })
+    # Compare (chapter, verse) tuples so multi-chapter ranges include every
+    # verse between their endpoints, even when an endpoint is not in a subset.
+    insert(con, "apparatus_page", {
+        "work_key": "p.work_key",
+        "verse_id": "v.id",
+        "page_num": "p.page_num",
+        "title": "p.title",
+        "source_url": "p.source_url",
+        "license": _sql_str(parse_ketiv_qere.PAGE_LICENSE),
+    }, """FROM _bhk_page p
+          JOIN book b ON b.code = p.canon
+          JOIN verse v ON v.book_id = b.id
+            AND (v.chapter > p.c1 OR (v.chapter = p.c1 AND v.verse >= p.v1))
+            AND (v.chapter < p.c2 OR (v.chapter = p.c2 AND v.verse <= p.v2))""", edition)
+    (n_pages,) = con.execute("""SELECT count(*) FROM (
+        SELECT DISTINCT work_key, page_num FROM apparatus_page)""").fetchone()
+    out["apparatus.bhk_pages_mapped"] = n_pages
     return out
 
 
@@ -651,7 +716,7 @@ def _lowfat_name_prefix(num: int, edition: Edition) -> str:
 
 
 def _lowfat_name_prefixes(codes: set[str], edition: Edition) -> tuple[str, ...]:
-    return tuple(_lowfat_name_prefix(books.BY_CODE[c].num, edition) for c in sorted(codes))
+    return tuple(_lowfat_name_prefix(books_mod.BY_CODE[c].num, edition) for c in sorted(codes))
 
 
 def _subset_book_errors(codes: set[str], edition: Edition) -> list[str]:
@@ -659,7 +724,7 @@ def _subset_book_errors(codes: set[str], edition: Edition) -> list[str]:
         return ["books is empty"]
     errors = []
     for code in sorted(codes):
-        book = books.BY_CODE.get(code)
+        book = books_mod.BY_CODE.get(code)
         if book is None:
             errors.append(f"unknown book code {code}")
         elif book.num not in edition.book_nums:
@@ -679,6 +744,7 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
     ref_prefixes = None
     only_paths = None
     apparatus_only = None
+    oshb_only = None
     lowfat_entries = [f for f in src.files if f.path.startswith(edition.lowfat_prefix)]
     if books is not None:
         codes = {c.strip().upper() for c in books}
@@ -697,12 +763,21 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
                       if c in parse_apparatus.BOOK_FILE}
             apparatus_only = {f.path for f in lock.source(APPARATUS).files
                               if Path(f.path).name in wanted}
+        elif edition.name == "wlc":
+            wanted = {f"{books_mod.BY_CODE[c].osis}.xml" for c in codes}
+            oshb_only = {f.path for f in lock.source(OSHB).files
+                         if f.path.startswith("wlc/") and Path(f.path).name in wanted}
     apparatus_entries = []
     if edition.name == "sblgnt":
         apparatus_entries = [
             f for f in lock.source(APPARATUS).files
             if f.path.startswith("data/sblgntapp/xml/")
             and (apparatus_only is None or f.path in apparatus_only)]
+    oshb_entries = []
+    if edition.name == "wlc":
+        oshb_entries = [
+            f for f in lock.source(OSHB).files
+            if f.path.startswith("wlc/") and (oshb_only is None or f.path in oshb_only)]
     problems = []
     for name in sources:
         paths = None
@@ -710,6 +785,8 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
             paths = only_paths
         elif name == APPARATUS and edition.name == "sblgnt":
             paths = apparatus_only
+        elif name == OSHB and edition.name == "wlc":
+            paths = oshb_only
         problems += verify_files(lock, name, root, only_paths=paths)
     if problems:
         raise BuildError(problems)
@@ -736,6 +813,10 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
         app_base = lock.source_dir(APPARATUS, root)
         apparatus = parse_apparatus.parse(
             [app_base / f.path for f in apparatus_entries], rw.tokens, edition)
+    elif edition.name == "wlc":
+        oshb_base = lock.source_dir(OSHB, root)
+        apparatus = parse_ketiv_qere.parse(
+            [oshb_base / f.path for f in oshb_entries], rw.tokens, edition)
     naves = parse_topics.parse_naves(lock.source_dir(NAVES, root) / NAVES_PATH)
     openbible = parse_topics.parse_openbible(lock.source_dir(OPENBIBLE, root) / OPENBIBLE_PATH)
 
@@ -768,6 +849,9 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
         anomalies.update(load(con, staging, rw, lf, base / PROXIMITY_PATH, edition))
         if edition.name == "sblgnt":
             anomalies.update(load_apparatus(con, staging, apparatus, edition))
+        elif edition.name == "wlc":
+            pages_path = lock.source_dir(BHK_PAGES, root) / BHK_PAGES_PATH
+            anomalies.update(load_apparatus_he(con, staging, apparatus, pages_path, edition))
         anomalies.update(load_topics(con, staging, "naves", naves, edition))
         anomalies.update(load_topics(con, staging, "openbible", openbible, edition))
         if edition.name == "wlc":

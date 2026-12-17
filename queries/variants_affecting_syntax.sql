@@ -1,5 +1,5 @@
 -- name: variants_affecting_syntax
--- edition: sblgnt
+-- edition: any
 -- description: Variation units in a passage whose base span touches the syntax
 -- description: graph: token.role or dominance+wg.role in s/v/o/io/o2, frame_arg,
 -- description: refers_to or has_subject. syntax_impact_flag is computed in the build.
