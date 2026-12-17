@@ -1,4 +1,5 @@
 -- name: subject_lemma_subjref
+-- edition: sblgnt,wlc
 -- description: Verbs whose subject, as resolved by MACULA's coreference annotation
 -- description: (subjref), is a word of the lemma. The referent is often in another
 -- description: verse. subjref mostly covers unexpressed subjects; the rarer edges on

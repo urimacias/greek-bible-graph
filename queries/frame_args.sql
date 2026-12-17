@@ -1,4 +1,5 @@
 -- name: frame_args
+-- edition: sblgnt,wlc
 -- description: Semantic-frame arguments of a predicate lemma: A0 = agent/causer,
 -- description: A1 = patient/theme, A2/AA2 = further arguments. Implicit (unexpressed)
 -- description: arguments are listed with an empty argument id.

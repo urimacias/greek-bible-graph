@@ -1,4 +1,5 @@
 -- name: topics_matching
+-- edition: sblgnt,wlc
 -- description: Topics in the two human topical indexes whose title matches a pattern
 -- description: (case-insensitive regex): Nave's Topical Bible (1896; editorial, nested -- search
 -- description: the full path, GOD > KNOWLEDGE OF) and OpenBible.info (readers' votes; flat,

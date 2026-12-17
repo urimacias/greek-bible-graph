@@ -48,13 +48,14 @@ def kinds(edition: Edition = SBLGNT) -> dict[str, re.Pattern]:
         "token": token_re(edition),
         "verse": re.compile(rf"^{name}:([1-4A-Z][A-Z0-9]{{2}})\.(\d+)\.(\d+)$"),
         "book": re.compile(rf"^{name}:([1-4A-Z][A-Z0-9]{{2}})$"),
-        "sentence": re.compile(rf"^{name}:s:{xmlid}$"),
-        "wg": re.compile(rf"^{name}:wg:{xmlid}\.\d+$"),
         "lemma": LEMMA_RE,
-        "topic": TOPIC_RE,
     }
-    if name in ("sblgnt", "wlc"):
-        # Critical-apparatus ids, shared by both editions:
+    if name != "lxx":
+        out["sentence"] = re.compile(rf"^{name}:s:{xmlid}$")
+        out["wg"] = re.compile(rf"^{name}:wg:{xmlid}\.\d+$")
+        out["topic"] = TOPIC_RE
+    if name in ("sblgnt", "wlc", "lxx"):
+        # Critical-apparatus ids, shared by all editions:
         # <name>:vu:<USFM>.<ch>.<v>.<ord> and
         # <name>:vr:<USFM>.<ch>.<v>.<unit_ord>.<reading_ord>.
         out["variant_unit"] = re.compile(
@@ -102,9 +103,13 @@ def kind_of(ident: str, edition: Edition | None = SBLGNT) -> str | None:
     return None
 
 
-def token_parts(ident: str, edition: Edition = SBLGNT) -> tuple[int, ...]:
-    """Numeric groups of a token id (book, chapter, verse, word, …)."""
+def token_parts(ident: str, edition: Edition = SBLGNT) -> tuple[int | str, ...]:
+    """Groups of a token id (book, chapter, verse, word, …).
+
+    Numeric groups become ints.  The LXX token id starts with its USFM book
+    code, so that first group stays a string.
+    """
     m = edition.token_re.match(ident)
     if not m:
         raise ValueError(f"not a token id: {ident!r}")
-    return tuple(int(g) for g in m.groups())
+    return tuple(int(g) if g.isdigit() else g for g in m.groups())

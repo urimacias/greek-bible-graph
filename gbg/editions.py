@@ -38,11 +38,16 @@ class Edition:
 
     @property
     def book_nums(self) -> frozenset[int]:
-        """MACULA book numbers this edition contains. WLC is 1–39, SBLGNT is 40–66."""
+        """MACULA book numbers this edition contains.
+
+        WLC is 1-39, SBLGNT is 40-66, and LXX is 1-39 plus 67-85.
+        """
         if self.name == "wlc":
             return frozenset(range(1, 40))
         if self.name == "sblgnt":
             return frozenset(range(40, 67))
+        if self.name == "lxx":
+            return frozenset(range(1, 40)) | frozenset(range(67, 86))
         return frozenset()
 
 
@@ -80,4 +85,21 @@ WLC = Edition(
     implicit_xmlid="o000000000000",
 )
 
-EDITIONS = {e.name: e for e in (SBLGNT, WLC)}
+LXX = Edition(
+    name="lxx",
+    prog="lxxg",
+    out="build-lxx",
+    db="lxxg.duckdb",
+    manifest="build-manifest-lxx.json",
+    parquet="lxx-parquet",
+    source="brenton-lxx",
+    tsv_path="",
+    lowfat_prefix="",
+    token_pattern=r"([1-4A-Z][A-Z0-9]{2})\.(\d+)\.(\d+)\.w(\d+)",
+    xmlid_pattern=r"[1-4A-Z][A-Z0-9]{2}\.\d+\.\d+\.w\d+",
+    layout="vref",
+    normalizer="greek",
+    implicit_xmlid="",
+)
+
+EDITIONS = {e.name: e for e in (SBLGNT, WLC, LXX)}

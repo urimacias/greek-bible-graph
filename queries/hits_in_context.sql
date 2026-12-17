@@ -1,4 +1,5 @@
 -- name: hits_in_context
+-- edition: sblgnt,wlc
 -- description: Turn hit words (any query's token ids) into readable passages: one row per
 -- description: sentence containing a hit, with the verses it spans (citable), the Greek, and a
 -- description: word-by-word English line (Cherith; · where a word has no gloss). Sentences

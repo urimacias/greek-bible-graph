@@ -91,4 +91,27 @@ The fixture under `tests/fixtures/macula/` is a subset of the above (Philemon,
 `tests/fixtures/ATTRIBUTION.md`. The Hebrew fixture under
 `tests/fixtures/hebrew/` is a Ruth 1 subset of MACULA Hebrew, the OSHB Ruth XML,
 the Kittel BHK 1909 page index and the topical indexes; see
-`tests/fixtures/hebrew/ATTRIBUTION.md`.
+`tests/fixtures/hebrew/ATTRIBUTION.md`. The LXX fixture under
+`tests/fixtures/lxx/` is a Ruth subset of the Brenton text, its vref index and
+the public-domain LXX page index; see `tests/fixtures/lxx/ATTRIBUTION.md`.
+
+## Brenton Greek Septuagint (LXX) -- public domain
+
+The Brenton LXX text and vref index from BibleNLP/ebible are pinned by commit
+in `sources.lock.json`. `brenton-lxx` supplies the Tier 1 `book`, `verse` and
+`token` text for the `lxx` edition. There is no LXX morphology, lemma, Strong's
+or syntax layer in this build.
+
+| Component | Fields used | License | Attribution |
+|---|---|---|---|
+| Brenton LXX | `surface`, `after`, `normalized`, `text`, `lemma`, `morph`, and apparatus text fields reserved for later tiers | LicenseRef-PublicDomain | Sir Lancelot C. L. Brenton Greek Septuagint (1851, public domain via eBible.org / BibleNLP/ebible) |
+
+## LXX apparatus page index -- public domain
+
+The Swete (1887-1894) and Brooke-McLean (1906-1930) page index is a
+public-domain page index vendored under `vendor/lxx-apparatus-pages/` and
+pinned by sha256. It supplies LXX `apparatus_page` verse-to-PDF-page pointers.
+
+| Component | Fields used | License | Attribution |
+|---|---|---|---|
+| LXX apparatus pages | `work_key`, `title`, `page_num`, `source_url`, `license` | LicenseRef-PublicDomain | Henry Barclay Swete, The Old Testament in Greek (1887-1894) and Brooke-McLean, The Old Testament in Greek (1906-1930), public domain page index |

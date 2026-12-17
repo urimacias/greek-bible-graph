@@ -91,6 +91,8 @@ CHERITH_HE = "cherith-gloss"
 LXX_EQ = "septuagint-equivalents"
 SYN = "clear-synonyms"
 BHK_PAGES = "bhk-1909-pages"
+LXX_TXT = "brenton-lxx"
+LXX_PAGES = "lxx-apparatus-pages"
 
 EDGE_COLS = (
     C("tier", "VARCHAR", "Where the edge came from: data | asserted | computed.",
@@ -835,6 +837,167 @@ APPARATUS_PAGE_HE = Table(
           "(LicenseRef-PublicDomain).", BHK_PAGES, nullable=False, enum=True),
     ), ("work_key", "verse_id", "page_num"))
 
+BOOK_LXX = Table("book", "node", "The books of the Brenton Greek Septuagint (LXX).", (
+    C("id", "VARCHAR", "Book id, e.g. lxx:RUT.", nullable=False),
+    C("code", "VARCHAR", "USFM code, e.g. RUT.", nullable=False),
+    C("num", "INTEGER", "MACULA book number (GEN=1 .. MAL=39; TOB=67 .. PSS=85).",
+      nullable=False),
+    C("name", "VARCHAR", "English name.", nullable=False),
+    C("sbl", "VARCHAR", "SBL Handbook abbreviation, e.g. Ruth.", nullable=False),
+    C("ord", "INTEGER", "Canonical order, 1-based.", nullable=False),
+    C("n_chapters", "INTEGER", "Chapters in this edition.", nullable=False),
+    C("n_verses", "INTEGER", "Verses in this edition.", nullable=False),
+    C("n_tokens", "INTEGER", "Words in this edition.", nullable=False),
+), ("id",))
+
+VERSE_LXX = Table(
+    "verse", "node",
+    "One verse of the Brenton LXX. Tier 1 has no sentence or syntax trees; "
+    "verses and tokens are the only text hierarchy.", (
+        C("id", "VARCHAR", "Verse id, e.g. lxx:RUT.1.1. Citable.", nullable=False),
+        C("book_id", "VARCHAR", "Book.", ref="book", label="IN_BOOK", nullable=False),
+        C("chapter", "INTEGER", "Chapter number.", nullable=False),
+        C("verse", "INTEGER", "Verse number.", nullable=False),
+        C("ord", "INTEGER", "Global verse order, 1-based.", nullable=False),
+        C("first_token", "VARCHAR", "First token (surface order).", ref="token",
+          label="FIRST_TOKEN", nullable=False),
+        C("last_token", "VARCHAR", "Last token (surface order).", ref="token",
+          label="LAST_TOKEN", nullable=False),
+        C("n_tokens", "INTEGER", "Words in the verse.", nullable=False),
+        C("text", "VARCHAR", "The verse's Greek text with punctuation.", LXX_TXT,
+          nullable=False),
+    ), ("id",))
+
+TOKEN_LXX = Table(
+    "token", "node",
+    "One word of the Brenton LXX, with its punctuation and normalised lookup key. "
+    "Tier 1 has no morphology, lemma, Strong's number, gloss or syntax annotation.", (
+        C("id", "VARCHAR", "Token id, lxx:<USFM>.<ch>.<v>.w<word>, e.g. "
+          "lxx:RUT.1.1.w1. Citable.", nullable=False),
+        C("ref", "VARCHAR", "Book C:V!W, e.g. RUT 1:1!1.", LXX_TXT, nullable=False),
+        C("book_id", "VARCHAR", "Book.", ref="book", label="IN_BOOK", nullable=False),
+        C("verse_id", "VARCHAR", "Verse.", ref="verse", label="IN_VERSE", nullable=False),
+        C("next_id", "VARCHAR", "Next token in the same book (surface order); NULL for "
+          "the book's last token.", ref="token", label="NEXT"),
+        C("ord", "INTEGER", "Global surface order, 1-based.", nullable=False),
+        C("chapter", "INTEGER", "Chapter.", nullable=False),
+        C("verse", "INTEGER", "Verse.", nullable=False),
+        C("word", "INTEGER", "Word number within the verse, 1-based.", nullable=False),
+        C("surface", "VARCHAR", "The word as printed, NFC, without punctuation.", LXX_TXT,
+          nullable=False),
+        C("after", "VARCHAR", "What follows the word: a space, or punctuation.", LXX_TXT,
+          nullable=False, enum=True),
+        C("normalized", "VARCHAR", "Normalised surface form (NFC).", LXX_TXT,
+          nullable=False),
+        C("surface_key", "VARCHAR", "gbg_key(surface): accent/case-free lookup key.",
+          nullable=False),
+        C("lemma", "VARCHAR", "Dictionary form; NULL in Tier 1 (no LXX lemma layer).",
+          LXX_TXT, nullable=True),
+        C("lemma_key", "VARCHAR", "gbg_key(lemma); NULL when lemma is NULL."),
+        C("lemma_id", "VARCHAR", "Lemma node; NULL when lemma is NULL.", ref="lemma",
+          label="HAS_LEMMA", nullable=True),
+        C("morph", "VARCHAR", "Morphology code; NULL in Tier 1.", LXX_TXT, nullable=True),
+    ), ("id",))
+
+LEMMA_LXX = Table("lemma", "node",
+                  "One dictionary form. Empty in Tier 1; present so the shared schema and "
+                  "future LXX lemma data have the same shape as the NT and OT.", (
+                      C("id", "VARCHAR", "Lemma id, lemma:<NFC lemma>. Citable.",
+                        nullable=False),
+                      C("lemma", "VARCHAR", "The lemma, NFC.", LXX_TXT, nullable=False),
+                      C("key", "VARCHAR", "gbg_key(lemma). Several lemmas can share a key.",
+                        nullable=False),
+                      C("n_tokens", "INTEGER", "Occurrences in this edition.",
+                        nullable=False),
+                      C("strongs", "VARCHAR[]", "Distinct Strong's numbers its tokens "
+                        "carry (sorted).", nullable=False),
+                  ), ("id",))
+
+VARIANT_UNIT_LXX = Table(
+    "variant_unit", "node",
+    "A variation unit of the LXX apparatus. Empty in Tier 1; the table keeps the shared "
+    "critical-apparatus shape for later Swete/Brenton comparison units.", (
+        C("id", "VARCHAR", "Variation-unit id, lxx:vu:<USFM>.<ch>.<v>.<ord>. Citable.",
+          nullable=False),
+        C("edition", "VARCHAR", "Edition whose tokens the unit is aligned to (lxx).",
+          nullable=False),
+        C("verse_id", "VARCHAR", "Verse containing the unit's start token.", ref="verse",
+          label="IN_VERSE", nullable=False),
+        C("start_token_id", "VARCHAR", "First LXX token of the base reading.", ref="token",
+          label="STARTS_AT", nullable=False),
+        C("end_token_id", "VARCHAR", "Last LXX token of the base reading.", ref="token",
+          label="ENDS_AT"),
+        C("anchor_pos", "VARCHAR", "at | before | after.", nullable=False, enum=True),
+        C("unit_type", "VARCHAR", "Kind of difference between base and variant readings.",
+          LXX_TXT, nullable=False, enum=True),
+        C("base_text", "VARCHAR", "The base reading as printed (NFC).", LXX_TXT,
+          nullable=False),
+        C("source_dataset", "VARCHAR", "Upstream dataset name.", LXX_TXT,
+          nullable=False, enum=True),
+        C("license", "VARCHAR", "License of the apparatus data.", LXX_TXT,
+          nullable=False, enum=True),
+    ), ("id",))
+
+VARIANT_READING_LXX = Table(
+    "variant_reading", "node",
+    "One reading of an LXX variation unit. Empty in Tier 1.", (
+        C("id", "VARCHAR", "Reading id, lxx:vr:<USFM>.<ch>.<v>.<unit_ord>.<reading_ord>. "
+          "Citable.", nullable=False),
+        C("unit_id", "VARCHAR", "Variation unit.", ref="variant_unit", label="IN_UNIT",
+          nullable=False),
+        C("reading_ord", "INTEGER", "Position among the unit's readings, 1-based.",
+          nullable=False),
+        C("is_base", "BOOLEAN", "True for the base reading.", nullable=False),
+        C("reading_text", "VARCHAR", "Reading text without apparatus markers (NFC).",
+          LXX_TXT, nullable=False),
+        C("normalized_text", "VARCHAR", "NFC/whitespace-normalised reading text.", LXX_TXT,
+          nullable=False),
+        C("lemma_impact", "BOOLEAN", "True when the reading differs from the base in "
+          "lemma-level word keys.", nullable=False),
+        C("morph_impact", "BOOLEAN", "True when the reading's word forms differ from "
+          "the base's word forms.", nullable=False),
+        C("syntax_impact_flag", "BOOLEAN", "True when the base span touches syntax or "
+          "participant data.", nullable=False),
+    ), ("id",))
+
+VARIANT_WITNESS_LXX = Table(
+    "variant_witness", "index",
+    "An edition supporting an LXX variant reading. Empty in Tier 1; witnesses would be "
+    "printed editions, never manuscript collations.", (
+        C("reading_id", "VARCHAR", "Variant reading attested by this witness.",
+          ref="variant_reading", label="ATTESTS", nullable=False),
+        C("witness_id", "VARCHAR", "Witness id.", LXX_TXT, nullable=False),
+        C("witness_kind", "VARCHAR", "Kind of witness; always edition.", LXX_TXT,
+          nullable=False, enum=True),
+        C("siglum", "VARCHAR", "Edition siglum as printed.", LXX_TXT, nullable=False,
+          enum=True),
+        C("date_range", "VARCHAR", "Date range where the source states one.", LXX_TXT),
+        C("support_type", "VARCHAR", "How the edition supports the reading: "
+          "direct | margin | bracketed.", LXX_TXT, nullable=False, enum=True),
+    ), ("reading_id", "witness_id"))
+
+APPARATUS_PAGE_LXX = Table(
+    "apparatus_page", "index",
+    "Public-domain page pointers from Swete (1887-1894) and pre-1931 Brooke-McLean: "
+    "each row maps one verse of this edition to a PDF page in a scanned volume.", (
+        C("work_key", "VARCHAR", "Work key of the volume, e.g. swete_1887_vol1.",
+          LXX_PAGES, nullable=False, enum=True),
+        C("verse_id", "VARCHAR", "Verse on this page.", ref="verse", label="ON_PAGE",
+          nullable=False),
+        C("page_num", "INTEGER", "PDF page number in the public-domain scan.", LXX_PAGES,
+          nullable=False),
+        C("title", "VARCHAR", "Title of the volume.", LXX_PAGES, nullable=False),
+        C("source_url", "VARCHAR", "Public-domain scan URL.", LXX_PAGES),
+        C("license", "VARCHAR", "License of the page index "
+          "(LicenseRef-PublicDomain).", LXX_PAGES, nullable=False, enum=True),
+    ), ("work_key", "verse_id", "page_num"))
+
+TABLES_LXX: tuple[Table, ...] = (
+    BOOK_LXX, VERSE_LXX, TOKEN_LXX, LEMMA_LXX,
+    VARIANT_UNIT_LXX, VARIANT_READING_LXX, VARIANT_WITNESS_LXX, APPARATUS_PAGE_LXX,
+)
+
+
 TABLES_HE: tuple[Table, ...] = (
     BOOK_HE, VERSE_HE, SENTENCE_HE, WG_HE, TOKEN_HE, LEMMA_HE, REFERS_TO_HE,
     HAS_SUBJECT_HE, FRAME_ARG_HE, LEMMA_PROXIMITY_HE, NAVES_TOPIC_HE,
@@ -846,6 +1009,8 @@ TABLES_HE: tuple[Table, ...] = (
 def tables(edition: Edition = SBLGNT) -> tuple[Table, ...]:
     if edition.name == "wlc":
         return TABLES_HE
+    if edition.name == "lxx":
+        return TABLES_LXX
     return TABLES_GR
 
 

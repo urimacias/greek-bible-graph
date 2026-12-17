@@ -1,4 +1,5 @@
 -- name: verse_topics
+-- edition: sblgnt,wlc
 -- description: Which topics of the two topical indexes cite the given verses -- what human
 -- description: indexers thought a passage is about. OpenBible rows carry a vote score.
 -- param: verses verses -- references or verse ids separated by ;, e.g. "Heb 4:13"

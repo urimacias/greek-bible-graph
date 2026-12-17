@@ -68,7 +68,7 @@ class Saved:
 
 
 _PARAM = re.compile(r"^(\w+)\s+(\w+)(?:\s+optional(?:=(\S+))?)?\s*(?:--\s*(.*))?$")
-_EDITIONS = ("sblgnt", "wlc", "bridge", "any")
+_EDITIONS = ("sblgnt", "wlc", "lxx", "bridge", "any")
 
 
 def parse_file(path: Path) -> Saved:
@@ -83,8 +83,10 @@ def parse_file(path: Path) -> Saved:
     if "name" not in head or head["name"][0] != path.stem:
         raise cli.UsageError(f"{path}: header 'name' must match the file name")
     edition = (head.get("edition") or ["any"])[0]
-    if edition not in _EDITIONS:
+    tags = [t.strip() for t in edition.split(",") if t.strip()]
+    if not tags or any(t not in _EDITIONS for t in tags):
         raise cli.UsageError(f"{path}: bad edition {edition!r} (one of {', '.join(_EDITIONS)})")
+    edition = ",".join(tags)
     params = []
     for p in head.get("param", []):
         m = _PARAM.match(p)
@@ -94,6 +96,10 @@ def parse_file(path: Path) -> Saved:
         params.append(Param(m.group(1), m.group(2), optional, m.group(3), m.group(4) or ""))
     return Saved(path.stem, path, " ".join(head.get("description", [])), params,
                  (head.get("cites") or [""])[0], "\n".join(body).strip(), edition=edition)
+
+
+def _edition_tags(value: str) -> set[str]:
+    return {tag.strip() for tag in value.split(",") if tag.strip()}
 
 
 def load_all(root: Path, pgq: bool = False,
@@ -106,7 +112,8 @@ def load_all(root: Path, pgq: bool = False,
     if ed_name == "bridge":
         # "any" queries assume token/verse/lemma tables the bridge does not have.
         return {k: s for k, s in found.items() if s.edition == "bridge"}
-    return {k: s for k, s in found.items() if s.edition in ("any", ed_name)}
+    return {k: s for k, s in found.items()
+            if s.edition == "any" or ed_name in _edition_tags(s.edition)}
 
 
 def _edition_name(edition: Edition | None) -> str:
@@ -115,8 +122,11 @@ def _edition_name(edition: Edition | None) -> str:
 
 def _require_edition(saved: Saved, edition: Edition | None) -> None:
     ed_name = _edition_name(edition)
-    allowed = ("bridge",) if ed_name == "bridge" else ("any", ed_name)
-    if saved.edition not in allowed:
+    if ed_name == "bridge":
+        allowed = saved.edition == "bridge"
+    else:
+        allowed = saved.edition == "any" or ed_name in _edition_tags(saved.edition)
+    if not allowed:
         raise cli.UsageError(
             f"{saved.name}: query edition {saved.edition} does not match database edition {ed_name}")
 

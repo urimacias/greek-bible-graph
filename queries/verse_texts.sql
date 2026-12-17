@@ -1,4 +1,5 @@
 -- name: verse_texts
+-- edition: sblgnt,wlc
 -- description: The Greek and a word-by-word English line (Cherith; · where a word has no gloss)
 -- description: for a batch of verses, in canonical order -- for reading candidates and writing
 -- description: an analysis without opening the database directly.

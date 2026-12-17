@@ -1,4 +1,5 @@
 -- name: referent_chain
+-- edition: sblgnt,wlc
 -- description: Follow a word's referent (its first refers_to target) step by step to
 -- description: the word it ultimately refers to. Guarded against cycles, which exist.
 -- description: A word can have several referents; this follows the first at each

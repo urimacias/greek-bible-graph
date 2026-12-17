@@ -56,10 +56,26 @@ def test_ids_do_not_mix_editions():
     assert ids.kind_of("sblgnt:n57001001001", editions.WLC) is None
 
 
-def test_kind_of_none_edition_accepts_both_for_bridge():
+def test_kind_of_none_edition_accepts_all_for_bridge():
     assert ids.kind_of("wlc:o010010010011", None) == "token"
     assert ids.kind_of("sblgnt:n57001001001", None) == "token"
+    assert ids.kind_of("lxx:RUT.1.1.w1", None) == "token"
+    assert ids.kind_of("lxx:RUT.1.1", None) == "verse"
     assert ids.kind_of("lemma:θεός", None) == "lemma"
+
+
+def test_lxx_kind_of_and_token_parts():
+    assert ids.kind_of("lxx:RUT.1.1.w1", editions.LXX) == "token"
+    assert ids.kind_of("lxx:RUT.1.1", editions.LXX) == "verse"
+    assert ids.kind_of("lxx:RUT", editions.LXX) == "book"
+    assert ids.kind_of("lxx:vu:RUT.1.8.1", editions.LXX) == "variant_unit"
+    assert ids.kind_of("lxx:vr:RUT.1.8.1.2", editions.LXX) == "variant_reading"
+    assert ids.token_parts("lxx:RUT.1.1.w12", editions.LXX) == ("RUT", 1, 1, 12)
+    assert ids.verse_id("RUT", 1, 1, editions.LXX) == "lxx:RUT.1.1"
+    assert ids.book_id("RUT", editions.LXX) == "lxx:RUT"
+    assert set(ids.kinds(editions.LXX)) == {
+        "token", "verse", "book", "lemma", "variant_unit", "variant_reading"}
+    assert ids.kind_of("sblgnt:n57001001001", editions.LXX) is None
 
 
 def test_wlc_kind_of_covers_all_kinds():

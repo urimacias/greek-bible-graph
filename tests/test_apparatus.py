@@ -261,16 +261,22 @@ def _run(fixture_db, name, **params):
 def test_variant_saved_queries_headers_and_edition():
     sblgnt = queries.load_all(ROOT, edition=editions.SBLGNT)
     wlc = queries.load_all(ROOT, edition=editions.WLC)
+    lxx = queries.load_all(ROOT, edition=editions.LXX)
     for name in ("variants_in_passage", "variants_affecting_syntax",
                  "variants_affecting_participants"):
-        q = sblgnt[name]
-        assert q.edition == "any" and q.cites == "variant_unit"
+        assert name in sblgnt and name in wlc
         assert any(p.name == "scope" and p.type == "passage" and p.optional
-                   for p in q.params)
-        assert name in wlc
+                   for p in sblgnt[name].params)
+        assert sblgnt[name].cites == "variant_unit"
+    assert sblgnt["variants_in_passage"].edition == "any"
+    assert "variants_in_passage" in lxx
+    for name in ("variants_affecting_syntax", "variants_affecting_participants"):
+        assert sblgnt[name].edition == "sblgnt,wlc"
+        assert name not in lxx
     pages = wlc["apparatus_pages_in_passage"]
-    assert pages.edition == "wlc" and pages.cites == "verse"
+    assert pages.edition == "wlc,lxx" and pages.cites == "verse"
     assert "apparatus_pages_in_passage" not in sblgnt
+    assert "apparatus_pages_in_passage" in lxx
 
 
 def test_variants_in_passage_query(fixture_db):

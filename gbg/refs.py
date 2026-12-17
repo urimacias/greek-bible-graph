@@ -130,7 +130,12 @@ def _book(text: str) -> books.Book:
 def _from_id(text: str, edition: Edition = SBLGNT) -> Passage | None:
     kind = ids.kind_of(text, edition)
     if kind == "token":
-        bnum, c, v, w, *rest = ids.token_parts(text, edition)
+        parts = ids.token_parts(text, edition)
+        if edition.name == "lxx":
+            book = _book(str(parts[0]))
+            c, v, w = int(parts[1]), int(parts[2]), int(parts[3])
+            return Passage(text, (Span(book.code, c, v, c, v, w, w, token_id=text),))
+        bnum, c, v, w, *rest = parts
         book = books.by_num(bnum, edition)
         if not book:
             raise RefError(f"token id {text!r} names no book of this edition")

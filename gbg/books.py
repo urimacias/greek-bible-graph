@@ -151,10 +151,17 @@ def by_num(num: int, edition: Edition | None = SBLGNT) -> Book | None:
     """Book for a MACULA number in one edition.
 
     WLC numbers are the OT (1–39). SBLGNT numbers are the NT (40–66).
+    LXX numbers are the OT plus the Greek-only books (1–39 and 67–85).
     Any other edition, including ``None`` (the bridge), searches every book.
     """
-    return OT_BY_NUM.get(num) if edition is not None and edition.name == "wlc" else (
-        NT_BY_NUM.get(num) if edition is not None and edition.name == "sblgnt" else BY_NUM.get(num))
+    if edition is not None and edition.name == "wlc":
+        return OT_BY_NUM.get(num)
+    if edition is not None and edition.name == "sblgnt":
+        return NT_BY_NUM.get(num)
+    if edition is not None and edition.name == "lxx":
+        book = BY_NUM.get(num)
+        return book if book is not None and book.num in edition.book_nums else None
+    return BY_NUM.get(num)
 
 
 class UnknownBook(ValueError):

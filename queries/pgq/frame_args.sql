@@ -1,4 +1,5 @@
 -- name: frame_args
+-- edition: sblgnt,wlc
 -- description: SQL/PGQ twin of queries/frame_args.sql (explicit arguments only: a
 -- description: property-graph edge needs a target, so implicit arguments do not appear).
 -- param: verb_lemma lemma -- e.g. ἀγαπάω

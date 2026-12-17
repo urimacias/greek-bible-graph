@@ -39,8 +39,8 @@ from pathlib import Path
 import duckdb
 
 from . import (books as books_mod, cli, english, graphdef, greek, hebrew, licenses, manifest,
-               parse_apparatus, parse_hebrew, parse_ketiv_qere, parse_lowfat, parse_topics,
-               parse_tsv, rows)
+               parse_apparatus, parse_hebrew, parse_ketiv_qere, parse_lowfat, parse_lxx,
+               parse_topics, parse_tsv, rows)
 from .editions import SBLGNT, WLC, Edition
 from .sources import Lock, load_lock, verify_files
 
@@ -57,6 +57,8 @@ def sources_for(edition: Edition = SBLGNT) -> tuple[str, ...]:
     """Every source a build reads, in the order their attributions are listed."""
     if edition.name == "wlc":
         return (edition.source, OSHB, BHK_PAGES, NAVES, OPENBIBLE)
+    if edition.name == "lxx":
+        return (edition.source, parse_lxx.PAGE_SOURCE)
     return (edition.source, APPARATUS, NAVES, OPENBIBLE)
 
 
@@ -488,6 +490,181 @@ def load_apparatus(con, staging: Path, parsed: parse_apparatus.Apparatus | None,
     return out
 
 
+def _load_lxx(con, staging: Path, parsed: parse_lxx.Parsed, pages_path: Path,
+              edition: Edition) -> Counter:
+    """Load Tier 1 Brenton text, empty lemma/apparatus tables, and page pointers."""
+    V, I = "VARCHAR", "INTEGER"
+    stage(con, staging, "_tok", parsed.tokens, {
+        "id": V, "xml_id": V, "ref": V, "book": V, "chapter": I, "verse": I,
+        "word": I, "surface": V, "after": V, "normalized": V, "surface_key": V,
+    })
+    present = sorted({t["book"] for t in parsed.tokens},
+                     key=lambda c: books_mod.BY_CODE[c].num)
+    stage(con, staging, "_book", [{
+        "code": c, "num": books_mod.BY_CODE[c].num,
+        "name": books_mod.BY_CODE[c].name, "sbl": books_mod.BY_CODE[c].sbl,
+    } for c in present], {"code": V, "num": I, "name": V, "sbl": V})
+
+    insert(con, "token", {
+        "id": "t.id",
+        "ref": "t.ref",
+        "book_id": f"'{edition.name}:' || t.book",
+        "verse_id": f"'{edition.name}:' || t.book || '.' || t.chapter || '.' || t.verse",
+        "next_id": "lead(t.id) OVER (PARTITION BY t.book ORDER BY t.chapter, t.verse, t.word)",
+        "ord": "row_number() OVER (ORDER BY b.num, t.chapter, t.verse, t.word)",
+        "chapter": "t.chapter", "verse": "t.verse", "word": "t.word",
+        "surface": "t.surface", "after": "t.after", "normalized": "t.normalized",
+        "surface_key": "t.surface_key",
+        "lemma": "CAST(NULL AS VARCHAR)",
+        "lemma_key": "CAST(NULL AS VARCHAR)",
+        "lemma_id": "CAST(NULL AS VARCHAR)",
+        "morph": "CAST(NULL AS VARCHAR)",
+    }, "FROM _tok t JOIN _book b ON b.code = t.book", edition)
+    insert(con, "verse", {
+        "id": "verse_id", "book_id": "book_id", "chapter": "chapter", "verse": "verse",
+        "ord": "row_number() OVER (ORDER BY min(ord))",
+        "first_token": "arg_min(id, ord)", "last_token": "arg_max(id, ord)",
+        "n_tokens": "count(*)", "text": text_agg(edition),
+    }, "FROM token GROUP BY verse_id, book_id, chapter, verse", edition)
+    insert(con, "book", {
+        "id": f"'{edition.name}:' || b.code", "code": "b.code", "num": "b.num",
+        "name": "b.name", "sbl": "b.sbl", "ord": "row_number() OVER (ORDER BY b.num)",
+        "n_chapters": "a.n_chapters", "n_verses": "a.n_verses", "n_tokens": "a.n_tokens",
+    }, f"""FROM _book b JOIN (SELECT book_id, count(DISTINCT chapter) AS n_chapters,
+             count(DISTINCT verse_id) AS n_verses, count(*) AS n_tokens
+           FROM token GROUP BY book_id) a ON a.book_id = '{edition.name}:' || b.code""",
+        edition)
+
+    stage(con, staging, "_lxx_page", _read_bhk_pages(pages_path), {
+        "work_key": V, "title": V, "canon": V, "c1": I, "v1": I, "c2": I, "v2": I,
+        "page_num": I, "source_url": V,
+    })
+    insert(con, "apparatus_page", {
+        "work_key": "p.work_key",
+        "verse_id": "v.id",
+        "page_num": "p.page_num",
+        "title": "p.title",
+        "source_url": "p.source_url",
+        "license": _sql_str(parse_lxx.PAGE_LICENSE),
+    }, """FROM _lxx_page p
+          JOIN book b ON b.code = p.canon
+          JOIN verse v ON v.book_id = b.id
+            AND (v.chapter > p.c1 OR (v.chapter = p.c1 AND v.verse >= p.v1))
+            AND (v.chapter < p.c2 OR (v.chapter = p.c2 AND v.verse <= p.v2))""", edition)
+    (n_pages,) = con.execute("""SELECT count(*) FROM (
+        SELECT DISTINCT work_key, page_num FROM apparatus_page)""").fetchone()
+    out = Counter()
+    out["lxx.books"] = con.execute("SELECT count(*) FROM book").fetchone()[0]
+    out["lxx.verses"] = con.execute("SELECT count(*) FROM verse").fetchone()[0]
+    out["lxx.tokens"] = con.execute("SELECT count(*) FROM token").fetchone()[0]
+    out["apparatus.lxx_pages_mapped"] = n_pages
+    return out
+
+
+def _build_lxx(lock: Lock, root: Path, out: Path, *, edition: Edition,
+               books: set[str] | None, log=print) -> dict:
+    """Build the Tier 1 LXX graph from Brenton and the page index."""
+    if books is not None:
+        codes = {c.strip().upper() for c in books}
+        if not codes or "" in codes:
+            raise BuildError(["books is empty"])
+        errors = _subset_book_errors(codes, edition)
+        if errors:
+            raise BuildError(errors)
+        books = codes
+    sources = sources_for(edition)
+    src = lock.source(edition.source)
+    problems = []
+    for name in sources:
+        problems += verify_files(lock, name, root)
+    if problems:
+        raise BuildError(problems)
+    lic = license_problems(lock, edition)
+    if lic:
+        raise BuildError([v.render() for v in lic])
+
+    base = lock.source_dir(edition.source, root)
+    pages_path = lock.source_dir(parse_lxx.PAGE_SOURCE, root) / parse_lxx.PAGES_PATH
+    log(f"parsing {edition.source} @ {src.commit[:12]}")
+    try:
+        parsed = parse_lxx.parse(base / parse_lxx.CORPUS_PATH, base / parse_lxx.VREF_PATH,
+                                 edition=edition, books=books)
+    except parse_lxx.LxxError as exc:
+        raise BuildError([str(exc)]) from None
+
+    if out.exists():
+        stray = {p.name for p in out.iterdir()} - build_entries(edition)
+        if stray:
+            raise BuildError([f"{out} contains {sorted(stray)}; refusing to replace a "
+                              "directory that is not a gbg build"])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix=f".{out.name}.", dir=out.parent))
+    try:
+        staging = tmp / "staging"
+        staging.mkdir()
+        con = duckdb.connect(str(tmp / edition.db))
+        con.execute(greek.SQL_KEY_MACRO)
+        con.execute(greek.SQL_NFC_MACRO)
+        for t in graphdef.tables(edition):
+            con.execute(graphdef.ddl(t))
+        log("loading")
+        anomalies = Counter(parsed.anomalies)
+        anomalies.update(_load_lxx(con, staging, parsed, pages_path, edition))
+        con.execute(graphdef.edge_view_sql(edition))
+
+        log("fingerprinting")
+        excluded = src.excluded_fields()
+        man = {
+            "generated_by": f"{edition.prog} build",
+            "edition": edition.name,
+            "sources": {name: {"commit": lock.source(name).commit,
+                               "files": {f.path: f.sha256 for f in lock.source(name).files}}
+                        for name in sources},
+            "excluded_fields": sorted(excluded),
+            "ignored_fields": [],
+            "tables": {t.name: manifest.table_fingerprint(con, t)
+                       for t in graphdef.tables(edition)},
+            "anomalies": dict(sorted(anomalies.items())),
+        }
+        text = manifest.serialize(man)
+        comps = {c.name: {"license": c.license, "fields": list(c.fields)}
+                 for name in sources for c in lock.source(name).components}
+        attribution = "; ".join(lock.source(name).attribution for name in sources)
+        con.execute("CREATE TABLE meta (key VARCHAR PRIMARY KEY, value VARCHAR NOT NULL)")
+        con.executemany("INSERT INTO meta VALUES (?, ?)", [
+            ("build_id", manifest.build_id(text)),
+            ("edition", edition.name),
+            ("manifest", text),
+            ("components", json.dumps(comps, sort_keys=True)),
+            ("attribution", attribution),
+            ("source_commits", json.dumps({name: lock.source(name).commit
+                                           for name in sources})),
+        ])
+
+        log("exporting parquet")
+        pq = tmp / edition.parquet
+        pq.mkdir()
+        note = _sql_str(f"{attribution}; see NOTICE.md. "
+                        f"Excluded: {', '.join(sorted(excluded))}.")
+        for t in graphdef.tables(edition):
+            order = ", ".join(f'"{k}"' for k in t.pk)
+            con.execute(f"COPY (SELECT * FROM \"{t.name}\" ORDER BY {order}) TO "
+                        f"'{pq / (t.name + '.parquet')}' (FORMAT parquet, "
+                        f"KV_METADATA {{attribution: {note}}})")
+        con.execute("CHECKPOINT")
+        con.close()
+        shutil.rmtree(staging)
+        (tmp / "manifest.json").write_text(text, encoding="utf-8")
+
+        if out.exists():
+            shutil.rmtree(out)
+        os.replace(tmp, out)
+    finally:
+        if tmp.exists():
+            shutil.rmtree(tmp, ignore_errors=True)
+    return man
+
+
 def _read_bhk_pages(path: Path) -> list[dict]:
     rows = []
     with open(path, encoding="utf-8", newline="") as fh:
@@ -739,6 +916,8 @@ def build(lock_path: Path, root: Path, out: Path, *, edition: Edition = SBLGNT,
     ``books`` is a set of USFM codes. ``None`` builds the whole edition.
     """
     lock = load_lock(lock_path)
+    if edition.name == "lxx":
+        return _build_lxx(lock, root, out, edition=edition, books=books, log=log)
     sources = sources_for(edition)
     src = lock.source(edition.source)
     ref_prefixes = None
@@ -918,7 +1097,8 @@ def add_arguments(p) -> None:
     p.add_argument("--lock", type=Path, default=None,
                    help="lock file (default: <root>/sources.lock.json)")
     p.add_argument("--out", type=Path, default=None,
-                   help="build directory (default: <root>/build for gbg, <root>/build-otg for otg)")
+                   help="build directory (default: <root>/build for gbg, <root>/build-otg for otg, "
+                        "<root>/build-lxx for lxxg)")
     p.add_argument("--manifest", type=Path, default=None,
                    help="committed manifest (default: the edition manifest beside the lock)")
     mode = p.add_mutually_exclusive_group()
@@ -983,7 +1163,11 @@ def run(args) -> int:
         print(f"note: build differs from {committed} "
               f"(run `{edition.prog} build --check` for the diff)")
     t = man["tables"]
-    print(f"built: {t['token']['rows']} tokens, {t['verse']['rows']} verses, "
-          f"{t['sentence']['rows']} sentences, {t['wg']['rows']} word groups, "
-          f"{t['lemma']['rows']} lemmas")
+    parts = [f"{t['token']['rows']} tokens", f"{t['verse']['rows']} verses"]
+    if "sentence" in t:
+        parts.append(f"{t['sentence']['rows']} sentences")
+    if "wg" in t:
+        parts.append(f"{t['wg']['rows']} word groups")
+    parts.append(f"{t['lemma']['rows']} lemmas")
+    print("built: " + ", ".join(parts))
     return cli.EXIT_OK

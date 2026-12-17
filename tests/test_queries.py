@@ -156,3 +156,17 @@ def test_load_all_filters_by_edition():
     assert {"contrary_to_fact", "predicate_participants", "subject_lemma_tree"} <= set(sbl)
     assert not ({"contrary_to_fact", "predicate_participants", "subject_lemma_tree"} & set(wlc))
     assert "lemma_occurrences" in wlc
+
+
+def test_load_all_supports_lxx_and_comma_separated_editions():
+    lxx = queries.load_all(ROOT, edition=editions.LXX)
+    assert {"apparatus_pages_in_passage", "variants_in_passage",
+            "lemma_by_book", "lemma_occurrences"} <= set(lxx)
+    assert not ({"variants_affecting_syntax", "variants_affecting_participants",
+                 "subject_lemma_tree", "frame_args", "hits_in_context"} & set(lxx))
+    assert "apparatus_pages_in_passage" not in queries.load_all(
+        ROOT, edition=editions.SBLGNT)
+    assert "apparatus_pages_in_passage" in queries.load_all(ROOT, edition=editions.WLC)
+    assert "variants_affecting_syntax" in queries.load_all(ROOT, edition=editions.WLC)
+    saved = queries.parse_file(ROOT / "queries" / "apparatus_pages_in_passage.sql")
+    assert saved.edition == "wlc,lxx"

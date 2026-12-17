@@ -97,8 +97,9 @@ def pgq_graph_sql(edition: Edition = SBLGNT) -> str:
     edges = [f"memory.main.{name} SOURCE KEY (src) REFERENCES gbg.main.{src} (id) "
              f"DESTINATION KEY (dst) REFERENCES gbg.main.{dst} (id) LABEL {label}"
              for name, _, src, _, dst, label in pgq_edge_tables(edition)]
-    edges.append("gbg.main.dominance SOURCE KEY (wg_id) REFERENCES gbg.main.wg (id) "
-                 "DESTINATION KEY (token_id) REFERENCES gbg.main.token (id) LABEL dominates")
+    if any(t.name == "dominance" for t in graphdef.tables(edition)):
+        edges.append("gbg.main.dominance SOURCE KEY (wg_id) REFERENCES gbg.main.wg (id) "
+                     "DESTINATION KEY (token_id) REFERENCES gbg.main.token (id) LABEL dominates")
     return (f"CREATE PROPERTY GRAPH {PGQ_GRAPH} VERTEX TABLES ({vertices}) "
             f"EDGE TABLES ({', '.join(edges)})")
 

@@ -1,0 +1,69 @@
+{
+  "anomalies": {
+    "apparatus.lxx_pages_mapped": 17,
+    "lxx.books": 1,
+    "lxx.tokens": 2082,
+    "lxx.verses": 85
+  },
+  "edition": "lxx",
+  "excluded_fields": [],
+  "generated_by": "lxxg build",
+  "ignored_fields": [],
+  "sources": {
+    "brenton-lxx": {
+      "commit": "2bde52b4c2cfd7056cf4ed07c48969647df79744",
+      "files": {
+        "corpus/grc-grcbrent.txt": "d737312b7f67e4ec8faf0353080ac1e13a1028ceaff19ea6e4cb0e0bcf2e3c60",
+        "metadata/vref.txt": "771fb0180df1057f084423ad52783e7f6d3f01d05283da478bfe5216f409af78"
+      }
+    },
+    "lxx-apparatus-pages": {
+      "commit": "1887-1930",
+      "files": {
+        "lxx_apparatus_pages.tsv": "7a7c37ea04f9d6e39f9ba511a6787fc24e07e1ee6d715160ecc67fd5fdf7a884"
+      }
+    }
+  },
+  "tables": {
+    "apparatus_page": {
+      "content_sha256": "c7952960e6423ccb7e1b97f1e37a89f7bda53ab026291c5265b2df0f2e2859c4",
+      "rows": 173,
+      "schema_sha256": "786d228f044f31d9f4d061202e345c9d3c1f72dae033e7ae198eb02324094406"
+    },
+    "book": {
+      "content_sha256": "78d6846ab431b7b15170895d81d59c92f700779c79b292589e8dcb70bfe25127",
+      "rows": 1,
+      "schema_sha256": "77addf77feed67235f5143b87dd90e7472e5f868226c8ee35da25a1649d03410"
+    },
+    "lemma": {
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rows": 0,
+      "schema_sha256": "992ea53594f62ffbf0ac2a4867d580f57d13db151fbfa193a755fba8fb2959ca"
+    },
+    "token": {
+      "content_sha256": "6a8142abdbf9b25261bf3c3542b053908f8168e9ecdcca49859eea4067acca85",
+      "rows": 2082,
+      "schema_sha256": "624e5e8509e33c2fe75d8a84c73fb83be4a3f13b184edcc292a2f2416abe64fa"
+    },
+    "variant_reading": {
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rows": 0,
+      "schema_sha256": "c7564132eae74ceadb453ea8759a870bdeb73b3d6f34bcebef891b683d796942"
+    },
+    "variant_unit": {
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rows": 0,
+      "schema_sha256": "916337aad12a171975f307144b11a573b5cea59f324da590ab2be27bcde0a0d8"
+    },
+    "variant_witness": {
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rows": 0,
+      "schema_sha256": "fb6666e524d3ff6071e584f034e41427aed51418cbfb92e090f7399cd74fd5cf"
+    },
+    "verse": {
+      "content_sha256": "0b84ae51619db615a2e5733134d82379298192af258e843324449804e85702b6",
+      "rows": 85,
+      "schema_sha256": "2127e56b91bb6d561f13ba5a645443f3d606fb1fa7206ed04d3e9c5eb459ef17"
+    }
+  }
+}

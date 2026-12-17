@@ -1,4 +1,5 @@
 -- name: lemma_by_book
+-- edition: any
 -- description: How often a lemma occurs in each book (books where it is absent are omitted).
 -- description: For the edition-wide total, `gbg resolve lemma:<lemma>`.
 -- param: lemma lemma -- the dictionary form, e.g. ἀγάπη

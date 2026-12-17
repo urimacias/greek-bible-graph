@@ -1,5 +1,5 @@
 -- name: variants_affecting_participants
--- edition: any
+-- edition: sblgnt,wlc
 -- description: Variation units in a passage whose base span touches a participant
 -- description: edge: frame_arg (argument role), refers_to (coreference) or
 -- description: has_subject (resolved subject). Follow the graph edges for the other side.

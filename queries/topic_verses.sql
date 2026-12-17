@@ -1,4 +1,5 @@
 -- name: topic_verses
+-- edition: sblgnt,wlc
 -- description: The verses of this edition that the given topics cite, in canonical order, with
 -- description: the reference as upstream wrote it and, for OpenBible, its vote score (weigh
 -- description: low-vote verses before counting them). Nave's is keyed to the KJV: a verse can

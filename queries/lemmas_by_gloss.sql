@@ -1,4 +1,5 @@
 -- name: lemmas_by_gloss
+-- edition: sblgnt,wlc
 -- description: Every lemma with a word glossed (Cherith) by any of the given English words:
 -- description: the recall step for a concept, in place of the semantic domains this build
 -- description: lacks. Type plain English -- words are normalised like the stored terms

@@ -23,7 +23,10 @@ import duckdb
 from . import cli, manifest, sources, store
 
 #: Tables whose rows enter the deterministic build id. Grows as the bridge grows.
-BRIDGE_TABLES: tuple[str, ...] = ("lxx_equivalent", "cross_language_proximity")
+BRIDGE_TABLES: tuple[str, ...] = (
+    "lxx_equivalent", "cross_language_proximity",
+    "mt_lxx_verse_map", "nt_lxx_quote_edge",
+)
 
 #: Queries that cross the testaments by MACULA Hebrew greek_strong -> NT lemma.strongs.
 LXX_EQUIVALENT_SQL = """
@@ -42,6 +45,83 @@ WHERE t.lemma_id IS NOT NULL
   AND t.greek_strong <> ''
 GROUP BY t.lemma_id, nl.id, t.greek_strong
 ORDER BY hebrew_lemma, greek_lemma, greek_strong
+"""
+
+LXX_VERSE_MAP_SQL = """
+CREATE TABLE mt_lxx_verse_map AS
+WITH ot_v AS (
+    SELECT v.id AS wlc_verse_id, b.code AS book_code, v.chapter, v.verse
+    FROM ot.main.verse v JOIN ot.main.book b ON b.id = v.book_id
+),
+lxx_v AS (
+    SELECT v.id AS lxx_verse_id, b.code AS book_code, v.chapter, v.verse
+    FROM lxx.main.verse v JOIN lxx.main.book b ON b.id = v.book_id
+)
+SELECT o.wlc_verse_id AS wlc_verse_id,
+       l.lxx_verse_id AS lxx_verse_id,
+       coalesce(o.book_code, l.book_code) AS book_code,
+       coalesce(o.chapter, l.chapter) AS chapter,
+       coalesce(o.verse, l.verse) AS verse,
+       CASE
+           WHEN o.wlc_verse_id IS NOT NULL AND l.lxx_verse_id IS NOT NULL THEN 'exact'
+           WHEN o.wlc_verse_id IS NOT NULL THEN 'mt_plus'
+           ELSE 'lxx_plus'
+       END AS relation,
+       'computed' AS tier,
+       'verse-map' AS source
+FROM ot_v o
+FULL OUTER JOIN lxx_v l
+  ON o.book_code = l.book_code AND o.chapter = l.chapter AND o.verse = l.verse
+ORDER BY book_code, chapter, verse
+"""
+
+NT_LXX_QUOTE_SQL = """
+CREATE TABLE nt_lxx_quote_edge AS
+WITH nt_tri AS (
+    SELECT nt_verse_id, tri FROM (
+        SELECT verse_id AS nt_verse_id,
+               surface_key || ' ' ||
+               lead(surface_key, 1) OVER (PARTITION BY verse_id ORDER BY ord) || ' ' ||
+               lead(surface_key, 2) OVER (PARTITION BY verse_id ORDER BY ord) AS tri
+        FROM nt.main.token
+    ) t
+    WHERE tri IS NOT NULL
+),
+nt_keep AS (
+    SELECT tri FROM nt_tri GROUP BY tri HAVING count(*) <= 20
+),
+lxx_tri AS (
+    SELECT lxx_verse_id, tri FROM (
+        SELECT verse_id AS lxx_verse_id,
+               surface_key || ' ' ||
+               lead(surface_key, 1) OVER (PARTITION BY verse_id ORDER BY ord) || ' ' ||
+               lead(surface_key, 2) OVER (PARTITION BY verse_id ORDER BY ord) AS tri
+        FROM lxx.main.token
+    ) t
+    WHERE tri IS NOT NULL
+),
+lxx_keep AS (
+    SELECT tri FROM lxx_tri GROUP BY tri HAVING count(*) <= 20
+)
+SELECT nt.nt_verse_id,
+       lx.lxx_verse_id,
+       m.wlc_verse_id,
+       CAST(count(DISTINCT nt.tri) AS INTEGER) AS shared_trigrams,
+       min(nt.tri) AS sample_trigram,
+       CASE WHEN m.wlc_verse_id IS NOT NULL AND EXISTS (
+           SELECT 1 FROM ot.main.variant_unit vu
+           WHERE vu.verse_id = m.wlc_verse_id AND vu.unit_type = 'ketiv_qere'
+       ) THEN TRUE ELSE FALSE END AS has_ot_ketiv_qere,
+       coalesce(m.relation, 'lxx_plus') AS mt_lxx_relation,
+       'computed' AS tier,
+       'trigram-match' AS source
+FROM nt_tri nt
+JOIN nt_keep nk ON nk.tri = nt.tri
+JOIN lxx_tri lx ON lx.tri = nt.tri
+JOIN lxx_keep lk ON lk.tri = lx.tri
+LEFT JOIN mt_lxx_verse_map m ON m.lxx_verse_id = lx.lxx_verse_id
+GROUP BY nt.nt_verse_id, lx.lxx_verse_id, m.wlc_verse_id, m.relation
+ORDER BY nt.nt_verse_id, lx.lxx_verse_id
 """
 
 UNMAPPED_SQL = """
@@ -154,20 +234,42 @@ def _canonical_rows(con, table: str) -> list[str]:
     return encoded
 
 
+def _existing_tables(con) -> set[str]:
+    present = set()
+    for name in BRIDGE_TABLES:
+        try:
+            con.execute(f'SELECT 1 FROM "{name}" LIMIT 0')
+        except duckdb.Error:
+            continue
+        present.add(name)
+    return present
+
+
 def _build_id(con, source_commits: dict) -> str:
+    present = _existing_tables(con)
     payload = {
-        "tables": {name: _canonical_rows(con, name) for name in BRIDGE_TABLES},
+        "tables": {name: _canonical_rows(con, name)
+                   for name in BRIDGE_TABLES if name in present},
         "source_commits": source_commits,
     }
     text = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
-def build(nt_db: Path, ot_db: Path, proximity: Path, out: Path) -> dict:
+def _load_lxx_bridge(con) -> None:
+    con.execute(LXX_VERSE_MAP_SQL)
+    con.execute(NT_LXX_QUOTE_SQL)
+
+
+def build(nt_db: Path, ot_db: Path, proximity: Path, out: Path,
+          lxx_db: Path | None = None) -> dict:
     """Build the bridge database at ``out`` and return its meta values."""
     nt_db, ot_db, proximity, out = (Path(nt_db), Path(ot_db), Path(proximity), Path(out))
     _check_exists(nt_db, "NT")
     _check_exists(ot_db, "OT")
+    if lxx_db is not None:
+        lxx_db = Path(lxx_db)
+        _check_exists(lxx_db, "LXX")
     if not proximity.is_file():
         raise cli.UsageError(f"proximity file not found: {proximity}")
 
@@ -181,18 +283,27 @@ def build(nt_db: Path, ot_db: Path, proximity: Path, out: Path) -> dict:
         con = duckdb.connect(str(tmp))
         con.execute(f"ATTACH {_sql_str(nt_db)} AS nt (READ_ONLY)")
         con.execute(f"ATTACH {_sql_str(ot_db)} AS ot (READ_ONLY)")
+        if lxx_db is not None:
+            con.execute(f"ATTACH {_sql_str(lxx_db)} AS lxx (READ_ONLY)")
         nt_meta = _read_meta(con, "nt")
         ot_meta = _read_meta(con, "ot")
+        lxx_meta = _read_meta(con, "lxx") if lxx_db is not None else {}
 
         source_commits = {
             **json.loads(nt_meta.get("source_commits", "{}")),
             **json.loads(ot_meta.get("source_commits", "{}")),
         }
+        if lxx_db is not None:
+            source_commits.update(json.loads(lxx_meta.get("source_commits", "{}")))
         attribution = _merge_attribution(nt_meta.get("attribution", ""),
                                          ot_meta.get("attribution", ""))
+        if lxx_db is not None:
+            attribution = _merge_attribution(attribution, lxx_meta.get("attribution", ""))
 
         con.execute(LXX_EQUIVALENT_SQL)
         _load_cross_language_proximity(con, proximity)
+        if lxx_db is not None:
+            _load_lxx_bridge(con)
         unmapped = int(con.execute(UNMAPPED_SQL).fetchone()[0])
 
         build_id = _build_id(con, source_commits)
@@ -204,6 +315,8 @@ def build(nt_db: Path, ot_db: Path, proximity: Path, out: Path) -> dict:
             ("attribution", attribution),
             ("unmapped_greek_strong_count", str(unmapped)),
         ])
+        if lxx_db is not None:
+            con.execute("DETACH lxx")
         con.execute("DETACH nt")
         con.execute("DETACH ot")
         con.execute("CHECKPOINT")
@@ -238,6 +351,8 @@ def add_arguments(p) -> None:
                    help="built OT database (default: <root>/build-otg/otg.duckdb)")
     p.add_argument("--proximity", type=Path, default=None,
                    help="Clear Proximity.tsv (default: resolved through sources.lock.json)")
+    p.add_argument("--lxx", type=Path, default=None,
+                   help="built LXX database (default: <root>/build-lxx/lxxg.duckdb if it exists)")
     p.add_argument("--out", type=Path, default=None,
                    help="bridge DuckDB file (default: <root>/build-bridge/bridge.duckdb)")
 
@@ -250,7 +365,12 @@ def run(args) -> int:
         proximity = args.proximity.resolve()
     else:
         proximity = resolve_proximity(root).resolve()
+    if args.lxx is not None:
+        lxx_db = args.lxx.resolve()
+    else:
+        default_lxx = root / "build-lxx" / "lxxg.duckdb"
+        lxx_db = default_lxx if default_lxx.is_file() else None
     out = (args.out or root / "build-bridge" / "bridge.duckdb").resolve()
-    info = build(nt_db, ot_db, proximity, out)
+    info = build(nt_db, ot_db, proximity, out, lxx_db=lxx_db)
     print(f"built bridge: {info['build_id']} -> {out}")
     return cli.EXIT_OK

@@ -1,4 +1,5 @@
 -- name: verses_split_across_sentences
+-- edition: sblgnt,wlc
 -- description: Verses whose words belong to more than one sentence: the evidence that
 -- description: verse and sentence are independent hierarchies.
 -- param: scope passage optional -- limit to a passage

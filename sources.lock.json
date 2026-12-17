@@ -5453,6 +5453,78 @@
           "attribution": "Rudolf Kittel, Biblia Hebraica (2nd ed., 1909), public domain page index"
         }
       }
+    },
+    "brenton-lxx": {
+      "repo": "https://github.com/BibleNLP/ebible",
+      "raw_url": "https://raw.githubusercontent.com/BibleNLP/ebible/{commit}/{path}",
+      "commit": "2bde52b4c2cfd7056cf4ed07c48969647df79744",
+      "license": "LicenseRef-PublicDomain",
+      "attribution": "Sir Lancelot C. L. Brenton Greek Septuagint (1851, public domain via eBible.org / BibleNLP/ebible)",
+      "files": [
+        {
+          "path": "corpus/grc-grcbrent.txt",
+          "sha256": "f77257542016d791344baeeb5c3ff72b8e326b8476f391d4f889779c8ce8de07",
+          "bytes": 6544543
+        },
+        {
+          "path": "metadata/vref.txt",
+          "sha256": "a7575f550dd2260cf707f98c909a551f5b1ef9c0b52e1e3ccce96df1f2dba845",
+          "bytes": 389928
+        }
+      ],
+      "components": {
+        "brenton-lxx": {
+          "fields": [
+            "surface",
+            "after",
+            "normalized",
+            "text",
+            "lemma",
+            "morph",
+            "unit_type",
+            "base_text",
+            "source_dataset",
+            "license",
+            "reading_text",
+            "normalized_text",
+            "witness_id",
+            "witness_kind",
+            "siglum",
+            "date_range",
+            "support_type"
+          ],
+          "license": "LicenseRef-PublicDomain",
+          "attribution": "Sir Lancelot C. L. Brenton Greek Septuagint (1851, public domain via eBible.org / BibleNLP/ebible)"
+        }
+      }
+    },
+    "lxx-apparatus-pages": {
+      "repo": "https://archive.org/details/OldTestamentGreeklxxTextCodexVaticanus",
+      "raw_url": "https://archive.org/download/OldTestamentGreeklxxTextCodexVaticanus/{path}",
+      "commit": "1887-1930",
+      "license": "LicenseRef-PublicDomain",
+      "attribution": "Henry Barclay Swete, The Old Testament in Greek (1887-1894) and Brooke-McLean, The Old Testament in Greek (1906-1930), public domain page index",
+      "local_dir": "vendor/lxx-apparatus-pages",
+      "files": [
+        {
+          "path": "lxx_apparatus_pages.tsv",
+          "sha256": "ded9f79886ec2941272a717c90445d937341ca2b386904dc74cd76a234257c6d",
+          "bytes": 785728
+        }
+      ],
+      "components": {
+        "lxx-apparatus-pages": {
+          "fields": [
+            "work_key",
+            "title",
+            "page_num",
+            "source_url",
+            "license"
+          ],
+          "license": "LicenseRef-PublicDomain",
+          "attribution": "Henry Barclay Swete, The Old Testament in Greek (1887-1894) and Brooke-McLean, The Old Testament in Greek (1906-1930), public domain page index"
+        }
+      }
     }
   }
 }

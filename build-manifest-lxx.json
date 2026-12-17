@@ -1,0 +1,70 @@
+{
+  "anomalies": {
+    "apparatus.lxx_pages_mapped": 3521,
+    "lxx.books": 51,
+    "lxx.orphan_punctuation": 5,
+    "lxx.tokens": 543144,
+    "lxx.verses": 26415
+  },
+  "edition": "lxx",
+  "excluded_fields": [],
+  "generated_by": "lxxg build",
+  "ignored_fields": [],
+  "sources": {
+    "brenton-lxx": {
+      "commit": "2bde52b4c2cfd7056cf4ed07c48969647df79744",
+      "files": {
+        "corpus/grc-grcbrent.txt": "f77257542016d791344baeeb5c3ff72b8e326b8476f391d4f889779c8ce8de07",
+        "metadata/vref.txt": "a7575f550dd2260cf707f98c909a551f5b1ef9c0b52e1e3ccce96df1f2dba845"
+      }
+    },
+    "lxx-apparatus-pages": {
+      "commit": "1887-1930",
+      "files": {
+        "lxx_apparatus_pages.tsv": "ded9f79886ec2941272a717c90445d937341ca2b386904dc74cd76a234257c6d"
+      }
+    }
+  },
+  "tables": {
+    "apparatus_page": {
+      "content_sha256": "9913a325dd897ec3f0b4a3ae620838c74d088ea6a90dd9b71eb2bdf9fafbaed8",
+      "rows": 36732,
+      "schema_sha256": "786d228f044f31d9f4d061202e345c9d3c1f72dae033e7ae198eb02324094406"
+    },
+    "book": {
+      "content_sha256": "7294382bec6ad23dba9c7eea0779e76f47e4670d305d7ceb91eb5b53265b0b1c",
+      "rows": 51,
+      "schema_sha256": "77addf77feed67235f5143b87dd90e7472e5f868226c8ee35da25a1649d03410"
+    },
+    "lemma": {
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rows": 0,
+      "schema_sha256": "992ea53594f62ffbf0ac2a4867d580f57d13db151fbfa193a755fba8fb2959ca"
+    },
+    "token": {
+      "content_sha256": "b5ae295b9867761c65f8fc08f07cf98f1fb9f3401e1ffd501b866134ac6f983b",
+      "rows": 543144,
+      "schema_sha256": "624e5e8509e33c2fe75d8a84c73fb83be4a3f13b184edcc292a2f2416abe64fa"
+    },
+    "variant_reading": {
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rows": 0,
+      "schema_sha256": "c7564132eae74ceadb453ea8759a870bdeb73b3d6f34bcebef891b683d796942"
+    },
+    "variant_unit": {
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rows": 0,
+      "schema_sha256": "916337aad12a171975f307144b11a573b5cea59f324da590ab2be27bcde0a0d8"
+    },
+    "variant_witness": {
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rows": 0,
+      "schema_sha256": "fb6666e524d3ff6071e584f034e41427aed51418cbfb92e090f7399cd74fd5cf"
+    },
+    "verse": {
+      "content_sha256": "67a9628fe2e35552c6952dd97b1c74741e42bccc665bc7aedf59765d223a32bc",
+      "rows": 26415,
+      "schema_sha256": "2127e56b91bb6d561f13ba5a645443f3d606fb1fa7206ed04d3e9c5eb459ef17"
+    }
+  }
+}

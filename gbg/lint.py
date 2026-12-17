@@ -23,7 +23,8 @@ import sys
 
 import duckdb
 
-from . import cli, db as dbmod, graphdef, ids, licenses, parse_apparatus, parse_ketiv_qere
+from . import (cli, db as dbmod, graphdef, ids, licenses, parse_apparatus, parse_ketiv_qere,
+               parse_lxx)
 from .editions import SBLGNT, Edition
 
 MAX_SHOWN = 20
@@ -36,8 +37,11 @@ def id_patterns(edition: Edition = SBLGNT) -> dict[str, str]:
     ``naves_topic`` and ``openbible_topic``.
     """
     patterns = {kind: rx.pattern for kind, rx in ids.kinds(edition).items() if kind != "topic"}
-    patterns["naves_topic"] = ids.TOPIC_RE.pattern
-    patterns["openbible_topic"] = ids.TOPIC_RE.pattern
+    names = {t.name for t in graphdef.tables(edition)}
+    if "naves_topic" in names:
+        patterns["naves_topic"] = ids.TOPIC_RE.pattern
+    if "openbible_topic" in names:
+        patterns["openbible_topic"] = ids.TOPIC_RE.pattern
     return patterns
 
 
@@ -86,6 +90,14 @@ def id_ref_mismatch(con, edition: Edition = SBLGNT):
            OR ref <> code || ' ' || chapter || ':' || verse || '!' || word
            OR verse_id <> 'wlc:' || code || '.' || chapter || '.' || verse
         ORDER BY id"""
+    elif name == "lxx":
+        sql = """
+        SELECT t.id FROM token t JOIN book b ON b.id = t.book_id
+        WHERE t.id <> 'lxx:' || b.code || '.' || t.chapter || '.' || t.verse
+                       || '.w' || t.word
+           OR t.ref <> b.code || ' ' || t.chapter || ':' || t.verse || '!' || t.word
+           OR t.verse_id <> 'lxx:' || b.code || '.' || t.chapter || '.' || t.verse
+        ORDER BY t.id"""
     else:
         sql = f"""
         SELECT t.id FROM token t JOIN book b ON b.id = t.book_id
@@ -101,12 +113,24 @@ def id_ref_mismatch(con, edition: Edition = SBLGNT):
 
 
 def token_order(con, edition: Edition = SBLGNT):
-    out = _v("token", "token-order", _rows(con, """
-        SELECT id FROM (SELECT id, ord, row_number() OVER (ORDER BY id) AS expect,
-                               next_id, lead(id) OVER (PARTITION BY book_id ORDER BY ord) AS nxt
-                        FROM token)
-        WHERE ord <> expect OR next_id IS DISTINCT FROM nxt ORDER BY id"""),
-        "tokens out of surface order or with a broken next_id chain")
+    if edition.name == "lxx":
+        # Brenton token ids are not zero-padded, so order by ord (which is
+        # assigned from book number, chapter, verse and word) rather than by id.
+        out = _v("token", "token-order", _rows(con, """
+            SELECT id FROM (SELECT id, ord,
+                                   row_number() OVER (ORDER BY ord) AS expect,
+                                   next_id,
+                                   lead(id) OVER (PARTITION BY book_id ORDER BY ord) AS nxt
+                            FROM token)
+            WHERE ord <> expect OR next_id IS DISTINCT FROM nxt ORDER BY id"""),
+            "tokens out of surface order or with a broken next_id chain")
+    else:
+        out = _v("token", "token-order", _rows(con, """
+            SELECT id FROM (SELECT id, ord, row_number() OVER (ORDER BY id) AS expect,
+                                   next_id, lead(id) OVER (PARTITION BY book_id ORDER BY ord) AS nxt
+                            FROM token)
+            WHERE ord <> expect OR next_id IS DISTINCT FROM nxt ORDER BY id"""),
+            "tokens out of surface order or with a broken next_id chain")
     if edition.name == "wlc":
         # Word numbers repeat across morphs and may skip; they must stay positive
         # and non-decreasing in surface order.
@@ -178,22 +202,25 @@ _SPAN = """
     {extra} ORDER BY x.id"""
 
 
-def spans(con):
+def spans(con, edition: Edition = SBLGNT):
+    names = {t.name for t in graphdef.tables(edition)}
     out = _v("verse", "verse-span", _rows(con, _SPAN.format(
         table="verse", key="t.verse_id", src="FROM token t", extra="")),
         "verses whose first/last/count disagree with their tokens")
-    out += _v("sentence", "sentence-span", _rows(con, _SPAN.format(
-        table="sentence", key="t.sentence_id", src="FROM token t", extra="")),
-        "sentences whose first/last/count disagree with their tokens")
-    # Word groups absent from dominance are wg-empty's business, not this rule's.
-    out += _v("wg", "wg-span", _rows(con, """
-        SELECT w.id FROM wg w JOIN (
-            SELECT d.wg_id, arg_min(t.id, t.ord) AS f, arg_max(t.id, t.ord) AS l,
-                   count(*) AS n, max(t.ord) - min(t.ord) + 1 AS width
-            FROM dominance d JOIN token t ON t.id = d.token_id GROUP BY 1) a ON a.wg_id = w.id
-        WHERE w.first_token <> a.f OR w.last_token <> a.l OR w.n_tokens <> a.n
-           OR w.contiguous <> (a.width = a.n) ORDER BY w.id"""),
-        "word groups whose span disagrees with the tokens they dominate")
+    if "sentence" in names:
+        out += _v("sentence", "sentence-span", _rows(con, _SPAN.format(
+            table="sentence", key="t.sentence_id", src="FROM token t", extra="")),
+            "sentences whose first/last/count disagree with their tokens")
+    if "wg" in names:
+        # Word groups absent from dominance are wg-empty's business, not this rule's.
+        out += _v("wg", "wg-span", _rows(con, """
+            SELECT w.id FROM wg w JOIN (
+                SELECT d.wg_id, arg_min(t.id, t.ord) AS f, arg_max(t.id, t.ord) AS l,
+                       count(*) AS n, max(t.ord) - min(t.ord) + 1 AS width
+                FROM dominance d JOIN token t ON t.id = d.token_id GROUP BY 1) a ON a.wg_id = w.id
+            WHERE w.first_token <> a.f OR w.last_token <> a.l OR w.n_tokens <> a.n
+               OR w.contiguous <> (a.width = a.n) ORDER BY w.id"""),
+            "word groups whose span disagrees with the tokens they dominate")
     return out
 
 
@@ -240,7 +267,9 @@ def tiers(con, edition: Edition = SBLGNT):
 
 # --- the syntax forest ---------------------------------------------------------------
 
-def forest(con):
+def forest(con, edition: Edition = SBLGNT):
+    if "sentence" not in {t.name for t in graphdef.tables(edition)}:
+        return []
     out = _v("sentence", "forest-root", _rows(con, """
         WITH roots AS (
             SELECT sentence_id, id, 'wg' AS kind FROM wg WHERE parent_wg IS NULL
@@ -287,6 +316,30 @@ def forest(con):
 
 def normalisation(con, edition: Edition = SBLGNT):
     out = []
+    if edition.name == "lxx":
+        out += _v("token", "not-nfc", _rows(con, """
+            SELECT id FROM token
+            WHERE surface <> nfc_normalize(surface)
+               OR normalized <> nfc_normalize(normalized)
+               OR (lemma IS NOT NULL AND lemma <> nfc_normalize(lemma))
+            ORDER BY id"""), "rows with a non-NFC identity string")
+        out += _v("lemma", "not-nfc", _rows(con, """
+            SELECT id FROM lemma WHERE lemma <> nfc_normalize(lemma) ORDER BY id"""),
+            "rows with a non-NFC identity string")
+        out += _v("token", "surface-key", _rows(con, """
+            SELECT id FROM token WHERE surface_key <> gbg_key(surface) ORDER BY id"""),
+            "tokens whose surface_key is not gbg_key(surface)")
+        out += _v("token", "lemma-key", _rows(con, """
+            SELECT id FROM token
+            WHERE (lemma IS NULL) <> (lemma_key IS NULL)
+               OR (lemma IS NULL) <> (lemma_id IS NULL)
+               OR (lemma IS NOT NULL AND lemma_key <> gbg_key(lemma))
+            ORDER BY id"""), "tokens whose stored key is not gbg_key() of the value")
+        out += _v("lemma", "lemma-key", _rows(con, """
+            SELECT id FROM lemma
+            WHERE key <> gbg_key(lemma) OR id <> 'lemma:' || lemma ORDER BY id"""),
+            "lemmas whose id or key does not derive from the lemma")
+        return out
     if edition.name == "wlc":
         # lemma is nullable; normalized is not, so it is always compared.
         out += _v("token", "not-nfc", _rows(con, """
@@ -369,7 +422,7 @@ def license_rules(con, edition: Edition = SBLGNT):
 
 def variant_base_reading(con, edition: Edition = SBLGNT):
     """Every variation unit has exactly one base reading, and it is reading 1."""
-    if edition.name not in ("sblgnt", "wlc"):
+    if edition.name not in ("sblgnt", "wlc", "lxx"):
         return []
     return _v("variant_unit", "variant-base-reading", _rows(con, """
         SELECT u.id FROM variant_unit u
@@ -384,7 +437,7 @@ def variant_base_reading(con, edition: Edition = SBLGNT):
 
 def variant_witness_present(con, edition: Edition = SBLGNT):
     """Every reading has at least one supporting witness."""
-    if edition.name not in ("sblgnt", "wlc"):
+    if edition.name not in ("sblgnt", "wlc", "lxx"):
         return []
     return _v("variant_reading", "variant-witness-present", _rows(con, """
         SELECT r.id FROM variant_reading r
@@ -395,7 +448,7 @@ def variant_witness_present(con, edition: Edition = SBLGNT):
 
 def variant_span_order(con, edition: Edition = SBLGNT):
     """A unit's start/end token span is ordered and matches anchor_pos."""
-    if edition.name not in ("sblgnt", "wlc"):
+    if edition.name not in ("sblgnt", "wlc", "lxx"):
         return []
     return _v("variant_unit", "variant-span-order", _rows(con, """
         SELECT DISTINCT u.id FROM variant_unit u
@@ -418,21 +471,28 @@ def variant_witness_kind(con, edition: Edition = SBLGNT):
         kind = parse_ketiv_qere.WITNESS_KIND
         sigla = parse_ketiv_qere.SIGLA
         supports = parse_ketiv_qere.SUPPORT_TYPES
+    elif edition.name == "lxx":
+        kind = parse_lxx.WITNESS_KIND
+        sigla = parse_lxx.SIGLA
+        supports = parse_lxx.SUPPORT_TYPES
     else:
         return []
-    sigla_sql = ", ".join(f"'{s}'" for s in sigla)
-    supports_sql = ", ".join(f"'{s}'" for s in supports)
+    conds = [f"witness_kind <> '{kind}'"]
+    if sigla:
+        sigla_sql = ", ".join(f"'{s}'" for s in sigla)
+        conds.append(f"siglum NOT IN ({sigla_sql})")
+    if supports:
+        supports_sql = ", ".join(f"'{s}'" for s in supports)
+        conds.append(f"support_type NOT IN ({supports_sql})")
     return _v("variant_witness", "variant-witness-kind", _rows(con, f"""
         SELECT reading_id || ':' || witness_id FROM variant_witness
-        WHERE witness_kind <> '{kind}'
-           OR siglum NOT IN ({sigla_sql})
-           OR support_type NOT IN ({supports_sql})
+        WHERE {' OR '.join(conds)}
         ORDER BY 1"""), "witnesses with an unknown kind, siglum or support type")
 
 
 def apparatus_page_valid(con, edition: Edition = SBLGNT):
-    """BHK 1909 page pointers have a valid page, work key and public-domain license."""
-    if edition.name != "wlc":
+    """Page pointers have a valid page, work key and public-domain license."""
+    if edition.name not in ("wlc", "lxx"):
         return []
     return _v("apparatus_page", "apparatus-page-valid", _rows(con, """
         SELECT work_key || ':' || verse_id || ':' || page_num FROM apparatus_page

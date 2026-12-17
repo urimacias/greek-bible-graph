@@ -1,4 +1,5 @@
 -- name: shared_lemma_trigrams
+-- edition: sblgnt,wlc
 -- description: Sequences of three lemmas (within one sentence) that occur in both
 -- description: passages: a cheap, exact signal of shared wording. One hash join --
 -- description: the replacement for all-pairs similarity, and the seed of the LXX

@@ -241,3 +241,106 @@ def test_lxx_equivalents_query_returns_citable_rows(bridge_db):
     assert all(r["hebrew_lemma"] == "lemma:אֱלֹהִים" for r in rows)
     assert any(r["greek_lemma"] == "lemma:θεός" and r["greek_strong"] == "2316"
                and r["n"] == 3 for r in rows)
+
+
+# --- Phase C: LXX bridge tables and query ----------------------------------------
+
+@pytest.fixture(scope="module")
+def bridge_db_lxx(fixture_db, hebrew_fixture_db, lxx_fixture_db,
+                  tmp_path_factory) -> Path:
+    out = tmp_path_factory.mktemp("bridge-lxx") / "bridge.duckdb"
+    bridge.build(fixture_db, hebrew_fixture_db, PROXIMITY, out,
+                 lxx_db=lxx_fixture_db)
+    return out
+
+
+def test_bridge_lxx_verse_map(bridge_db_lxx):
+    con = duckdb.connect(str(bridge_db_lxx), read_only=True)
+    try:
+        counts = con.execute(
+            "SELECT relation, count(*) FROM mt_lxx_verse_map GROUP BY 1 "
+            "ORDER BY 1").fetchall()
+        assert counts == [("exact", 22), ("lxx_plus", 63)]
+        row = con.execute(
+            "SELECT wlc_verse_id, lxx_verse_id, book_code, chapter, verse, relation, "
+            "tier, source FROM mt_lxx_verse_map "
+            "WHERE lxx_verse_id = 'lxx:RUT.4.10'").fetchone()
+        assert row == (None, "lxx:RUT.4.10", "RUT", 4, 10, "lxx_plus",
+                       "computed", "verse-map")
+        row = con.execute(
+            "SELECT wlc_verse_id, lxx_verse_id, relation FROM mt_lxx_verse_map "
+            "WHERE wlc_verse_id = 'wlc:RUT.1.8'").fetchone()
+        assert row == ("wlc:RUT.1.8", "lxx:RUT.1.8", "exact")
+    finally:
+        con.close()
+
+
+def test_bridge_lxx_quote_edge_and_meta(bridge_db_lxx, fixture_db, hebrew_fixture_db,
+                                         lxx_fixture_db, tmp_path):
+    con = duckdb.connect(str(bridge_db_lxx), read_only=True)
+    try:
+        rows = con.execute(
+            "SELECT nt_verse_id, lxx_verse_id, wlc_verse_id, shared_trigrams, "
+            "sample_trigram, has_ot_ketiv_qere, mt_lxx_relation, tier, source "
+            "FROM nt_lxx_quote_edge").fetchall()
+    finally:
+        con.close()
+    assert rows == [(
+        "sblgnt:3JN.1.10", "lxx:RUT.4.10", None, 1, "και εκ τησ", False,
+        "lxx_plus", "computed", "trigram-match")]
+
+    meta = _meta(bridge_db_lxx)
+    assert set(meta) == {
+        "build_id", "edition", "source_commits", "attribution",
+        "unmapped_greek_strong_count",
+    }
+    commits = json.loads(meta["source_commits"])
+    assert commits["brenton-lxx"] and commits["lxx-apparatus-pages"]
+    assert "Brenton" in meta["attribution"] and "Swete" in meta["attribution"]
+
+    first = bridge.build(fixture_db, hebrew_fixture_db, PROXIMITY,
+                         tmp_path / "a" / "bridge.duckdb", lxx_db=lxx_fixture_db)
+    second = bridge.build(fixture_db, hebrew_fixture_db, PROXIMITY,
+                          tmp_path / "b" / "bridge.duckdb", lxx_db=lxx_fixture_db)
+    assert first["build_id"] == second["build_id"] == meta["build_id"]
+
+    old = bridge.build(fixture_db, hebrew_fixture_db, PROXIMITY,
+                       tmp_path / "c" / "bridge.duckdb")
+    con = duckdb.connect(str(tmp_path / "c" / "bridge.duckdb"), read_only=True)
+    try:
+        tables = {r[0] for r in con.execute(
+            "SELECT table_name FROM information_schema.tables").fetchall()}
+    finally:
+        con.close()
+    assert not ({"mt_lxx_verse_map", "nt_lxx_quote_edge"} & tables)
+    assert old["build_id"] != first["build_id"]
+
+
+def test_bridge_nt_quotes_with_ot_variants_query(bridge_db_lxx):
+    out = _run_cli("query", "--db", str(bridge_db_lxx), "--list")
+    assert out.returncode == 0
+    assert "nt_quotes_with_ot_variants:" in out.stdout
+
+    out = _run_cli("query", "--db", str(bridge_db_lxx),
+                   "nt_quotes_with_ot_variants", "--json")
+    assert out.returncode == 0, out.stderr
+    env = json.loads(out.stdout)
+    assert env["edition"] == "bridge"
+    assert {"nt_verse_id", "lxx_verse_id"} <= set(env["citable_columns"])
+    rows = [dict(zip(env["columns"], r)) for r in env["rows"]]
+    assert len(rows) == 1
+    assert rows[0]["nt_verse_id"] == "sblgnt:3JN.1.10"
+    assert rows[0]["lxx_verse_id"] == "lxx:RUT.4.10"
+    assert rows[0]["wlc_verse_id"] is None
+    assert rows[0]["mt_lxx_relation"] == "lxx_plus"
+
+    for book in ("3JN", "RUT"):
+        out = _run_cli("query", "--db", str(bridge_db_lxx),
+                       "nt_quotes_with_ot_variants", "--param", f"book={book}",
+                       "--json")
+        assert out.returncode == 0, out.stderr
+        assert len(json.loads(out.stdout)["rows"]) == 1
+    out = _run_cli("query", "--db", str(bridge_db_lxx),
+                   "nt_quotes_with_ot_variants", "--param", "book=PHM", "--json")
+    assert out.returncode == 0, out.stderr
+    assert json.loads(out.stdout)["rows"] == []

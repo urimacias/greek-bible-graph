@@ -122,6 +122,20 @@ def resolve(con, text: str) -> Resolution:
                 res.verses.append(ids.verse_id(span.book, span.c1, span.v1, edition))
                 bounds.append((got[2], got[3], got[0], got[1]))
                 continue
+            if edition.name == "lxx":
+                # The LXX has one token per word and no morph layer.
+                where = "book_id = ? AND chapter = ? AND verse = ? AND word BETWEEN ? AND ?"
+                args = [ids.book_id(span.book, edition), span.c1, span.v1, span.w1, span.w2]
+                got = con.execute(
+                    "SELECT arg_min(id, ord), arg_max(id, ord), min(ord), max(ord), count(*) "
+                    f"FROM token WHERE {where}", args).fetchone()
+                if not got[4] or got[4] != span.w2 - span.w1 + 1:
+                    res.found = False
+                    res.missing.append(f"{span.canonical()} is not in this edition")
+                    continue
+                res.verses.append(ids.verse_id(span.book, span.c1, span.v1, edition))
+                bounds.append((got[2], got[3], got[0], got[1]))
+                continue
             first = ids.token_id(f"n{books.BY_CODE[span.book].num:02d}{span.c1:03d}"
                                  f"{span.v1:03d}{span.w1:03d}", edition)
             last = ids.token_id(f"n{books.BY_CODE[span.book].num:02d}{span.c1:03d}"

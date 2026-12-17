@@ -18,6 +18,7 @@ import pytest
 FIXTURES = ROOT / "tests" / "fixtures"
 FIXTURE_LOCK = FIXTURES / "fixture.lock.json"
 HEBREW_FIXTURE_LOCK = FIXTURES / "hebrew" / "fixture.lock.json"
+LXX_FIXTURE_LOCK = FIXTURES / "lxx" / "fixture.lock.json"
 
 
 def copy_fixture(dest: Path, mutate=None) -> Path:
@@ -90,4 +91,27 @@ def hebrew_db_copy(hebrew_fixture_db: Path, tmp_path: Path) -> Path:
     """A writable copy of the Hebrew fixture database, for planting one violation."""
     dst = tmp_path / hebrew_fixture_db.name
     shutil.copy(hebrew_fixture_db, dst)
+    return dst
+
+
+@pytest.fixture(scope="session")
+def lxx_fixture_build(tmp_path_factory):
+    """The LXX Ruth fixture, built once per session: (build dir, manifest)."""
+    from gbg import editions, store
+    out = tmp_path_factory.mktemp("lxx-build") / "build"
+    man = store.build(LXX_FIXTURE_LOCK, ROOT, out, edition=editions.LXX,
+                      log=lambda *_: None)
+    return out, man
+
+
+@pytest.fixture(scope="session")
+def lxx_fixture_db(lxx_fixture_build) -> Path:
+    return lxx_fixture_build[0] / "lxxg.duckdb"
+
+
+@pytest.fixture
+def lxx_db_copy(lxx_fixture_db: Path, tmp_path: Path) -> Path:
+    """A writable copy of the LXX fixture database, for planting one violation."""
+    dst = tmp_path / lxx_fixture_db.name
+    shutil.copy(lxx_fixture_db, dst)
     return dst

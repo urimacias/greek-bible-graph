@@ -20,7 +20,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from .editions import SBLGNT, WLC, Edition
+from .editions import LXX, SBLGNT, WLC, Edition
 
 EXIT_OK = 0
 EXIT_VIOLATION = 1
@@ -93,7 +93,8 @@ def add_db(parser: argparse.ArgumentParser) -> None:
     add_root(parser)
     parser.add_argument("--db", type=Path, default=None,
                         help="built database (default: <root>/build/gbg.duckdb for gbg, "
-                             "<root>/build-otg/otg.duckdb for otg)")
+                             "<root>/build-otg/otg.duckdb for otg, "
+                             "<root>/build-lxx/lxxg.duckdb for lxxg)")
 
 
 def root_of(args) -> Path:
@@ -141,3 +142,7 @@ def main(argv: list[str] | None = None, *, prog: str = "gbg",
 
 def otg_main(argv: list[str] | None = None) -> int:
     return main(argv, prog="otg", edition=WLC)
+
+
+def lxxg_main(argv: list[str] | None = None) -> int:
+    return main(argv, prog="lxxg", edition=LXX)

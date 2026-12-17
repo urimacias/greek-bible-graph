@@ -1,4 +1,5 @@
 -- name: similar_lemmas
+-- edition: sblgnt,wlc
 -- description: Lemmas semantically close to a lemma, from MACULA's Clear synonyms data
 -- description: (lemma_proximity; Strong's-keyed, CC BY). Lower distance = closer. Upstream
 -- description: lists each pair once, so both directions are read. A lemma whose forms carry
